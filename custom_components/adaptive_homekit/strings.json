@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adaptive HomeKit Bridge",
+        "description": "Creates a HomeKit bridge that exposes your Home Assistant lights to Apple Home **with Adaptive Lighting**. Use a port that is not used by the built-in HomeKit Bridge integration.",
+        "data": {
+          "bridge_name": "Bridge name (as shown in Apple Home)",
+          "port": "TCP port"
+        }
+      },
+      "entities": {
+        "title": "Lights to expose",
+        "description": "Select the lights to add to Apple Home. Adaptive Lighting is offered automatically on lights with brightness and colour temperature control. Do not also expose these lights with the built-in HomeKit Bridge, or they will appear twice.",
+        "data": { "entities": "Lights" }
+      }
+    },
+    "error": {
+      "port_in_use": "This port is already in use.",
+      "no_entities": "Select at least one light.",
+      "too_many_entities": "A HomeKit bridge supports at most 149 accessories."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adaptive HomeKit Bridge",
+        "menu_options": {
+          "overview": "Status and compatibility",
+          "entities": "Select lights",
+          "light": "Settings of one light",
+          "settings": "Bridge settings"
+        }
+      },
+      "overview": {
+        "title": "Status",
+        "description": "**Bridge:** {status} — port {port}\n**Paired with Apple Home:** {paired}\n**Setup code:** {pincode}\n**Lights:** {count} exposed, {active} with Adaptive Lighting currently active\n\n{lights}\n\nAdaptive Lighting is enabled per light in Apple Home (light settings). It requires a home hub (HomePod or Apple TV)."
+      },
+      "entities": {
+        "title": "Lights to expose",
+        "description": "Currently exposed:\n\n{lights}\n\nAlso exposed by the built-in HomeKit Bridge (duplicates): {conflicts}",
+        "data": { "entities": "Lights" }
+      },
+      "settings": {
+        "title": "Bridge settings",
+        "data": {
+          "bridge_enabled": "Bridge enabled",
+          "transition": "Transition for adaptive updates",
+          "min_mired_delta": "Minimum change before sending a command",
+          "detect_external_changes": "Disable Adaptive Lighting when the colour is changed outside HomeKit (manufacturer app, remote)",
+          "advertise_ip": "Advertised IP address (optional, for Docker / multiple networks)"
+        },
+        "data_description": {
+          "transition": "Only used for lights that support transitions.",
+          "min_mired_delta": "Avoids repeating identical commands. 1 mired ≈ 15 K at 4000 K."
+        }
+      },
+      "light": {
+        "title": "Choose a light",
+        "data": { "light": "Light" }
+      },
+      "light_settings": {
+        "title": "Settings for {light}",
+        "description": "{capabilities}",
+        "data": {
+          "adaptive_lighting": "Offer Adaptive Lighting for this light",
+          "emulate_color_temp": "Emulate colour temperature with RGB (lights without white channel)",
+          "min_kelvin": "Warmest colour temperature allowed",
+          "max_kelvin": "Coolest colour temperature allowed",
+          "temperature_offset": "Adaptive temperature offset"
+        },
+        "data_description": {
+          "temperature_offset": "Added to the temperature computed by Apple (positive = warmer)."
+        }
+      }
+    },
+    "error": {
+      "no_entities": "Select at least one light.",
+      "too_many_entities": "A HomeKit bridge supports at most 149 accessories.",
+      "invalid_kelvin_range": "The warmest value must be lower than the coolest value."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "paired": { "name": "Paired with Apple Home" },
+      "adaptive_lighting": { "name": "{light} Adaptive Lighting" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "running": "Running",
+          "waiting_for_pairing": "Waiting for pairing",
+          "stopped": "Stopped",
+          "disabled": "Disabled"
+        }
+      },
+      "connected_controllers": { "name": "Connected Apple devices" },
+      "adaptive_count": { "name": "Lights with Adaptive Lighting" }
+    },
+    "switch": {
+      "bridge_enabled": { "name": "Bridge" }
+    },
+    "button": {
+      "reset_pairing": { "name": "Reset HomeKit pairing" }
+    }
+  },
+  "services": {
+    "reset_pairing": {
+      "name": "Reset HomeKit pairing",
+      "description": "Forgets every paired Apple device and generates a new setup code. All accessories must be added again in Apple Home.",
+      "fields": {
+        "entry_id": { "name": "Bridge", "description": "The bridge to reset." }
+      }
+    },
+    "disable_adaptive_lighting": {
+      "name": "Disable Adaptive Lighting",
+      "description": "Turns Adaptive Lighting off for the given lights (it is re-enabled from Apple Home).",
+      "fields": {
+        "entity_id": { "name": "Lights", "description": "Lights to update." }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "adaptive_lighting": { "default": "mdi:theme-light-dark" }
+    },
+    "sensor": {
+      "status": { "default": "mdi:home-automation" },
+      "connected_controllers": { "default": "mdi:cellphone-link" },
+      "adaptive_count": { "default": "mdi:lightbulb-auto" }
+    },
+    "switch": {
+      "bridge_enabled": { "default": "mdi:bridge" }
+    },
+    "button": {
+      "reset_pairing": { "default": "mdi:link-off" }
+    }
+  },
+  "services": {
+    "reset_pairing": { "service": "mdi:link-off" },
+    "disable_adaptive_lighting": { "service": "mdi:theme-light-dark" }
+  }
+}

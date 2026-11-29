@@ -1,0 +1,15 @@
+reset_pairing:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: adaptive_homekit
+disable_adaptive_lighting:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true

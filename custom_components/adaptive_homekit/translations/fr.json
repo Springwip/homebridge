@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adaptive HomeKit Bridge",
+        "description": "Crée un pont HomeKit qui expose vos éclairages Home Assistant dans Apple Maison **avec l'Éclairage adaptatif**. Utilisez un port différent de celui de l'intégration HomeKit Bridge native.",
+        "data": {
+          "bridge_name": "Nom du pont (affiché dans Apple Maison)",
+          "port": "Port TCP"
+        }
+      },
+      "entities": {
+        "title": "Éclairages à exposer",
+        "description": "Sélectionnez les éclairages à ajouter à Apple Maison. L'Éclairage adaptatif est proposé automatiquement sur les éclairages qui gèrent la luminosité et la température de couleur. N'exposez pas aussi ces éclairages avec le HomeKit Bridge natif, sinon ils apparaîtront en double.",
+        "data": { "entities": "Éclairages" }
+      }
+    },
+    "error": {
+      "port_in_use": "Ce port est déjà utilisé.",
+      "no_entities": "Sélectionnez au moins un éclairage.",
+      "too_many_entities": "Un pont HomeKit accepte au maximum 149 accessoires."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adaptive HomeKit Bridge",
+        "menu_options": {
+          "overview": "État et compatibilité",
+          "entities": "Choisir les éclairages",
+          "light": "Réglages d'un éclairage",
+          "settings": "Réglages du pont"
+        }
+      },
+      "overview": {
+        "title": "État",
+        "description": "**Pont :** {status} — port {port}\n**Appairé avec Apple Maison :** {paired}\n**Code de configuration :** {pincode}\n**Éclairages :** {count} exposés, {active} avec l'Éclairage adaptatif actif\n\n{lights}\n\nL'Éclairage adaptatif s'active par ampoule dans Apple Maison (réglages de l'ampoule). Il nécessite un concentrateur domestique (HomePod ou Apple TV)."
+      },
+      "entities": {
+        "title": "Éclairages à exposer",
+        "description": "Actuellement exposés :\n\n{lights}\n\nÉgalement exposés par le HomeKit Bridge natif (doublons) : {conflicts}",
+        "data": { "entities": "Éclairages" }
+      },
+      "settings": {
+        "title": "Réglages du pont",
+        "data": {
+          "bridge_enabled": "Pont activé",
+          "transition": "Transition des mises à jour adaptatives",
+          "min_mired_delta": "Écart minimal avant d'envoyer une commande",
+          "detect_external_changes": "Désactiver l'Éclairage adaptatif si la couleur est modifiée hors HomeKit (application du fabricant, télécommande)",
+          "advertise_ip": "Adresse IP annoncée (facultatif, pour Docker / plusieurs réseaux)"
+        },
+        "data_description": {
+          "transition": "Utilisée uniquement pour les éclairages qui gèrent les transitions.",
+          "min_mired_delta": "Évite de répéter des commandes identiques. 1 mired ≈ 15 K à 4000 K."
+        }
+      },
+      "light": {
+        "title": "Choisir un éclairage",
+        "data": { "light": "Éclairage" }
+      },
+      "light_settings": {
+        "title": "Réglages de {light}",
+        "description": "{capabilities}",
+        "data": {
+          "adaptive_lighting": "Proposer l'Éclairage adaptatif pour cet éclairage",
+          "emulate_color_temp": "Émuler la température de couleur en RVB (éclairages sans canal blanc)",
+          "min_kelvin": "Température la plus chaude autorisée",
+          "max_kelvin": "Température la plus froide autorisée",
+          "temperature_offset": "Décalage de la température adaptative"
+        },
+        "data_description": {
+          "temperature_offset": "Ajouté à la température calculée par Apple (positif = plus chaud)."
+        }
+      }
+    },
+    "error": {
+      "no_entities": "Sélectionnez au moins un éclairage.",
+      "too_many_entities": "Un pont HomeKit accepte au maximum 149 accessoires.",
+      "invalid_kelvin_range": "La valeur la plus chaude doit être inférieure à la plus froide."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "paired": { "name": "Appairé avec Apple Maison" },
+      "adaptive_lighting": { "name": "{light} Éclairage adaptatif" }
+    },
+    "sensor": {
+      "status": {
+        "name": "État",
+        "state": {
+          "running": "En fonctionnement",
+          "waiting_for_pairing": "En attente d'appairage",
+          "stopped": "Arrêté",
+          "disabled": "Désactivé"
+        }
+      },
+      "connected_controllers": { "name": "Appareils Apple connectés" },
+      "adaptive_count": { "name": "Éclairages en mode adaptatif" }
+    },
+    "switch": {
+      "bridge_enabled": { "name": "Pont" }
+    },
+    "button": {
+      "reset_pairing": { "name": "Réinitialiser l'appairage HomeKit" }
+    }
+  },
+  "services": {
+    "reset_pairing": {
+      "name": "Réinitialiser l'appairage HomeKit",
+      "description": "Oublie tous les appareils Apple appairés et génère un nouveau code. Tous les accessoires devront être ajoutés à nouveau dans Apple Maison.",
+      "fields": {
+        "entry_id": { "name": "Pont", "description": "Le pont à réinitialiser." }
+      }
+    },
+    "disable_adaptive_lighting": {
+      "name": "Désactiver l'Éclairage adaptatif",
+      "description": "Désactive l'Éclairage adaptatif pour les éclairages indiqués (il se réactive depuis Apple Maison).",
+      "fields": {
+        "entity_id": { "name": "Éclairages", "description": "Éclairages concernés." }
+      }
+    }
+  }
+}

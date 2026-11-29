@@ -1,0 +1,8 @@
+{
+  "name": "adaptive-homekit-hap-nodejs-harness",
+  "private": true,
+  "description": "Dev-only reference harness used by the parity tests (not needed at runtime).",
+  "dependencies": {
+    "hap-nodejs": "0.14.3"
+  }
+}
