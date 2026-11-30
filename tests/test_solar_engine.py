@@ -36,6 +36,7 @@ from custom_components.adaptive_homekit.solar import (
     estimate_daylight,
     observer,
 )
+from custom_components.adaptive_homekit.status import room_status
 
 from .common import HUE_WHITE_AMBIANCE, FakeLights, hap_write, setup_bridge
 from .test_adaptive_brightness import advance, brightness_calls, pct
@@ -422,7 +423,7 @@ async def test_transparency_attributes(hass: HomeAssistant, home) -> None:
     assert trace["limits"] == [60.0, 100.0] and trace["final"] == status["target"]
     assert status["profiles"]["function"]["name"] == "work"
     assert status["profiles"]["room"]["orientation"] == "s"
-    room = entry.runtime_data.room_status(area.id)
+    room = room_status(entry.runtime_data, area.id)
     assert room["source"] == "solar" and room["sun_elevation"] is not None
 
 

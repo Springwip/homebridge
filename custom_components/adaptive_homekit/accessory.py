@@ -762,4 +762,3 @@ class LightAccessory(Accessory):
                 ],
             }
         return data
-

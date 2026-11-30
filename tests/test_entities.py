@@ -13,6 +13,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.adaptive_homekit.const import DOMAIN
+from custom_components.adaptive_homekit.status import room_status
 
 from .common import (
     HUE_WHITE_AMBIANCE,
@@ -208,7 +209,7 @@ async def test_room_and_light_states(hass: HomeAssistant, home) -> None:
     await hass.async_block_till_done()
     suspended = hass.states.get(entities["suspended_light_sofa"].entity_id)
     assert suspended.state == "on" and suspended.attributes["reason"] == "manual"
-    assert bridge.room_status(home["living"].id)["state"] == "suspended"
+    assert room_status(bridge, home["living"].id)["state"] == "suspended"
 
     # Adaptive Lighting from Apple Home on the lamp.
     enable_adaptive_lighting(bridge.accessories["light.lamp"])

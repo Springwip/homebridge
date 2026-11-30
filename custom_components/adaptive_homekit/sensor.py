@@ -14,11 +14,12 @@ from homeassistant.util import slugify
 from . import AdaptiveHomeKitConfigEntry
 from .device_library import get_library
 from .entity import AdaptiveHomeKitEntity, LightEntity, room_device_info
+from .status import ROOM_STATES, room_status, summarize
 
 SCAN_INTERVAL = timedelta(seconds=60)
 
+ROOM_OPTIONS = list(ROOM_STATES)
 STATUS_OPTIONS = ["running", "waiting_for_pairing", "stopped", "disabled"]
-ROOM_OPTIONS = ["active", "partial", "suspended", "inactive"]
 SYNC_OPTIONS = [
     "in_sync",
     "adjusting",
@@ -118,17 +119,13 @@ class AdaptiveCountSensor(AdaptiveHomeKitEntity, SensorEntity):
     @property
     def native_value(self) -> int:
         """Count."""
-        return sum(1 for acc in self.bridge.accessories.values() if acc.adaptive_active)
+        return len(summarize(self.bridge).al_active)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Compatible lights."""
-        compatible = sorted(e for e, a in self.bridge.accessories.items() if a.adaptive is not None)
+        compatible = summarize(self.bridge).al_compatible
         return {"compatible": len(compatible), "compatible_lights": compatible}
-
-
-def _controllers(bridge: Any) -> list[Any]:
-    return [a.brightness for a in bridge.accessories.values() if a.brightness]
 
 
 class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
@@ -142,20 +139,20 @@ class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
     @property
     def native_value(self) -> int:
         """Lights under automatic control (enabled and not suspended)."""
-        return sum(1 for c in _controllers(self.bridge) if c.controlling)
+        return len(summarize(self.bridge).ab_controlled)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Compatible / suspended lights."""
-        controllers = _controllers(self.bridge)
+        summary = summarize(self.bridge)
         sun = self.bridge.brightness_conditions().sun
         return {
             "sun_elevation": sun.elevation if sun else None,
             "sun_azimuth": sun.azimuth if sun else None,
             "sun_source": sun.source if sun else "unavailable",
             "enabled": self.bridge.brightness_enabled,
-            "compatible": len(controllers),
-            "suspended": sorted(c.entity_id for c in controllers if c.active and c.suspended),
+            "compatible": len(summary.ab_compatible),
+            "suspended": summary.ab_suspended,
         }
 
 
@@ -168,7 +165,7 @@ class BrightnessSuspendedSensor(AdaptiveHomeKitEntity, SensorEntity):
         super().__init__(bridge, "brightness_suspended")
 
     def _suspended(self) -> list[str]:
-        return sorted(c.entity_id for c in _controllers(self.bridge) if c.active and c.suspended)
+        return summarize(self.bridge).ab_suspended
 
     @property
     def native_value(self) -> int:
@@ -195,7 +192,7 @@ class _RoomEntity(AdaptiveHomeKitEntity):
         self.entity_id = f"sensor.{slugify(str(info.get('name') or area_id))}_{object_id}"
 
     def _status(self) -> dict[str, Any]:
-        return self.bridge.room_status(self.area_id)
+        return room_status(self.bridge, self.area_id)
 
 
 class RoomStateSensor(_RoomEntity, SensorEntity):

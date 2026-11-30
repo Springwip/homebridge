@@ -46,7 +46,6 @@ from .adaptive_brightness import BRIGHTNESS_SERVICE_KEYS
 from .brightness_profiles import (
     C_ENABLED,
     C_LIGHTS,
-    C_ROOMS,
     E_FULL_ELEVATION,
     E_INTERVAL,
     E_SUN_SOURCE,
@@ -55,7 +54,6 @@ from .brightness_profiles import (
     EffectiveProfile,
     default_config,
     engine_settings,
-    overrides,
     resolve_profile,
 )
 from .capabilities import LightCapabilities, apply_settings, detect_capabilities
@@ -293,15 +291,30 @@ class AdaptiveHomeKitBridge:
         return None, "none"
 
     def light_capabilities(self, entity_id: str) -> LightCapabilities | None:
-        """Capabilities of a light (accessory, cache, or current state)."""
+        """Capabilities of a light: its accessory, otherwise detected / cached."""
         if (accessory := self.accessories.get(entity_id)) is not None:
             return accessory.caps
-        if (cached := self.storage.get_capabilities(entity_id)) is not None:
-            return LightCapabilities.from_dict(cached)
+        return self._detect_capabilities(entity_id, store=False)
+
+    def _detect_capabilities(self, entity_id: str, store: bool) -> LightCapabilities | None:
+        """Current state > stored capabilities > on/off light (None: unknown entity).
+
+        A light that is not loaded yet keeps its stored capabilities, so the
+        Home app keeps its accessory (room, name, automations).
+        """
+        settings = self.light_settings(entity_id)
         state = self.hass.states.get(entity_id)
-        if state is not None and state.attributes.get("supported_color_modes"):
-            return detect_capabilities(state, self.light_settings(entity_id))
-        return None
+        if state is None or not state.attributes.get("supported_color_modes"):
+            if (cached := self.storage.get_capabilities(entity_id)) is not None:
+                caps = LightCapabilities.from_dict(cached)
+                apply_settings(caps, settings)
+                return caps
+            if state is None:
+                return None
+        caps = detect_capabilities(state, settings)
+        if store:
+            self.storage.set_capabilities(entity_id, caps.as_dict())
+        return caps
 
     def exposed_rooms(self) -> list[str]:
         """Areas that contain at least one exposed light."""
@@ -311,52 +324,6 @@ class AdaptiveHomeKitBridge:
     def room_lights(self, area_id: str) -> list[str]:
         """Exposed lights of a room."""
         return [e for e in self.entity_ids if self.light_area(e)[0] == area_id]
-
-    def room_status(self, area_id: str) -> dict[str, Any]:
-        """Aggregated adaptive state of a room."""
-        lights = self.room_lights(area_id)
-        compatible, al_active, ab_active, suspended = [], [], [], []
-        for entity_id in lights:
-            caps = self.light_capabilities(entity_id)
-            if caps is not None and (caps.supports_brightness or caps.offers_adaptive_lighting):
-                compatible.append(entity_id)
-            accessory = self.accessories.get(entity_id)
-            if accessory is None:
-                continue
-            if accessory.adaptive_active:
-                al_active.append(entity_id)
-            controller = accessory.brightness
-            if controller is not None and controller.controlling:
-                ab_active.append(entity_id)
-            if controller is not None and controller.active and controller.suspended:
-                suspended.append(entity_id)
-        adaptive = set(al_active) | set(ab_active)
-        if not adaptive:
-            state = "suspended" if suspended else "inactive"
-        elif compatible and adaptive >= set(compatible):
-            state = "active"
-        else:
-            state = "partial"
-        config = self.brightness_config
-        profile = self.room_profile(area_id)
-        custom = bool(overrides((config.get(C_ROOMS) or {}).get(area_id)))
-        target = profile.target(self.brightness_conditions())
-        return {
-            "state": state,
-            "lights": lights,
-            "compatible": compatible,
-            "adaptive_lighting": al_active,
-            "adaptive_brightness": ab_active,
-            "suspended": suspended,
-            "profile": "room" if custom else "global",
-            "target": target.final,
-            "min_brightness": profile.min_brightness,
-            "max_brightness": profile.max_brightness,
-            "source": target.source,
-            "sun_elevation": target.sun.elevation if target.sun else None,
-            "daylight": round(target.daylight.value, 3) if target.daylight else None,
-            "night_weight": round(target.night_weight, 3),
-        }
 
     def brightness_profile(self, entity_id: str) -> EffectiveProfile:
         """Effective Adaptive Brightness profile of a light (cached)."""
@@ -605,24 +572,9 @@ class AdaptiveHomeKitBridge:
         return entry.id
 
     def _capabilities_for(self, entity_id: str) -> LightCapabilities | None:
-        settings = self.light_settings(entity_id)
-        state = self.hass.states.get(entity_id)
-        if state is not None and state.attributes.get("supported_color_modes"):
-            caps = detect_capabilities(state, settings)
-            self.storage.set_capabilities(entity_id, caps.as_dict())
-            return caps
-        cached = self.storage.get_capabilities(entity_id)
-        if cached is not None:
-            # The light is not loaded (yet): keep the accessory as it was so
-            # the Home app keeps its room, name and automations.
-            caps = LightCapabilities.from_dict(cached)
-            apply_settings(caps, settings)
-            return caps
-        if state is None:
+        caps = self._detect_capabilities(entity_id, store=True)
+        if caps is None:
             _LOGGER.warning("%s does not exist yet; it will be added once it does", entity_id)
-            return None
-        caps = detect_capabilities(state, settings)  # on/off only light
-        self.storage.set_capabilities(entity_id, caps.as_dict())
         return caps
 
     @callback

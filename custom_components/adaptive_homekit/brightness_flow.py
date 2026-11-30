@@ -86,6 +86,7 @@ from .brightness_profiles import (
 from .const import CONF_ADAPTIVE_BRIGHTNESS, CONF_ENTITIES, DOMAIN
 from .device_library import get_library
 from .solar import EXPOSURES, ORIENTATIONS
+from .status import LightsSummary, summarize
 
 K_POINTS = "points"
 K_PREVIEW = "preview"
@@ -435,17 +436,14 @@ class BrightnessOptionsMixin:
         config = self._ab_config()
         bridge = self._ab_bridge()
         lines = []
-        compatible = controlled = suspended = 0
         for entity_id in self._ab_lights():
             accessory = bridge.accessories.get(entity_id) if bridge else None
             controller = accessory.brightness if accessory else None
             if controller is None:
                 lines.append(f"- **{self._light_name(entity_id)}** — {self._t('no_brightness')}")
                 continue
-            compatible += 1
             status = controller.status()
             if status["suspended"]:
-                suspended += 1
                 until = dt_util.as_local(dt_util.parse_datetime(status["suspended_until"]))
                 state = self._t(
                     "suspended",
@@ -453,7 +451,6 @@ class BrightnessOptionsMixin:
                     source=self._t(f"source_{controller.suspend_source}"),
                 )
             elif status["controlling"]:
-                controlled += 1
                 state = self._t("automatic")
             else:
                 state = self._t("off_state")
@@ -472,6 +469,7 @@ class BrightnessOptionsMixin:
                 )
             )
         global_profile = resolve_profile(config, "", None)
+        summary = summarize(bridge) if bridge else LightsSummary([], [], [], [], [], [])
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_overview",
             data_schema=vol.Schema({}),
@@ -480,9 +478,9 @@ class BrightnessOptionsMixin:
                 "engine": self._t(
                     "running" if bridge and bridge.running and config.get(C_ENABLED) else "stopped"
                 ),
-                "compatible": str(compatible),
-                "controlled": str(controlled),
-                "suspended": str(suspended),
+                "compatible": str(len(summary.ab_compatible)),
+                "controlled": str(len(summary.ab_controlled)),
+                "suspended": str(len(summary.ab_suspended)),
                 "sun": self._sun_text(),
                 "chart": self._day_chart(global_profile),
                 "lights": "\n".join(lines) or "—",
