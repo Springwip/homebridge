@@ -115,3 +115,15 @@ async def test_every_form_serialises(hass: HomeAssistant, serialized) -> None:
     assert set(serialized) >= FORMS, FORMS - set(serialized)
     light_form = {field["name"] for field in serialized["ab_light"]}
     assert {"function", "factor", "mode", "night_behaviour"} <= light_form
+
+
+async def test_brand_icon_is_served(hass: HomeAssistant, hass_client) -> None:
+    """Home Assistant serves the integration's own icon (custom_components/.../brand)."""
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "brands", {})
+    client = await hass_client()
+    for image in ("icon.png", "icon@2x.png", "logo.png", "dark_icon.png"):  # logo / dark: fallback
+        response = await client.get(f"/api/brands/integration/{DOMAIN}/{image}")
+        assert response.status == 200, image
+        assert response.headers["Content-Type"] == "image/png"

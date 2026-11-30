@@ -1,3 +1,5 @@
+<p align="center"><img src="custom_components/adaptive_homekit/brand/icon@2x.png" alt="" width="128"></p>
+
 # Adaptive HomeKit Bridge for Home Assistant
 
 A Home Assistant custom integration (installable through HACS) that exposes your Home Assistant

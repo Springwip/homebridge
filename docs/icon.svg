@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="temp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF7A2F"/>
+      <stop offset="0.42" stop-color="#FFB13D"/>
+      <stop offset="0.62" stop-color="#7DBBFF"/>
+      <stop offset="1" stop-color="#2F7DE1"/>
+    </linearGradient>
+  </defs>
+  <!-- bulb: globe + neck -->
+  <path d="M256 24 C147 24 66 104 66 207 C66 270 97 316 136 352 C158 372 172 392 176 420 L336 420 C340 392 354 372 376 352 C415 316 446 270 446 207 C446 104 365 24 256 24 Z"
+        fill="url(#temp)"/>
+  <!-- screw base -->
+  <rect x="176" y="432" width="160" height="22" rx="11" fill="#6E7A8A"/>
+  <rect x="186" y="462" width="140" height="22" rx="11" fill="#6E7A8A"/>
+  <path d="M214 492 H298 C292 504 276 510 256 510 C236 510 220 504 214 492 Z" fill="#6E7A8A"/>
+  <!-- sun path over the day -->
+  <path d="M120 196 C160 112 352 112 392 196" fill="none" stroke="#FFFFFF" stroke-width="16"
+        stroke-linecap="round" stroke-dasharray="0 30" opacity="0.9"/>
+  <circle cx="307" cy="139" r="34" fill="#FFFFFF" opacity="0.35"/>
+  <circle cx="307" cy="139" r="22" fill="#FFFFFF"/>
+  <!-- home -->
+  <path d="M168 300 L256 222 L344 300" fill="none" stroke="#FFFFFF" stroke-width="26"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M196 282 V362 H316 V282" fill="none" stroke="#FFFFFF" stroke-width="26"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
