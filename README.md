@@ -212,6 +212,3 @@ custom_components/adaptive_homekit/
   sensor.py binary_sensor.py switch.py button.py diagnostics.py
 tests/                  pytest + parité HAP-NodeJS + bout en bout
 ```
-
-Le dossier `custom_components/` est indépendant des fichiers historiques du dépôt (`install`,
-`configuration.yaml`), qui ne sont pas modifiés.
