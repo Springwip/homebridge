@@ -32,7 +32,9 @@ check_untyped_defs = true
 module = [
     "adaptive_homekit",  # service schemas
     "adaptive_homekit.config_flow",
-    "adaptive_homekit.brightness_flow",
+    "adaptive_homekit.brightness_flow_global",
+    "adaptive_homekit.brightness_flow_rooms",
+    "adaptive_homekit.brightness_flow_lights",
     "adaptive_homekit.device_flow",
 ]
 disable_error_code = ["arg-type"]
