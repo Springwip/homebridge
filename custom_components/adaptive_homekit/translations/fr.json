@@ -136,7 +136,7 @@
       },
       "ab_room": {
         "title": "Pièce : {room}",
-        "description": "Courbe utilisée : {curve_source}\n\n{chart}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent.\n\n{error}",
+        "description": "Courbe utilisée : {curve_source}\n\n{chart}\n\n{suggestion}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent.\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness pour ce niveau",
           "on_turn_on": "Luminosité à l'allumage",

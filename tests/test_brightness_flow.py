@@ -176,12 +176,12 @@ async def test_room_profile_and_inheritance(hass: HomeAssistant, entry) -> None:
 async def test_individual_light_settings(hass: HomeAssistant, entry) -> None:
     other = ar.async_get(hass).async_create("Bedroom")
     result = await _open(hass, entry, "ab_lights")
-    assert "profile **global**" in result["description_placeholders"]["lights"]
+    assert "profile: **Global**" in result["description_placeholders"]["lights"]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"light": "light.sofa"}
     )
     assert result["step_id"] == "ab_light"
-    assert result["description_placeholders"]["level"] == "global"
+    assert result["description_placeholders"]["level"] == "Global"
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
@@ -252,3 +252,87 @@ async def test_entities(hass: HomeAssistant, entry) -> None:
     assert hass.states.get("sensor.test_bridge_plug_target_brightness").state == "unavailable"
     controlled = hass.states.get("sensor.test_bridge_lights_under_adaptive_brightness")
     assert controlled.state == "1" and controlled.attributes["compatible"] == 1
+
+
+async def test_levels_and_lists_in_french(hass: HomeAssistant, entry) -> None:
+    """Global / Pièce / Individuel shown in the language of Home Assistant."""
+    hass.config.language = "fr"
+    config = dict(entry.options["adaptive_brightness"])
+    config["rooms"] = {entry.area_id: {"min_brightness": 25, "curve": [["00:00", 40]]}}
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "adaptive_brightness": config}
+    )
+    await hass.async_block_till_done()
+    result = await _open(hass, entry, "ab_lights")
+    lights = result["description_placeholders"]["lights"]
+    assert "profil : **Pièce**" in lights and "pièce : Living room" in lights
+    result = await _open(hass, entry, "ab_rooms")
+    rooms = result["description_placeholders"]["rooms"]
+    assert "profil : **Pièce**" in rooms and "bornes 25–100 %" in rooms
+    assert "![curve](" in rooms  # the room curve is shown in the list
+    config["lights"] = {"light.sofa": {"factor": 0.7}}
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "adaptive_brightness": config}
+    )
+    await hass.async_block_till_done()
+    result = await _open(hass, entry, "ab_overview")
+    assert "profil : **Individuel**" in result["description_placeholders"]["lights"]
+
+
+async def test_room_suggestion_is_only_a_hint(hass: HomeAssistant, entry) -> None:
+    bedroom = ar.async_get(hass).async_create("Chambre parentale")
+    result = await _open(hass, entry, "ab_rooms")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"room": bedroom.id}
+    )
+    assert "**5 %**" in result["description_placeholders"]["suggestion"]
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "enabled": "inherit",
+            "on_turn_on": "inherit",
+            "continuous": "inherit",
+            "custom_curve": False,
+        },
+    )
+    assert bedroom.id not in _ab(entry)["rooms"]  # nothing applied automatically
+
+
+async def test_global_change_from_ui_keeps_customisations(hass: HomeAssistant, entry) -> None:
+    config = dict(entry.options["adaptive_brightness"])
+    config["rooms"] = {entry.area_id: {"curve": [["00:00", 40]], "min_brightness": 25}}
+    config["lights"] = {"light.sofa": {"factor": 0.5, "transition": 10}}
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "adaptive_brightness": config}
+    )
+    await hass.async_block_till_done()
+    result = await _open(hass, entry, "ab_global")
+    await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "enabled": True,
+            "on_turn_on": True,
+            "continuous": True,
+            "min_brightness": 1,
+            "max_brightness": 60,
+            "transition": 600,
+            "turn_on_transition": 2,
+            "interval": 120,
+            "threshold": 2,
+            "max_step": 10,
+            "suspend_minutes": 30,
+            "resume_on_turn_on": True,
+            "automations": "suspend",
+        },
+    )
+    result = await _open(hass, entry, "ab_curve")
+    await hass.config_entries.options.async_configure(result["flow_id"], {"points": "00:00 90"})
+    await hass.async_block_till_done()
+    cfg = _ab(entry)
+    assert cfg["rooms"][entry.area_id] == {"curve": [["00:00", 40]], "min_brightness": 25}
+    assert cfg["lights"]["light.sofa"] == {"factor": 0.5, "transition": 10}
+    status = entry.runtime_data.accessories["light.sofa"].brightness.status()
+    assert status["transition"] == 10  # individual value kept
+    assert status["max_brightness"] == 60  # new global value inherited
+    assert status["target"] == 25  # room curve 40 % × 0.5 = 20 → room minimum 25 %
+    assert status["sources"]["curve"] == "room"

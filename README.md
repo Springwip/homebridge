@@ -131,13 +131,19 @@ The default curve is 00:00 5 %, 02:00 5 %, 05:00 10 %, 06:00 30 %, 08:00 75 %, 1
 | Room | … → Rooms | its own curve, minimum and maximum, modes, transitions, suspension duration |
 | Light | … → Individual lights | the same as a room, plus a **brightness factor**, a manual room assignment, or disabling Adaptive Brightness for that light |
 
+* The room form shows a **suggested night minimum** for the kind of room, recognised from its
+  name: bedroom 5 %, living room 25 %, entrance 35 %, hallway 25 %, dining room 40 %, kitchen
+  35 %, bathroom 20 %, office 30 %. It is a preference that you enter yourself if you want it;
+  it is never applied automatically.
 * **Rooms** are Home Assistant **areas**: the area of the light, otherwise the area of its device.
   You can assign a different room manually per light. A light with no room uses the global
   profile.
 * Each level stores **only what it changes**. Editing a parent therefore never overwrites a
   child's customisations. **Restore inheritance** deletes the settings of a room or a light.
-* The overview, the `sensor.<bridge>_<light>_target_brightness` sensors and their attributes show
-  which level each light uses (`global`, `room` or `light`), and the source of every setting.
+* The overview, the room list and the light list show which level each light uses: **Global**,
+  **Room** or **Individual** (French: Global, Pièce, Individuel). The room list also shows each
+  room's limits and its curve. The `sensor.<bridge>_<light>_target_brightness` sensors expose the
+  same information as attributes (`global` / `room` / `light`), plus the source of every setting.
 
 How the target is computed, in this order, applying each step once:
 
@@ -277,7 +283,7 @@ Verified automatically (see `tests/`):
 | 95 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
 | **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 and 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
 | mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
-| Adaptive Brightness: 72 tests (curve, midnight, daylight saving time, profiles, rooms from areas and devices, manual association, factors, limits, both modes, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI); end to end on HA 2026.11.3 (turn on from HomeKit applies the curve) | ✅ |
+| Adaptive Brightness: 76 tests (curve, midnight, daylight saving time, profiles, rooms from areas and devices, manual association, factors, limits, both modes, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI); end to end on HA 2026.11.3 (turn on from HomeKit applies the curve) | ✅ |
 
 **Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
 hub. That test requires Apple hardware, which was not available in the development environment.

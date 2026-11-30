@@ -153,3 +153,22 @@ def test_engine_settings_defaults_and_overrides() -> None:
     cfg = config(**{"global": {"interval": 60, "threshold": None}})
     settings = engine_settings(cfg)
     assert settings["interval"] == 60 and settings["threshold"] == 2
+
+
+def test_room_suggestions() -> None:
+    from custom_components.adaptive_homekit.brightness_labels import suggested_minimum
+
+    expected = {
+        "Chambre": 5,
+        "Bedroom 2": 5,
+        "Salon": 25,
+        "Living room": 25,
+        "Entrée": 35,
+        "Couloir": 25,
+        "Salle à manger": 40,
+        "Cuisine": 35,
+        "Salle de bains": 20,
+        "Bureau": 30,
+        "Garage": None,
+    }
+    assert {name: suggested_minimum(name) for name in expected} == expected

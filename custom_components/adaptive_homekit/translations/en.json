@@ -136,7 +136,7 @@
       },
       "ab_room": {
         "title": "Room: {room}",
-        "description": "Curve used: {curve_source}\n\n{chart}\n\nEmpty fields and “inherit” use the value of the parent level.\n\n{error}",
+        "description": "Curve used: {curve_source}\n\n{chart}\n\n{suggestion}\n\nEmpty fields and “inherit” use the value of the parent level.\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness for this level",
           "on_turn_on": "Brightness on turn on",

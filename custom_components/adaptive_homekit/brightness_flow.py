@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .brightness_curve import BrightnessCurve, CurveError
+from .brightness_labels import label, language, suggested_minimum
 from .brightness_profiles import (
     AUTOMATIONS_IGNORE,
     AUTOMATIONS_SUSPEND,
@@ -147,6 +148,9 @@ class BrightnessOptionsMixin:
         area = ar.async_get(self.hass).async_get_area(area_id)  # type: ignore[attr-defined]
         return area.name if area else area_id
 
+    def _t(self, key: str, **kwargs: Any) -> str:
+        return label(language(self.hass.config.language), key, **kwargs)  # type: ignore[attr-defined]
+
     def _light_name(self, entity_id: str) -> str:
         state = self.hass.states.get(entity_id)  # type: ignore[attr-defined]
         return state.name if state else entity_id
@@ -227,34 +231,46 @@ class BrightnessOptionsMixin:
             accessory = bridge.accessories.get(entity_id) if bridge else None
             controller = accessory.brightness if accessory else None
             if controller is None:
-                lines.append(f"- **{self._light_name(entity_id)}**: no brightness control")
+                lines.append(f"- **{self._light_name(entity_id)}** — {self._t('no_brightness')}")
                 continue
             compatible += 1
             status = controller.status()
             if status["suspended"]:
                 suspended += 1
                 until = dt_util.as_local(dt_util.parse_datetime(status["suspended_until"]))
-                state = f"⏸ suspended until {until:%H:%M} ({status['suspend_reason']})"
+                state = self._t(
+                    "suspended",
+                    time=f"{until:%H:%M}",
+                    source=self._t(f"source_{controller.suspend_source}"),
+                )
             elif status["controlling"]:
                 controlled += 1
-                state = "✅ automatic"
+                state = self._t("automatic")
             else:
-                state = "⛔ disabled"
-            current = "off" if status["current"] is None else f"{status['current']} %"
+                state = self._t("off_state")
+            current = (
+                self._t("light_off") if status["current"] is None else f"{status['current']} %"
+            )
             lines.append(
-                f"- **{self._light_name(entity_id)}** — {current} → target **{status['target']} %**"
-                f" · room: {self._area_name(status['area_id'])} · profile: "
-                f"**{status['level']}** · {state}"
+                self._t(
+                    "light_line",
+                    name=self._light_name(entity_id),
+                    current=current,
+                    target=status["target"],
+                    room=self._area_name(status["area_id"]),
+                    level=self._t(status["level"]),
+                    state=state,
+                )
             )
         global_profile = resolve_profile(config, "", None)
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_overview",
             data_schema=vol.Schema({}),
             description_placeholders={
-                "status": "enabled" if config.get(C_ENABLED) else "disabled",
-                "engine": "running"
-                if bridge and bridge.running and config.get(C_ENABLED)
-                else "stopped",
+                "status": self._t("enabled" if config.get(C_ENABLED) else "disabled"),
+                "engine": self._t(
+                    "running" if bridge and bridge.running and config.get(C_ENABLED) else "stopped"
+                ),
                 "compatible": str(compatible),
                 "controlled": str(controlled),
                 "suspended": str(suspended),
@@ -370,12 +386,30 @@ class BrightnessOptionsMixin:
             area_id, _source = self._area_of(entity_id, config)
             by_area.setdefault(area_id, []).append(self._light_name(entity_id))
         lines = []
-        for area in ar.async_get(self.hass).async_list_areas():  # type: ignore[attr-defined]
-            profile = "custom profile" if overrides(config[C_ROOMS].get(area.id)) else "global"
-            names = ", ".join(by_area.get(area.id, [])) or "no exposed light"
-            lines.append(f"- **{area.name}** ({profile}): {names}")
+        areas = sorted(
+            ar.async_get(self.hass).async_list_areas(),  # type: ignore[attr-defined]
+            key=lambda area: area.name.lower(),
+        )
+        for area in areas:
+            custom = bool(overrides(config[C_ROOMS].get(area.id)))
+            effective = resolve_profile(config, "", area.id)
+            lines.append(
+                self._t(
+                    "room_line",
+                    name=area.name,
+                    profile=self._t("room_profile_custom" if custom else "room_profile_global"),
+                    min=f"{effective.min_brightness:g}",
+                    max=f"{effective.max_brightness:g}",
+                    lights=", ".join(by_area.get(area.id, [])) or self._t("no_light"),
+                )
+            )
+            if custom and F_CURVE in config[C_ROOMS][area.id]:
+                chart = self._chart(
+                    effective.curve, effective.min_brightness, effective.max_brightness
+                )
+                lines.append(f"\n{chart}\n")
         if by_area.get(None):
-            lines.append(f"- *No room* (global profile): {', '.join(by_area[None])}")
+            lines.append(self._t("no_room", lights=", ".join(by_area[None])))
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_rooms",
             data_schema=vol.Schema({vol.Required(K_ROOM): selector.AreaSelector()}),
@@ -423,7 +457,12 @@ class BrightnessOptionsMixin:
             errors=errors,
             description_placeholders={
                 "room": self._area_name(self._ab_room),
-                "curve_source": effective.sources[F_CURVE],
+                "curve_source": self._t(effective.sources[F_CURVE]),
+                "suggestion": (
+                    self._t("suggestion", value=value)
+                    if (value := suggested_minimum(self._area_name(self._ab_room)))
+                    else ""
+                ),
                 "chart": self._chart(
                     self._safe_curve(points, effective.curve),
                     effective.min_brightness,
@@ -448,8 +487,13 @@ class BrightnessOptionsMixin:
             area_id, source = self._area_of(entity_id, config)
             profile = resolve_profile(config, entity_id, area_id)
             lines.append(
-                f"- **{self._light_name(entity_id)}**: profile **{profile.level}**, room "
-                f"{self._area_name(area_id)}" + (" (manual)" if source == "manual" else "")
+                self._t(
+                    "lights_line",
+                    name=self._light_name(entity_id),
+                    level=self._t(profile.level),
+                    room=self._area_name(area_id)
+                    + (self._t("manual") if source == "manual" else ""),
+                )
             )
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_lights",
@@ -527,10 +571,11 @@ class BrightnessOptionsMixin:
             errors=errors,
             description_placeholders={
                 "light": self._light_name(entity_id),
-                "level": effective.level,
-                "room": self._area_name(area_id) + (" (manual)" if source == "manual" else ""),
-                "custom": "yes" if has_custom_settings(partial, light=True) else "no",
-                "curve_source": effective.sources[F_CURVE],
+                "level": self._t(effective.level),
+                "room": self._area_name(area_id)
+                + (self._t("manual") if source == "manual" else ""),
+                "custom": self._t("yes" if has_custom_settings(partial, light=True) else "no"),
+                "curve_source": self._t(effective.sources[F_CURVE]),
                 "target": (
                     f"{target.curve:.0f} % × {target.factor:g} → {target.final} %"
                     f" (limits {effective.min_brightness:g}–{effective.max_brightness:g} %)"

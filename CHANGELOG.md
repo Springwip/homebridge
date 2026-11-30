@@ -6,6 +6,19 @@ Versions are numbered `x.y`:
 - `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## 0.5
+
+- Rooms (completing the room-profile specification):
+  - The configuration lists show the level used by each light as **Global / Room / Individual**
+    (French: Global / Pièce / Individuel), in the language configured in Home Assistant.
+  - The room list shows each room's profile, its effective min/max limits, its lights, and the
+    chart of every room that has its own curve.
+  - The room form suggests the indicative night minimum for the kind of room, recognised from its
+    name: bedroom 5 %, living room 25 %, entrance 35 %, hallway 25 %, dining room 40 %, kitchen
+    35 %, bathroom 20 %, office 30 %. The suggestion is never applied automatically.
+- New test: editing the global profile and curve from the UI keeps room and light
+  customisations.
+
 ## 0.4
 
 - **Adaptive Brightness**: brightness following a 24 h curve (linear interpolation, midnight,
