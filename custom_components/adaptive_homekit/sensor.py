@@ -290,7 +290,7 @@ class AdaptiveBrightnessSensor(LightEntity, SensorEntity):
     def native_value(self) -> int | None:
         """Target brightness right now."""
         controller = self._controller()
-        return None if controller is None else controller.target_pct()
+        return None if controller is None else controller.current_target_pct()
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

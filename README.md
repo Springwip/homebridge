@@ -205,6 +205,28 @@ For each room (Home Assistant area) you can set:
 * its **exposure** (shaded, normal, very sunny), its **sensitivity to daylight** (0–100 %),
 * its own levels (evening, day, night), night hours, limits and hourly curve.
 
+### Presence (optional)
+
+A room can use an **occupancy, motion or presence sensor** (`binary_sensor`). When it reports
+nobody for the delay, the room's lights are **dimmed, never turned off**; they come back as soon as
+someone is detected.
+
+| Setting (room form) | Values | Default |
+|---|---|---|
+| Presence sensor | an occupancy / motion / presence `binary_sensor`, or empty | none: presence not used |
+| Empty after | 1–240 min | 10 min |
+| Brightness when empty | 1–100 % (a cap: a light already lower is not raised) | 20 % |
+
+* The room counts as empty once the sensor has reported nobody **and** the light has been on for
+  the delay, so a room someone has just entered is not dimmed while the sensor has not reacted.
+  Turning a light on is never capped.
+* Dimming uses the usual slow transition; coming back is immediate (the sensor's change is acted
+  on at once) with the turn-on transition.
+* It works with or without continuous adjustment. A light suspended after a manual change is not
+  touched. A sensor that is unavailable or unknown counts as someone there.
+* The target sensor and the computation show the cap (`room_empty`, `vacancy_level`); room
+  sensors show `room_empty`.
+
 ### Functions
 
 Each light can have a **function**, independent of the room and of the manufacturer. A function
@@ -237,7 +259,7 @@ room's levels, night hours and daylight remain the room's.
 | Level | Where | What it sets |
 |---|---|---|
 | Global | Configure → Adaptive Brightness → Global profile | solar or curve mode, sun source, evening / day / night levels, night hours, daylight sensitivity, modes, transitions, engine settings |
-| Room | … → Rooms | ambience (levels, night hours, limits), windows, orientation, exposure, mode, its own hourly curve |
+| Room | … → Rooms | ambience (levels, night hours, limits), windows, orientation, exposure, presence sensor, mode, its own hourly curve |
 | Function | … → Functions | factor, limits (floor / cap), solar sensitivity, night behaviour, transitions |
 | Light | … → Individual lights | function, room, factor, any of the above for that light only, calibration factor |
 
@@ -256,7 +278,8 @@ How the target is computed, in this order, applying each step once:
 2. × the brightness factor (light, otherwise function);
 3. limited to the combined limits (room ∩ function, the function's floor winning);
 4. optional lumen calibration (see Device Intelligence);
-5. limited to what the device accepts: its documented minimum, 1–100 %.
+5. limited to what the device accepts: its documented minimum, 1–100 %;
+6. room empty (presence sensor): at most the room's vacancy level.
 
 ### Transparency
 
@@ -508,7 +531,7 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
 
 ## Verification status
 
-Verified automatically (see `tests/`; 360 tests, run in continuous integration with ruff, mypy,
+Verified automatically (see `tests/`; 368 tests, run in continuous integration with ruff, mypy,
 Hassfest and HACS validation):
 
 | Check | Result |
@@ -568,6 +591,7 @@ custom_components/adaptive_homekit/
   curve_svg.py          curve / day chart with the sun's elevation (SVG)
   solar.py              sun position, events, daylight estimate (independent of Home Assistant)
   sun_provider.py       sun data from Home Assistant (Sun integration / location)
+  presence.py           is a room empty (presence sensor, delay, safe defaults)
   hardware.py           hardware values with source and confidence, merge rules
   catalog.py            model library and identification (exact / probable / ambiguous)
   device_library.py     identification from HA registries, local store, optional download

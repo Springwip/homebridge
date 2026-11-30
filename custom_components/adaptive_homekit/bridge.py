@@ -36,6 +36,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_call_later,
+    async_track_point_in_utc_time,
     async_track_state_change_event,
     async_track_time_interval,
 )
@@ -90,6 +91,7 @@ from .interventions import (
     from_service_call,
 )
 from .options import brightness_config, homekit_light_settings
+from .presence import vacancy_ends_at
 from .storage import BridgeStorage, PersistentIIDManager
 from .sun_provider import SunProvider
 
@@ -175,6 +177,11 @@ class AdaptiveHomeKitBridge:
         self._brightness_queue: dict[str, None] = {}
         self._brightness_drain_unsub: CALLBACK_TYPE | None = None
         self._brightness_batch = 1
+        # Presence sensors of the lights' rooms (sensor → lights), and their timers.
+        self._presence_users: dict[str, list[str]] = {}
+        self._presence_unsub: CALLBACK_TYPE | None = None
+        self._vacancy_timers: dict[str, CALLBACK_TYPE] = {}
+        self._presence_dirty = False
         self.options_snapshot: dict[str, Any] = dict(entry.options)
         # Caches, cleared when the configuration or the registries change.
         self._cache_config: Any = None
@@ -267,6 +274,7 @@ class AdaptiveHomeKitBridge:
             self._brightness_config = brightness_config(options)
             self._profiles.clear()
             self._areas.clear()
+            self._presence_dirty = True
 
     @callback
     def invalidate_caches(self, _event: Any = None) -> None:
@@ -274,6 +282,7 @@ class AdaptiveHomeKitBridge:
         self._cache_config = None
         self._profiles.clear()
         self._areas.clear()
+        self._presence_dirty = True
 
     def light_area(self, entity_id: str) -> tuple[str | None, str]:
         """Room of a light: manual association > entity area > device area."""
@@ -379,11 +388,13 @@ class AdaptiveHomeKitBridge:
             self._brightness_tick_unsub()
             self._brightness_tick_unsub = None
         if not self.running or not self.brightness_enabled:
+            self._async_stop_presence()
             return
         interval = max(10, int(self.brightness_engine[E_INTERVAL]))
         self._brightness_tick_unsub = async_track_time_interval(
             self.hass, self._async_brightness_tick, timedelta(seconds=interval)
         )
+        self._async_track_presence()
 
     @callback
     def _async_brightness_tick(self, _now: Any = None) -> None:
@@ -393,8 +404,17 @@ class AdaptiveHomeKitBridge:
         place and is not queued twice, so with any number of lights and any
         interval every light is served, in order (no starvation).
         """
-        for entity_id, accessory in self.accessories.items():
-            controller = accessory.brightness
+        if self._presence_dirty:
+            self._async_track_presence()
+        self._async_queue_brightness(list(self.accessories))
+        async_dispatcher_send(self.hass, SIGNAL_TICK.format(self.entry_id))
+
+    @callback
+    def _async_queue_brightness(self, entity_ids: list[str]) -> None:
+        """Queue the given lights that are away from their target, and serve the queue."""
+        for entity_id in entity_ids:
+            accessory = self.accessories.get(entity_id)
+            controller = accessory.brightness if accessory is not None else None
             if controller is not None and controller.needs_update():
                 self._brightness_queue.setdefault(entity_id, None)
         if self._brightness_queue and self._brightness_drain_unsub is None:
@@ -403,7 +423,67 @@ class AdaptiveHomeKitBridge:
                 BRIGHTNESS_MAX_BATCH, max(1, math.ceil(len(self._brightness_queue) / slots))
             )
             self._async_drain_brightness()
-        async_dispatcher_send(self.hass, SIGNAL_TICK.format(self.entry_id))
+
+    # ---------------------------------------------------------------- presence
+
+    @callback
+    def _async_track_presence(self) -> None:
+        """Follow the presence sensors of the lights' rooms (re-done when profiles change)."""
+        self._async_stop_presence()
+        self._presence_dirty = False
+        if not self.running or not self.brightness_enabled:
+            return
+        users: dict[str, list[str]] = {}
+        for entity_id in self.accessories:
+            if sensor := self.brightness_profile(entity_id).presence_sensor:
+                users.setdefault(sensor, []).append(entity_id)
+        self._presence_users = users
+        if not users:
+            return
+        self._presence_unsub = async_track_state_change_event(
+            self.hass, list(users), self._async_presence_changed
+        )
+        for sensor in users:
+            self._async_schedule_vacancy(sensor)
+
+    @callback
+    def _async_stop_presence(self) -> None:
+        if self._presence_unsub is not None:
+            self._presence_unsub()
+            self._presence_unsub = None
+        for unsub in self._vacancy_timers.values():
+            unsub()
+        self._vacancy_timers.clear()
+        self._presence_users = {}
+
+    @callback
+    def _async_presence_changed(self, event: Event[EventStateChangedData]) -> None:
+        """Someone came back (served at once), or the room emptied (timer for the delay)."""
+        sensor = event.data["entity_id"]
+        self._async_schedule_vacancy(sensor)
+        self._async_queue_brightness(self._presence_users.get(sensor, []))
+
+    @callback
+    def _async_schedule_vacancy(self, sensor: str) -> None:
+        """Serve the sensor's lights when its room becomes empty."""
+        if (unsub := self._vacancy_timers.pop(sensor, None)) is not None:
+            unsub()
+        lights = self._presence_users.get(sensor, [])
+        if not lights:
+            return
+        delay = min(self.brightness_profile(entity_id).vacancy_delay for entity_id in lights)
+        ends = vacancy_ends_at(self.hass, sensor, delay)
+        if ends is None:
+            return
+
+        @callback
+        def _empty(_now: Any) -> None:
+            self._vacancy_timers.pop(sensor, None)
+            self._async_queue_brightness(lights)
+
+        self._vacancy_timers[sensor] = async_track_point_in_utc_time(
+            self.hass, _empty, ends + timedelta(seconds=1)
+        )
 
     @callback
     def _async_drain_brightness(self, _now: Any = None) -> None:
@@ -608,6 +688,7 @@ class AdaptiveHomeKitBridge:
             unsub()
         self._unsubs.clear()
         self._async_cancel_brightness_queue()
+        self._async_stop_presence()
         for name in (
             "_started_listener",
             "_stop_listener",
@@ -656,6 +737,7 @@ class AdaptiveHomeKitBridge:
         accessory.restore_adaptive_lighting(self.storage.get_transition(entity_id))
         self.bridge.add_accessory(accessory)
         self.accessories[entity_id] = accessory
+        self._presence_dirty = True
         return accessory
 
     @callback

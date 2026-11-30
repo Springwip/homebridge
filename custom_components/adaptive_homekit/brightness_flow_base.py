@@ -45,11 +45,14 @@ from .brightness_profiles import (
     F_NIGHT_START,
     F_ON_TURN_ON,
     F_ORIENTATION,
+    F_PRESENCE_SENSOR,
     F_REFERENCE_LUMENS,
     F_SOLAR_RESPONSE,
     F_SUSPEND_MINUTES,
     F_TRANSITION,
     F_TURN_ON_TRANSITION,
+    F_VACANCY_DELAY,
+    F_VACANCY_LEVEL,
     F_WINDOWS,
     MODES,
     NIGHT_BEHAVIOURS,
@@ -59,6 +62,7 @@ from .brightness_profiles import (
 from .const import CONF_ENTITIES, DOMAIN
 from .device_library import get_library
 from .options import brightness_config, with_brightness_config
+from .presence import PRESENCE_DEVICE_CLASSES
 from .solar import EXPOSURES, ORIENTATIONS
 
 K_POINTS = "points"
@@ -91,7 +95,10 @@ LEVEL_UI: dict[str, dict[str, tuple[str, ...]]] = {
     LEVEL_ROOM_UI: {
         "tristate": (*_TRISTATES, F_WINDOWS),
         "select": (F_MODE, F_ORIENTATION, F_EXPOSURE),
+        "entity": (F_PRESENCE_SENSOR,),
         "number": (
+            F_VACANCY_DELAY,
+            F_VACANCY_LEVEL,
             F_EVENING,
             F_DAY,
             F_NIGHT,
@@ -122,6 +129,11 @@ SELECT_OPTIONS: dict[str, tuple[tuple[str, ...], str]] = {
     F_NIGHT_BEHAVIOUR: (NIGHT_BEHAVIOURS, INHERIT),
     F_EXPOSURE: (EXPOSURES, INHERIT),
     F_ORIENTATION: (tuple(ORIENTATIONS), UNKNOWN),
+}
+ENTITY_SELECTORS: dict[str, selector.EntitySelector] = {
+    F_PRESENCE_SENSOR: selector.EntitySelector(
+        selector.EntitySelectorConfig(domain="binary_sensor", device_class=PRESENCE_DEVICE_CLASSES)
+    ),
 }
 
 
@@ -156,6 +168,8 @@ NUMBER_SELECTORS = {
     F_NIGHT_RAMP: number_selector(0, 360, 5, "min"),
     F_DAYLIGHT_SENSITIVITY: SHARE,
     F_SOLAR_RESPONSE: SHARE,
+    F_VACANCY_DELAY: number_selector(1, 240, 1, "min"),
+    F_VACANCY_LEVEL: PERCENT,
 }
 
 
@@ -286,6 +300,8 @@ class BrightnessFlowBase:
             partial[key] = None if value in (None, "") else value
         for key in fields["time"]:
             partial[key] = hhmm(user_input.get(key))
+        for key in fields.get("entity", ()):
+            partial[key] = user_input.get(key) or None
         for key in list(partial):
             if partial[key] is None:
                 del partial[key]
@@ -304,6 +320,10 @@ class BrightnessFlowBase:
             )
         for key in fields["time"]:
             schema[probatio.Optional(key, description={"suggested_value": partial.get(key)})] = TIME
+        for key in fields.get("entity", ()):
+            schema[probatio.Optional(key, description={"suggested_value": partial.get(key)})] = (
+                ENTITY_SELECTORS[key]
+            )
         return schema
 
     # -------------------------------------------------------------- solar texts

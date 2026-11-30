@@ -4,6 +4,24 @@ Versions are numbered `vX.y.z`. 1.0.0 is the first release validated on real App
 consolidates everything developed in the 0.x series. The detailed history of the 0.x versions
 remains in Git (commits and the `v0.10.0` and `v0.11.0` tags).
 
+## [Unreleased]
+
+### Added
+
+- **Presence in Adaptive Brightness.** A room can use an occupancy, motion or presence sensor.
+  When it reports nobody for the delay (10 min by default) and the light has been on as long,
+  the room's lights are dimmed to the room's *brightness when empty* (20 % by default, a cap:
+  lower lights are not raised); they come back as soon as someone is detected, at once, with
+  the turn-on transition.
+  - Lights are never turned off; turning a light on is never capped; a light suspended after a
+    manual change is not touched; an unavailable or unknown sensor counts as someone there.
+  - Works with or without continuous adjustment; the sensors are followed live (no polling,
+    one timer per sensor while its room is waiting to count as empty), and re-followed when
+    the settings change.
+  - Room form: presence sensor, *empty after*, *brightness when empty*. Target and room
+    sensors show `room_empty`; the computation shows `vacancy_level`.
+  - Without a sensor nothing changes; no migration.
+
 ## [1.0.0] - first stable release
 
 Adaptive HomeKit Bridge exposes Home Assistant lights to Apple Home as native HomeKit

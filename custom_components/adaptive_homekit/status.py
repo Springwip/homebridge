@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from .brightness_profiles import C_ROOMS, overrides
+from .presence import vacancy
 
 if TYPE_CHECKING:
     from .bridge import AdaptiveHomeKitBridge
@@ -91,4 +92,9 @@ def room_status(bridge: AdaptiveHomeKitBridge, area_id: str) -> dict[str, Any]:
         "sun_elevation": target.sun.elevation if target.sun else None,
         "daylight": round(target.daylight.value, 3) if target.daylight else None,
         "night_weight": round(target.night_weight, 3),
+        "presence_sensor": profile.presence_sensor,
+        "room_empty": vacancy(
+            bridge.hass, profile.presence_sensor, "", profile.vacancy_delay, profile.vacancy_level
+        )
+        is not None,
     }

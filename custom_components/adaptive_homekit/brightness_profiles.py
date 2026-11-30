@@ -19,8 +19,8 @@ overwriting the needs of the room*:
 * **ambience** (the room's needs: evening / day / night levels, night hours,
   min / max) — light > room > global. A function never replaces them; it
   modulates them (factor, own floor / cap, solar response, night behaviour).
-* **room environment** (windows, orientation, exposure, daylight sensitivity)
-  — room > global.
+* **room environment** (windows, orientation, exposure, daylight sensitivity,
+  presence sensor, vacancy delay and level) — room > global.
 * **function behaviour** (factor, solar response, night behaviour) — light >
   function (user settings > built-in defaults of the function) > neutral.
 * **engine behaviour** (enabled, modes, transitions, suspension, calibration,
@@ -51,7 +51,9 @@ Computation (each factor and each limit applied exactly once)
 4. optional lumen calibration (share of a reference flux → this light's own
    level, from documented lumens; approximation, see :func:`calibrate`);
 5. limited to what the device accepts (documented minimum, 1–100 %, never 0:
-   Adaptive Brightness never turns a light off).
+   Adaptive Brightness never turns a light off);
+6. room empty (presence sensor, see ``presence.py``): at most the room's
+   vacancy level, never below the device minimum.
 """
 
 from __future__ import annotations
@@ -118,6 +120,10 @@ F_WINDOWS: Final = "windows"
 F_ORIENTATION: Final = "orientation"
 F_EXPOSURE: Final = "exposure"
 F_DAYLIGHT_SENSITIVITY: Final = "daylight_sensitivity"  # % (0–100)
+# Presence: when the room's sensor reports nobody for the delay, cap the lights.
+F_PRESENCE_SENSOR: Final = "presence_sensor"  # binary_sensor entity id
+F_VACANCY_DELAY: Final = "vacancy_delay"  # minutes
+F_VACANCY_LEVEL: Final = "vacancy_brightness"  # % cap while the room is empty
 
 # Function behaviour: light > function > neutral.
 F_FACTOR: Final = "factor"
@@ -157,6 +163,9 @@ ENVIRONMENT_FIELDS: Final[dict[str, Any]] = {
     F_ORIENTATION: None,
     F_EXPOSURE: "normal",
     F_DAYLIGHT_SENSITIVITY: 100,
+    F_PRESENCE_SENSOR: None,
+    F_VACANCY_DELAY: 10,
+    F_VACANCY_LEVEL: 20,
 }
 BEHAVIOUR_FIELDS: Final[dict[str, Any]] = {
     F_FACTOR: DEFAULT_FACTOR,
@@ -396,6 +405,17 @@ class HardwareLimits:
     is_strip: bool = False
 
 
+NOTE_VACANT: Final = "room empty: brightness capped at the vacancy level"
+
+
+@dataclass(frozen=True, slots=True)
+class Vacancy:
+    """The light's room is empty: since when, and the cap that applies (%)."""
+
+    since: datetime
+    level: float
+
+
 @dataclass(slots=True, frozen=True)
 class Conditions:
     """What the computation depends on besides the profile."""
@@ -424,6 +444,7 @@ class BrightnessTarget:
     awake: float | None = None
     night_weight: float = 0.0
     night_level: float | None = None
+    vacancy_level: float | None = None  # cap applied because the room is empty
     calibrated: float | None = None
     estimated_lumens: float | None = None  # an estimate, never a measurement
     lumens_confidence: str | None = None
@@ -451,6 +472,7 @@ class BrightnessTarget:
             "calibrated": self.calibrated,
             "estimated_lumens": self.estimated_lumens,
             "lumens_confidence": self.lumens_confidence,
+            "vacancy_level": self.vacancy_level,
             "final": self.final,
             "notes": self.notes,
         }
@@ -489,13 +511,29 @@ class EffectiveProfile:
         """0 → 1."""
         return min(1.0, max(0.0, float(self.values[F_SOLAR_RESPONSE]) / 100))
 
+    @property
+    def presence_sensor(self) -> str | None:
+        """Occupancy / motion sensor of the room, if any."""
+        return self.values.get(F_PRESENCE_SENSOR) or None
+
+    @property
+    def vacancy_delay(self) -> float:
+        """Minutes without anybody before the room counts as empty."""
+        return float(self.values[F_VACANCY_DELAY])
+
+    @property
+    def vacancy_level(self) -> float:
+        """Brightness cap (%) while the room is empty."""
+        return float(self.values[F_VACANCY_LEVEL])
+
     def target(
         self,
         conditions: Conditions | datetime,
         hardware: HardwareLimits | None = None,
         white_mode: bool = True,
+        vacancy: Vacancy | None = None,
     ) -> BrightnessTarget:
-        """Target brightness (steps 1 → 5 of the module doc)."""
+        """Target brightness (steps 1 → 5 of the module doc, then the vacancy cap)."""
         if isinstance(conditions, datetime):
             conditions = Conditions(conditions, None)
         result = self._base(conditions)
@@ -511,6 +549,11 @@ class EffectiveProfile:
         if hardware and hardware.min_brightness_pct:
             lowest = max(lowest, hardware.min_brightness_pct)
         result.final = int(min(MAX_BRIGHTNESS, max(lowest, round(level))))
+        if vacancy is not None and result.final > vacancy.level:
+            # Room empty: never brighter than its vacancy level (nor below the device minimum).
+            result.final = int(max(lowest, round(vacancy.level)))
+            result.vacancy_level = vacancy.level
+            result.notes.append(NOTE_VACANT)
         if self.values[F_CALIBRATION] and result.calibrated is not None and hardware:
             effective = (hardware.max_lumens or 0) * self.calibration_factor
             result.estimated_lumens = round(result.final / 100 * effective)

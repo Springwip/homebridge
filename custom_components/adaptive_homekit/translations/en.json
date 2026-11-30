@@ -181,13 +181,19 @@
           "night_start": "Night starts at",
           "night_end": "Night ends at",
           "night_ramp": "Night transition (gradual, before / after)",
-          "daylight_sensitivity": "Sensitivity to daylight"
+          "daylight_sensitivity": "Sensitivity to daylight",
+          "presence_sensor": "Presence sensor",
+          "vacancy_delay": "Empty after",
+          "vacancy_brightness": "Brightness when empty"
         },
         "data_description": {
           "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
           "orientation": "Optional. Used with the sun's azimuth to estimate direct sun on the windows (an estimate, not a measurement).",
           "night_ramp": "Minutes over which the light moves to the night level before the night starts, and back after it ends.",
-          "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored)."
+          "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored).",
+          "presence_sensor": "Optional. An occupancy, motion or presence sensor of the room. When it reports nobody for the delay (and the light has been on that long), the lights are dimmed to the level below; they come back as soon as someone is detected. Lights are never turned off; an unavailable sensor counts as someone there.",
+          "vacancy_delay": "Minutes without anybody before the room counts as empty (default 10).",
+          "vacancy_brightness": "Brightness cap while the room is empty (default 20 %). A light already lower is not raised."
         }
       },
       "ab_lights": {

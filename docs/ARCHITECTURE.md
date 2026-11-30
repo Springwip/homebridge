@@ -270,6 +270,16 @@ our updates that then changes the colour is a manual change.
 * **Night by the clock.** People sleep by the clock, not by the sun: the night weight uses
   wall-clock hours with a smoothstep ramp. In winter the evening level therefore starts at dusk
   (≈ 17:30) and the night level at bedtime, not at sunset.
+* **Presence.** `presence.vacancy()` says whether a light's room is empty: its presence sensor
+  (`presence_sensor`, room > global) reports `off` since at least `vacancy_delay` minutes and
+  the light has been on as long; missing / unavailable / unknown counts as occupied. The cap
+  (`Vacancy`, step 6) is applied by `EffectiveProfile.target` after the device limits, only in
+  the controller's continuous path and the displayed target, never at turn on. The controller
+  remembers that its last command was capped, so the way back uses the turn-on transition even
+  without continuous adjustment. The bridge follows the sensors in use (one state listener,
+  re-made when profiles change) and keeps one timer per sensor reporting nobody, firing at the
+  end of the delay; both queue the sensor's lights through the normal Adaptive Brightness
+  queue, and are removed at stop.
 * **Rooms.** Orientation uses the azimuth: factor `0.6 + 0.4 × facing × exposure` when the sun is
   up, 1 when the orientation is unknown. No windows: no daylight. This is an estimate that is
   documented as such, never a lux value. `DaylightEstimate(source="sun")` is the interface a
@@ -301,7 +311,7 @@ our updates that then changes the colour is a manual change.
 | HomeKit ⇄ Home Assistant | `bridge.py` | HAP server, pairing, accessory lifecycle, event routing, caches |
 | | `accessory.py` | one light: HomeKit characteristics, the **single command channel**, Adaptive Lighting loop |
 | | `interventions.py` | **shared by both engines**: what was sent to each light (`CommandTracker`) and the classification of every change (ours / manual, with its source) |
-| Adaptive Brightness | `adaptive_brightness.py`, `sun_provider.py` | per light controller (modes, suspension), sun data |
+| Adaptive Brightness | `adaptive_brightness.py`, `sun_provider.py`, `presence.py` | per light controller (modes, suspension), sun data, empty rooms |
 | Hardware | `device_library.py` | identification and documented characteristics (cached), never preferences |
 | State shown to users | `status.py`, `entity.py`, `sensor.py`, `binary_sensor.py`, `switch.py`, `button.py`, `diagnostics.py` | aggregates computed once; entities on bridge / room / light devices |
 | Configuration | `options.py`, `config_flow.py`, `brightness_flow*.py`, `device_flow.py` | layout of the options and migrations; configuration screens |

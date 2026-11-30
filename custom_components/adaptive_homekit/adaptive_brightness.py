@@ -55,10 +55,12 @@ from .brightness_profiles import (
     BrightnessTarget,
     EffectiveProfile,
     HardwareLimits,
+    Vacancy,
     profile_layers,
 )
 from .device_library import get_library
 from .interventions import ManualChange, state_brightness_pct
+from .presence import vacancy
 
 if TYPE_CHECKING:
     from .accessory import LightAccessory
@@ -85,6 +87,8 @@ class LightBrightnessController:
         self.last_command_at: datetime | None = None
         self._suspended_at = 0.0  # monotonic; 0 for a suspension restored from disk
         self._resume_unsub: CALLBACK_TYPE | None = None
+        # The last automatic command capped the light because its room was empty.
+        self._vacancy_applied = False
         self._restore_suspension()
 
     # ---------------------------------------------------------------- config
@@ -121,16 +125,34 @@ class LightBrightnessController:
         return library.limits(self.entity_id), library.white_mode(self.entity_id)
 
     def compute_target(
-        self, now: datetime | None = None, profile: EffectiveProfile | None = None
+        self,
+        now: datetime | None = None,
+        profile: EffectiveProfile | None = None,
+        vacancy: Vacancy | None = None,
     ) -> BrightnessTarget:
-        """Target brightness now (sun position, profile, hardware)."""
+        """Target brightness now (sun position, profile, hardware, empty room)."""
         hardware, white = self._hardware()
         conditions = self.bridge.brightness_conditions(now)
-        return (profile or self.profile).target(conditions, hardware, white)
+        return (profile or self.profile).target(conditions, hardware, white, vacancy)
+
+    def vacancy(self, profile: EffectiveProfile | None = None) -> Vacancy | None:
+        """The light's room is empty (presence sensor), or None."""
+        profile = profile or self.profile
+        return vacancy(
+            self.hass,
+            profile.presence_sensor,
+            self.entity_id,
+            profile.vacancy_delay,
+            profile.vacancy_level,
+        )
 
     def target_pct(self, now: datetime | None = None) -> int:
-        """Final target brightness (%)."""
+        """Final target brightness (%) at turn on (an empty room does not cap it)."""
         return self.compute_target(now).final
+
+    def current_target_pct(self) -> int:
+        """Target the light follows now (capped while its room is empty)."""
+        return self.compute_target(vacancy=self.vacancy()).final
 
     def _threshold(self) -> int:
         return int(self.bridge.brightness_engine[E_THRESHOLD])
@@ -246,6 +268,7 @@ class LightBrightnessController:
     def turned_off(self) -> None:
         """The light went OFF."""
         self.commands.brightness = None
+        self._vacancy_applied = False
 
     def light_turning_on(self) -> None:
         """The light is being turned on: end a suspension (if configured).
@@ -282,26 +305,43 @@ class LightBrightnessController:
 
     # ----------------------------------------------------------- continuous
 
-    def _next_step(self, force: bool = False) -> tuple[int, float, int] | None:
-        """Brightness, transition and current level of the update due, if any."""
+    def _next_step(self, force: bool = False) -> tuple[int, float, int, bool] | None:
+        """Brightness, transition, current level and vacancy of the update due, if any.
+
+        An empty room (presence sensor) dims the light even without continuous
+        adjustment, and someone coming back brings it back quickly (turn-on
+        transition) rather than with the slow continuous one.
+        """
         if not self.controlling:
             return None
         profile = self.profile
-        if not profile[F_CONTINUOUS]:
+        empty = self.vacancy(profile)
+        returning = empty is None and self._vacancy_applied
+        if not profile[F_CONTINUOUS] and empty is None and not returning:
             return None
         current = state_brightness_pct(self.hass.states.get(self.entity_id))
         if current is None:
             return None  # off or unavailable: nothing to do
-        target = self.compute_target(profile=profile).final
+        target = self.compute_target(profile=profile, vacancy=empty).final
         if self.in_transition() and self.transition_target() == target and not force:
             return None  # already fading there
         if abs(target - current) < self._threshold():
+            if returning:
+                self._vacancy_applied = False  # already back where it should be
             return None
+        if returning:
+            transition = self.turn_on_transition if self.accessory.caps.supports_transition else 0
+            return target, float(transition), current, False
         if not self.accessory.caps.supports_transition:
             # No native fade: move by small steps to avoid visible jumps.
             step = int(self.bridge.brightness_engine[E_MAX_STEP])
-            return current + max(-step, min(step, target - current)), 0.0, current
-        return target, float(profile[F_TRANSITION]), current
+            return (
+                current + max(-step, min(step, target - current)),
+                0.0,
+                current,
+                empty is not None,
+            )
+        return target, float(profile[F_TRANSITION]), current, empty is not None
 
     def needs_update(self) -> bool:
         """The light is away from its target (the bridge queues it)."""
@@ -320,7 +360,8 @@ class LightBrightnessController:
         if self.accessory.automatic_busy():
             self.accessory.defer_automatic("brightness")
             return False
-        new, transition, current = step
+        new, transition, current, empty = step
+        self._vacancy_applied = empty
         self.accessory.send_brightness(new, transition, start_pct=current)
         return True
 
@@ -329,8 +370,12 @@ class LightBrightnessController:
     def status(self) -> dict[str, Any]:
         """State for entities / diagnostics."""
         profile = self.profile
-        target = self.compute_target(profile=profile)
+        empty = self.vacancy(profile)
+        target = self.compute_target(profile=profile, vacancy=empty)
         return {
+            "presence_sensor": profile.presence_sensor,
+            "room_empty": empty is not None,
+            "room_empty_since": empty.since.isoformat() if empty else None,
             "active": self.active,
             "controlling": self.controlling,
             "suspended": self.suspended,

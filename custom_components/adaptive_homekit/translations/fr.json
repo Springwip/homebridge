@@ -181,13 +181,19 @@
           "night_start": "Début de la nuit",
           "night_end": "Fin de la nuit",
           "night_ramp": "Transition de nuit (progressive, avant / après)",
-          "daylight_sensitivity": "Sensibilité à la lumière naturelle"
+          "daylight_sensitivity": "Sensibilité à la lumière naturelle",
+          "presence_sensor": "Capteur de présence",
+          "vacancy_delay": "Vide après",
+          "vacancy_brightness": "Luminosité pièce vide"
         },
         "data_description": {
           "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
           "orientation": "Facultatif. Combinée à l'azimut du soleil pour estimer l'ensoleillement direct des fenêtres (estimation, pas une mesure).",
           "night_ramp": "Minutes pendant lesquelles l'éclairage rejoint le niveau de nuit avant le début de la nuit, et en revient après sa fin.",
-          "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée)."
+          "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée).",
+          "presence_sensor": "Facultatif. Un capteur d'occupation, de mouvement ou de présence de la pièce. Quand il n'indique personne pendant le délai (et que la lumière est allumée depuis aussi longtemps), les lumières descendent au niveau ci-dessous ; elles remontent dès qu'une présence est détectée. Les lumières ne sont jamais éteintes ; un capteur indisponible compte comme une présence.",
+          "vacancy_delay": "Minutes sans personne avant que la pièce soit considérée comme vide (10 par défaut).",
+          "vacancy_brightness": "Plafond de luminosité tant que la pièce est vide (20 % par défaut). Une lumière déjà plus basse n'est pas remontée."
         }
       },
       "ab_lights": {
