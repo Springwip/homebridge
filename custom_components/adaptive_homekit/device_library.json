@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "generated": "2026-11-30",
  "policy": "Every value comes from a fetched source (URL + quote). Missing values are null: nothing is estimated or copied between models. Confidence: manufacturer pages, data sheets and EPREL = official; retailers = retailer; zigbee2mqtt.io and similar = community.",
  "manufacturers": [
@@ -819,6 +819,1055 @@
       "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/philips.ts"
      ],
      "notes": "Colour only (no colour temperature): zigbee-herdsman-converters maps zigbee model LLC014 to 7099860PH 'LivingColors Aura'. Lumens and watts from a Philips leaflet (2015) hosted by a retailer."
+    },
+    {
+     "key": "philips_hue_915005986901",
+     "name": "Hue White and Colour Ambiance Gradient Signe table lamp (white/black)",
+     "model_numbers": [
+      "915005986901",
+      "8718696176238",
+      "915005987001",
+      "8718696176245"
+     ],
+     "ha_identifiers": [
+      "915005986901",
+      "915005987001"
+     ],
+     "technology": "zigbee",
+     "kind": "table_lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1040,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176238",
+      "quote": "Lumen @4000K | 1,040"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176238",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176238",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176238",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (730 lm at 2700K). Watts left null: page lists both 'Power | 8.7' and 'Wattage bulb included | 11.8'. Black version (8718696176245 / 12NC 915005987001) has identical specs at https://www.philips-hue.com/en-gb/p/-/8718696176245. Gradient (multi-zone). z2m also lists 915005987301 / 915005987401 / 929003479601 (oak) / 929003693901 as other Signe table 12NCs, not verified here; z2m labels 929003479601 a floor lamp but the official page 8719514433465 shows it is the oak table lamp."
+    },
+    {
+     "key": "philips_hue_915005987801",
+     "name": "Hue White and Colour Ambiance Gradient Signe floor lamp (black)",
+     "model_numbers": [
+      "915005987801",
+      "8718696176283"
+     ],
+     "ha_identifiers": [
+      "915005987801"
+     ],
+     "technology": "zigbee",
+     "kind": "floor_lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 2550,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176283",
+      "quote": "Lumen output at 4000K | 2,550"
+     },
+     "watts": {
+      "value": 29,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176283",
+      "quote": "Wattage bulb included | 29 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176283",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176283",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718696176283",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (1,800 lm at 2700K). Gradient (multi-zone). Other Signe floor 12NCs in z2m (915005987501 white, 915005987101, 915005987601, 929003479701 wood, 929003479901 oak, older LCF003/4080248P7 non-gradient) not verified."
+    },
+    {
+     "key": "philips_hue_929002375901",
+     "name": "Hue White and Colour Ambiance Bloom table lamp (Bluetooth, white/black)",
+     "model_numbers": [
+      "929002375901",
+      "8718699770983",
+      "929002376001",
+      "8718699771126"
+     ],
+     "ha_identifiers": [
+      "929002375901",
+      "929002376001"
+     ],
+     "technology": "zigbee",
+     "kind": "table_lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718699770983",
+      "quote": "Lumen output at 4000K | 500"
+     },
+     "watts": {
+      "value": 6,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718699770983",
+      "quote": "Wattage bulb included | 6 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718699770983",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718699770983",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8718699770983",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (460 lm at 2700K). Black version 8718699771126 (12NC 929002376001) has identical specs. Older Zigbee-only Bloom (LLC011/LLC012/LLC013, 7299760PH) and US Gen4 929002376501 not covered."
+    },
+    {
+     "key": "philips_hue_929002376101",
+     "name": "Hue White and Colour Ambiance Iris table lamp (Bluetooth, white/black)",
+     "model_numbers": [
+      "929002376101",
+      "8719514264465",
+      "929002376201",
+      "8719514264489"
+     ],
+     "ha_identifiers": [
+      "929002376101",
+      "929002376201"
+     ],
+     "technology": "zigbee",
+     "kind": "table_lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 570,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514264465",
+      "quote": "Lumen output at 4000K | 570"
+     },
+     "watts": {
+      "value": 8.1,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514264465",
+      "quote": "Wattage bulb included | 8.1 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514264465",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514264465",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514264465",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (520 lm at 2700K). Black 8719514264489 (12NC 929002376201) identical specs. Special/limited editions (gold, silver, copper, rose: 929002376401, 929002376701, 929002376801, 929002401001...) and gen-1/2 LLC010/LLC006 not covered."
+    },
+    {
+     "key": "philips_hue_929003053301",
+     "name": "Hue White and Colour Ambiance Ensis pendant (Bluetooth, white/black)",
+     "model_numbers": [
+      "929003053301",
+      "8719514343467",
+      "929003052501",
+      "8719514343368"
+     ],
+     "ha_identifiers": [
+      "929003053301_01",
+      "929003053301_02",
+      "929003052501_01",
+      "929003052501_02"
+     ],
+     "technology": "zigbee",
+     "kind": "pendant",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 5500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514343467",
+      "quote": "Lumen output at 4000K | 5,500"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514343467",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514343467",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514343467",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (4,750 lm at 2700K), two light sources (up/down) exposed as two Zigbee endpoints (_01/_02). Watts left null: page gives 'Wattage bulb included | 79 W' while title says '2 x 39 W'. Black 8719514343368 identical. Older Zigbee-only Ensis (LCP001/LCP002, 4090331P9_0x, 4090330P9_0x) and 929003785x01 not covered."
+    },
+    {
+     "key": "philips_hue_929003808701",
+     "name": "Hue White and Colour Ambiance Centris 3-spot ceiling light (white)",
+     "model_numbers": [
+      "929003808701",
+      "8720169318496"
+     ],
+     "ha_identifiers": [
+      "929003808701_01",
+      "929003808701_02",
+      "929003808701_03",
+      "929003808701_04"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 3700,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8720169318496",
+      "quote": "Lumen output at 4000K | 3,700"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8720169318496",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8720169318496",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8720169318496",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K for the whole fixture (3,010 at 2700K); bar + 3 spots exposed as 4 Zigbee endpoints. Watts null (page splits 36 W and 4.2 W bulb fields). Other Centris variants (2/4-spot, cross, black, 5060x3xP7) not covered."
+    },
+    {
+     "key": "philips_hue_929003099201",
+     "name": "Hue White Ambiance Aurelle square panel small (+ dimmer, white)",
+     "model_numbers": [
+      "929003099201",
+      "8719514382626"
+     ],
+     "ha_identifiers": [
+      "929003099201"
+     ],
+     "technology": "zigbee",
+     "kind": "panel",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1940,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514382626",
+      "quote": "Lumen output at 4000K | 1,940"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514382626",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514382626",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514382626",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (1,820 at 2700K). Watts null: title says 24.5W but specs say 'Wattage bulb included | 19 W'. z2m groups 929003099201 with 929003099001/929003099002/929003099202 under one generic 'Aurelle square panel' entry, so these ids may cover other sizes. Large square, rectangle, round Aurelle and older LTC0xx not covered."
+    },
+    {
+     "key": "philips_hue_915005997201",
+     "name": "Hue White and Colour Ambiance Infuse medium ceiling lamp (white/black)",
+     "model_numbers": [
+      "915005997201",
+      "4116331P9",
+      "8718696176498",
+      "915005997301",
+      "4116330P9",
+      "8718696176504"
+     ],
+     "ha_identifiers": [
+      "915005997201",
+      "915005997301"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 2350,
+      "source": "https://www.philips-hue.com/en-gb/p/-/4116331P9",
+      "quote": "Lumen output at 4000K | 2,350"
+     },
+     "watts": {
+      "value": 33.5,
+      "source": "https://www.philips-hue.com/en-gb/p/-/4116331P9",
+      "quote": "Wattage bulb included | 33.5 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/4116331P9",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/4116331P9",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/4116331P9",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (2,100 at 2700K). Black 4116330P9 identical specs. Infuse small (915005998201) and large (915005997401/915005997501) not covered."
+    },
+    {
+     "key": "philips_hue_929002966401",
+     "name": "Hue White and Colour Ambiance Surimu square panel 60x60 cm",
+     "model_numbers": [
+      "929002966401",
+      "8719514355071"
+     ],
+     "ha_identifiers": [
+      "929002966401"
+     ],
+     "technology": "zigbee",
+     "kind": "panel",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 4150,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514355071",
+      "quote": "Lumen output at 4000K | 4,150"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514355071",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514355071",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514355071",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (3,350 at 2700K). Watts null (page lists 60 W under ambiguous 'bulb' fields). z2m maps 929002966401 (and 929002966402) to the 60x60 square via whiteLabel inside a shared Surimu entry. 30x120 rectangle, 30x30 and round not covered. Page marks product as no longer available."
+    },
+    {
+     "key": "philips_hue_1746630p7",
+     "name": "Hue White and Colour Ambiance Amarant outdoor linear light (EU)",
+     "model_numbers": [
+      "1746630P7",
+      "8718696174425",
+      "915005843401"
+     ],
+     "ha_identifiers": [
+      "1746630P7"
+     ],
+     "technology": "zigbee",
+     "kind": "light_bar",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1420,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746630P7",
+      "quote": "Lumen output at 4000K | 1,420"
+     },
+     "watts": {
+      "value": 20,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746630P7",
+      "quote": "Wattage bulb included | 20 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746630P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746630P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746630P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (1,200 at 2700K). Low-voltage outdoor. US version 1746630V7 (12NC 915005843501, same 1,420 lm/20 W) has its own z2m id 1746630V7."
+    },
+    {
+     "key": "philips_hue_929003116201",
+     "name": "Hue White and Colour Ambiance Perifo linear light bar (white/black)",
+     "model_numbers": [
+      "929003116201",
+      "8719514407541",
+      "929003116101",
+      "8719514407527"
+     ],
+     "ha_identifiers": [
+      "929003116201",
+      "929003116101"
+     ],
+     "technology": "zigbee",
+     "kind": "light_bar",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 2050,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514407541",
+      "quote": "Lumen output at 4000K | 2,050"
+     },
+     "watts": {
+      "value": 27,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514407541",
+      "quote": "Power | 27"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514407541",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8719514407541",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (1,700 at 2700K). Perifo track system module, 1,015 mm. z2m also lists 929003618201 in the same entry (not verified). Other Perifo modules (cylinder spot, pendants, gradient tubes, wall/ceiling kits) not covered."
+    },
+    {
+     "key": "philips_hue_929004582003",
+     "name": "Hue Festavia globe outdoor string lights 21 m (30 bulbs)",
+     "model_numbers": [
+      "929004582003",
+      "8721103062758"
+     ],
+     "ha_identifiers": [
+      "LCX027"
+     ],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103062758",
+      "quote": "Lumen output at 4000K | 1,500"
+     },
+     "watts": {
+      "value": 25.6,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103062758",
+      "quote": "Power | 25.6"
+     },
+     "ct_min_k": {
+      "value": 1000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103062758",
+      "quote": "Colour temperature | 1000-20000 K"
+     },
+     "ct_max_k": {
+      "value": 20000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103062758",
+      "quote": "Colour temperature | 1000-20000 K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "30 bulbs x 50 lm. z2m maps LCX027 to 929004582001 '21 meter with 30 bulbs'; the page's 12NC is 929004582003 (same 12NC family, probable regional variant). 14 m (LCX028/LCX025/LCX024), 7 m (LCX029, LCX026), permanent (LCX030/LCX048), curtain (LCX049) and Festavia gradient string (LCX012/15/16/17) not covered."
+    },
+    {
+     "key": "philips_hue_929004276603",
+     "name": "Hue Flux Ultra Bright lightstrip 3 m",
+     "model_numbers": [
+      "929004276603",
+      "8721103088338"
+     ],
+     "ha_identifiers": [
+      "929004276603",
+      "929004276602"
+     ],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 3,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103088338",
+      "quote": "Length | 3,000 mm"
+     },
+     "lumens": {
+      "value": 2900,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103088338",
+      "quote": "Lumen output | 2900 lm @ 6500K"
+     },
+     "watts": {
+      "value": 29,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103088338",
+      "quote": "Power | 29"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/8721103088338",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 6500K. Colour temperature range not published on the page. z2m entry 'Lightstrip Ultra Bright (3m)' (929004276602/929004276603); 5 m (929004276702) and 10 m (929004276802) not covered. Standard Flux 3 m (929004610401..., different product, ~1,200 lm per retailer) and Flux Outdoor 6 m not covered."
+    },
+    {
+     "key": "philips_hue_1741830p7",
+     "name": "Hue White and Colour Ambiance Lily outdoor spotlight base kit (3 spots)",
+     "model_numbers": [
+      "1741830P7",
+      "8718696167984",
+      "915005630101"
+     ],
+     "ha_identifiers": [
+      "LCS001",
+      "1741830P7"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1770,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1741830P7",
+      "quote": "Lumen output at 4000K | 1,770"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1741830P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1741830P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1741830P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K for the 3-spot kit (page also states 350 at 2700K). Watts null: page gives 'Wattage bulb included | 8 W' with 3 light sources (likely per spot). Extension spot 1741530P7 (590 lm) and US 1746730V7 have separate z2m ids."
+    },
+    {
+     "key": "philips_hue_1746230p7",
+     "name": "Hue White and Colour Ambiance Lily XL outdoor spotlight",
+     "model_numbers": [
+      "1746230P7",
+      "8718696174364",
+      "915005842601"
+     ],
+     "ha_identifiers": [
+      "1746230P7"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1060,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746230P7",
+      "quote": "Lumen output at 4000K | 1,060"
+     },
+     "watts": {
+      "value": 15,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746230P7",
+      "quote": "Wattage bulb included | 15 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746230P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746230P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746230P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (950 at 2700K). z2m lists 1746230V7 (US) in the same entry; US specs not checked. Review: identifier(s) 1746230V7 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "philips_hue_1743730p7",
+     "name": "Hue White and Colour Ambiance Calla outdoor pedestal (large)",
+     "model_numbers": [
+      "1743730P7",
+      "8718696170557",
+      "915005731801"
+     ],
+     "ha_identifiers": [
+      "1743730P7",
+      "LCF005"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 590,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743730P7",
+      "quote": "Lumen output at 4000K | 590"
+     },
+     "watts": {
+      "value": 8,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743730P7",
+      "quote": "Wattage bulb included | 8 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743730P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743730P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743730P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (350 at 2700K). z2m maps LCF005 to model 8718696170557, the EAN of this page. Small Calla (LCF001/LCF002, 1742030P7) and US 1741930V7 (590 lm/8 W, separate id) not covered."
+    },
+    {
+     "key": "philips_hue_1745930p7",
+     "name": "Hue White and Colour Ambiance Impress outdoor wall light (low-volt, EU)",
+     "model_numbers": [
+      "1745930P7",
+      "8718696174333",
+      "915005842101"
+     ],
+     "ha_identifiers": [
+      "1745930P7"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1180,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745930P7",
+      "quote": "Lumen output at 4000K | 1,180"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745930P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745930P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745930P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (710 at 2700K), two light sources. Watts null ('Wattage bulb included | 8 W' with 2 sources). Hardwired wall 1742930P7 (same lumens), US 1745930V7 and other Impress (lantern, pedestals) have separate z2m ids."
+    },
+    {
+     "key": "philips_hue_1743430p7",
+     "name": "Hue White and Colour Ambiance Impress outdoor pedestal (low-volt)",
+     "model_numbers": [
+      "1743430P7",
+      "8718696170526",
+      "915005731301"
+     ],
+     "ha_identifiers": [
+      "1743430P7"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1180,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743430P7",
+      "quote": "Lumen output at 4000K | 1,180"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743430P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743430P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1743430P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (710 at 2700K), two light sources; watts null ('8 W' per bulb field). 1745430A7 shares the z2m entry (not verified). Review: identifier(s) 1745430A7 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "philips_hue_1746430p7",
+     "name": "Hue White and Colour Ambiance Resonate outdoor wall light (black/silver)",
+     "model_numbers": [
+      "1746430P7",
+      "8718696174388",
+      "1746447P7",
+      "8718696174395"
+     ],
+     "ha_identifiers": [
+      "1746430P7",
+      "1746447P7"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1180,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746430P7",
+      "quote": "Lumen output at 4000K | 1,180"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746430P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746430P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746430P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (710 at 2700K), two light sources (up/down); watts null ('8 W' per bulb field). Silver 1746447P7 page shows identical specs. 929003098701 shares the black z2m entry (not verified). Resonate downward 929003553001 not covered. Review: identifier(s) 929003098701 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "philips_hue_1746330p7",
+     "name": "Hue White and Colour Ambiance Appear outdoor wall light",
+     "model_numbers": [
+      "1746330P7",
+      "8718696174371",
+      "915005842801"
+     ],
+     "ha_identifiers": [
+      "1746330P7"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1180,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746330P7",
+      "quote": "Lumen output at 4000K | 1,180"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746330P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746330P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1746330P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (710 at 2700K), two light sources; watts null ('8 W' per bulb field). 1746330V7 (US) and 1746347P7 share the same z2m entry, specs not verified for those. Review: identifier(s) 1746330V7, 1746347P7 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "philips_hue_929003665101",
+     "name": "Hue White and Colour Ambiance Dymera indoor/outdoor wall light",
+     "model_numbers": [
+      "929003665101",
+      "046677585235",
+      "929003665001",
+      "8720169234505"
+     ],
+     "ha_identifiers": [
+      "LCW004",
+      "LCW005"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1020,
+      "source": "https://www.philips-hue.com/en-us/p/-/046677585235",
+      "quote": "Lumen output at 4000K | 1,020"
+     },
+     "watts": {
+      "value": 10.2,
+      "source": "https://www.philips-hue.com/en-us/p/-/046677585235",
+      "quote": "Wattage bulb included | 10.2"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-us/p/-/046677585235",
+      "quote": "Color temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-us/p/-/046677585235",
+      "quote": "Color temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-us/p/-/046677585235",
+      "quote": "Dimmable with Hue app and switch | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K, top and bottom light sources (z2m endpoints top/bottom). z2m maps LCW004/LCW005 to model 046677585235 (US UPC). EU version 8720169234505 (12NC 929003665001) shows the same 1,020 lm / 10.2 at https://www.philips-hue.com/en-gb/p/-/8720169234505."
+    },
+    {
+     "key": "philips_hue_1745630p7",
+     "name": "Hue White and Colour Ambiance Nyro outdoor wall light",
+     "model_numbers": [
+      "1745630P7",
+      "8718696174302",
+      "915005841701"
+     ],
+     "ha_identifiers": [
+      "1745630P7"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1020,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745630P7",
+      "quote": "Lumen output at 4000K | 1,020"
+     },
+     "watts": {
+      "value": 13.5,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745630P7",
+      "quote": "Wattage bulb included | 13.5 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745630P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745630P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745630P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (710 at 2700K)."
+    },
+    {
+     "key": "philips_hue_1745530p7",
+     "name": "Hue White and Colour Ambiance Nyro outdoor pedestal",
+     "model_numbers": [
+      "1745530P7",
+      "8718696174296",
+      "915005841601"
+     ],
+     "ha_identifiers": [
+      "1745530P7"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1020,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745530P7",
+      "quote": "Lumen output at 4000K | 1,020"
+     },
+     "watts": {
+      "value": 13.5,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745530P7",
+      "quote": "Wattage bulb included | 13.5 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745530P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745530P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/-/1745530P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/philips.ts"
+     ],
+     "notes": "Lumens at 4000K (710 at 2700K)."
     }
    ]
   },
@@ -2699,6 +3748,510 @@
       "https://www.adorama.com/nl420001hx3p.html"
      ],
      "notes": "Lumens and watts are PER PANEL: multiply by the number of panels (correct the value for your installation). 'NL42' as the model reported by Home Assistant is unverified."
+    },
+    {
+     "key": "nanoleaf_nl47",
+     "name": "Nanoleaf Shapes Triangles (per panel)",
+     "model_numbers": [
+      "NL47",
+      "NL47-7003TW-7PK",
+      "NL47-0001TW-P",
+      "NL47-0001TW-3PK",
+      "NL47-0103TW-9PK"
+     ],
+     "ha_identifiers": [
+      "NL47"
+     ],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 80,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-shapes",
+      "quote": "Triangles (White) | 80 lm"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 1200,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-shapes",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-shapes",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://www.openhab.org/addons/bindings/nanoleaf",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Lumens are the per-shape value from Nanoleaf's 'Brightness Specifications' table (White panel; Black Triangles listed at 8 lm); not multiplied by kit size. Spec table colour channels RGBW. NL47 listed in HA Nanoleaf manifest (HomeKit models) and mapped to Shapes Triangles by openHAB (community). A mixed Shapes layout reports the controller's model, which may be NL42/NL47/NL48 regardless of panels attached. Values are PER PANEL / PER LINE as published: multiply by the number of panels (correct the value for your installation)."
+    },
+    {
+     "key": "nanoleaf_nl48",
+     "name": "Nanoleaf Shapes Mini Triangles (per panel)",
+     "model_numbers": [
+      "NL48",
+      "NL48-0003TW-9PK",
+      "NL48-0001TW-P",
+      "NL48-1001TW-10PK",
+      "NL48-E-5501TW-50PK"
+     ],
+     "ha_identifiers": [
+      "NL48"
+     ],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 20,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-shapes",
+      "quote": "Mini Triangles | 20 lm | White & Black"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 1200,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-shapes",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-shapes",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://www.openhab.org/addons/bindings/nanoleaf",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Lumens are the per-shape value from Nanoleaf's 'Brightness Specifications' table (same for White and Black); not multiplied. NL48 listed in HA Nanoleaf manifest and mapped to Shapes Mini Triangles by openHAB (community). Mixed Shapes layouts report the controller's model. Values are PER PANEL / PER LINE as published: multiply by the number of panels (correct the value for your installation)."
+    },
+    {
+     "key": "nanoleaf_nl59",
+     "name": "Nanoleaf Lines (60° / 90°, per line)",
+     "model_numbers": [
+      "NL59",
+      "NL59-K-0003LW-9PK",
+      "NL59-K-6003LW-15PK",
+      "NL59-E-0001LW-L",
+      "NL59-E-0001LW-3PK",
+      "NL59K03-4SN00",
+      "NL59E00-3SN00"
+     ],
+     "ha_identifiers": [
+      "NL59"
+     ],
+     "technology": "wifi",
+     "kind": "light_bar",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 20,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-lines",
+      "quote": "Brightness | 20 lm per Line"
+     },
+     "watts": {
+      "value": 2,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-lines",
+      "quote": "Maximum Energy Consumption | 2W | Per Line"
+     },
+     "ct_min_k": {
+      "value": 1200,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-lines",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-lines",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-lines",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://www.openhab.org/addons/bindings/nanoleaf",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Per-line values stated by Nanoleaf (20 lm, 2 W per Line, 2 colour zones per Line); not multiplied by kit size. Page marketing blurb says 2200K–6500K, spec table says 1200K–6500K (table used). NL59 in HA Nanoleaf manifest; openHAB maps NL59 to Lines (community). Values are PER PANEL / PER LINE as published: multiply by the number of panels (correct the value for your installation)."
+    },
+    {
+     "key": "nanoleaf_nl52",
+     "name": "Nanoleaf Elements Hexagons (wood look, per panel)",
+     "model_numbers": [
+      "NL52",
+      "NL52-K-7003HB-7PK",
+      "NL52-E-0001HB-P",
+      "NL52-E-0001HB-3PK"
+     ],
+     "ha_identifiers": [
+      "NL52"
+     ],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 22,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-elements",
+      "quote": "Brightness per Panel | 22 lm"
+     },
+     "watts": {
+      "value": 2,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-elements",
+      "quote": "Maximum Power Consumption (per Panel) | 2W"
+     },
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-elements",
+      "quote": "Color Temperature | 1500–4000K (Ambient Whites)"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-elements",
+      "quote": "Color Temperature | 1500–4000K (Ambient Whites)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://www.openhab.org/addons/bindings/nanoleaf",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/const.py",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Per-panel values stated by Nanoleaf; not multiplied. Elements are ambient-white panels (1500–4000K); the same spec row also mentions '16M+ Colors: 1200K–6500K', which is ambiguous, so led_type cct is set from the ambient-white range. NL52 in HA manifest and HA TOUCH_MODELS. Values are PER PANEL / PER LINE as published: multiply by the number of panels (correct the value for your installation)."
+    },
+    {
+     "key": "nanoleaf_nl29",
+     "name": "Nanoleaf Canvas Light Squares (per square)",
+     "model_numbers": [
+      "NL29",
+      "NL29-0002SW-9PK"
+     ],
+     "ha_identifiers": [
+      "NL29"
+     ],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 1,
+      "source": "https://images.thdstatic.com/catalog/pdfImages/27/279b278d-099f-41cc-8a7d-27ba9c8d59c9.pdf",
+      "quote": "Maximum Power Consumption per Light Square 1W",
+      "confidence": "retailer"
+     },
+     "ct_min_k": {
+      "value": 1200,
+      "source": "https://images.thdstatic.com/catalog/pdfImages/27/279b278d-099f-41cc-8a7d-27ba9c8d59c9.pdf",
+      "quote": "Color Temperature 1200K - 6500K",
+      "confidence": "retailer"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://images.thdstatic.com/catalog/pdfImages/27/279b278d-099f-41cc-8a7d-27ba9c8d59c9.pdf",
+      "quote": "Color Temperature 1200K - 6500K",
+      "confidence": "retailer"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://images.thdstatic.com/catalog/pdfImages/27/279b278d-099f-41cc-8a7d-27ba9c8d59c9.pdf",
+      "quote": "Dimmable Yes",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://www.openhab.org/addons/bindings/nanoleaf",
+      "https://www.bobshop.co.za/nanoleaf-canvas-square-9-panel-starter-kit-nl29-0002sw-9pk/p/596449021"
+     ],
+     "notes": "Discontinued; nanoleaf.me Canvas page now redirects to Shapes. Values from Nanoleaf's own 'Canvas User Manual' (Technical Specifications page, 'Smart RGBW LED Light Squares') hosted on Home Depot's CDN. Per-square lumen figure (44 lm per panel, ex help-center article) could not be fetched, so lumens null. NL29 in HA manifest/TOUCH_MODELS and SSDP 'nanoleaf:nl29'; openHAB maps NL29 to Canvas. Values are PER PANEL / PER LINE as published: multiply by the number of panels (correct the value for your installation)."
+    },
+    {
+     "key": "nanoleaf_nl81",
+     "name": "Nanoleaf Blocks (Squares, per panel)",
+     "model_numbers": [
+      "NL8100K0305A000",
+      "N8100K03-10CB",
+      "N8100K03-6BS",
+      "N8100E00-2BS",
+      "N8100E00-4SS",
+      "N8100E00-2TBS",
+      "N8100E00-1BP"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 320,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-blocks",
+      "quote": "Brightness (Squares) | 320 lm"
+     },
+     "watts": {
+      "value": 3,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-blocks",
+      "quote": "Power Consumption (Squares) | 3W per panel"
+     },
+     "ct_min_k": {
+      "value": 1200,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-blocks",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-blocks",
+      "quote": "Color Temperature | 1200K–6500K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-blocks",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://us-shop.nanoleaf.me/products.json?limit=250",
+      "https://officeworks.com.au/shop/officeworks/p/nanoleaf-blocks-square-panels-3-pack-nl81005cl"
+     ],
+     "notes": "Per-panel values for the large Squares; other Blocks panels per Nanoleaf: Small Squares 70 lm / 0.8 W, Textured Squares 230 lm / 3 W, Light Pegboard 62 lm / 3 W (not multiplied). Integrated Thread Border Router. HA identifier 'NL81' is probable, not confirmed: it is in the HA Nanoleaf manifest (HomeKit model + SSDP 'inanoleaf:nl81') and matches the Blocks SKU prefix N8100/NL8100, but no source explicitly ties NL81 to Blocks. Review: identifier(s) NL81 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product. Values are PER PANEL / PER LINE as published: multiply by the number of panels (correct the value for your installation)."
+    },
+    {
+     "key": "nanoleaf_skylight",
+     "name": "Nanoleaf Skylight modular ceiling light (per panel)",
+     "model_numbers": [
+      "NF083K03-3SL",
+      "NF083E03-1SL"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1400,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-skylight",
+      "quote": "Brightness | 1400 lm per panel"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-skylight",
+      "quote": "Color Temperature | 2700–6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-skylight",
+      "quote": "Color Temperature | 2700–6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Per-panel lumens as stated by Nanoleaf (not multiplied). Colour channels RGBCW. Power: 18 W controller panel, 16 W expansion panel (watts left null since it differs per panel). Integrated Thread Border Router. HA identifier not found: Skylight can be added through the HA Nanoleaf integration (community report) but its reported model id (likely NL83 by SKU pattern) is unconfirmed."
+    },
+    {
+     "key": "nanoleaf_nl69_65",
+     "name": "Nanoleaf 4D Screen Mirror + Lightstrip Kit (up to 65\")",
+     "model_numbers": [
+      "NF082K03-40LS",
+      "N6900K03-43LS"
+     ],
+     "ha_identifiers": [
+      "NL69"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgb",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1075,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-4d",
+      "quote": "Brightness (65\" Kit) | 1075 lm"
+     },
+     "watts": {
+      "value": 18,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-4d",
+      "quote": "Maximum Consumption (Lightstrip) | 18W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-4d",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/loebi-ch/aionanoleaf2/blob/master/README.md",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Kit-level brightness (whole strip). N6900K03-43LS is the updated V2 zigzag strip, NF082K03-40LS the standard version; the page gives one spec table for both. 'NL69' = Nanoleaf 4D per the aionanoleaf2 library README used by HA (community) and is in the HA manifest; whether V1 and V2 both report NL69 is unconfirmed. Colour channels 'Multicolor RGB', no white CT range stated. Identifier NL69 is shared with the 85\" kit: Home Assistant shows the two kits as ambiguous."
+    },
+    {
+     "key": "nanoleaf_nl69_85",
+     "name": "Nanoleaf 4D Screen Mirror + Lightstrip Kit (up to 85\")",
+     "model_numbers": [
+      "NF082K03-52LS"
+     ],
+     "ha_identifiers": [
+      "NL69"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgb",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1122,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-4d",
+      "quote": "Brightness (85\" Kit) | 1122 lm"
+     },
+     "watts": {
+      "value": 18,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-4d",
+      "quote": "Maximum Consumption (Lightstrip) | 18W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://nanoleaf.me/en-US/products/nanoleaf-4d",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/loebi-ch/aionanoleaf2/blob/master/README.md",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/nanoleaf/manifest.json",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Kit-level brightness. Shares identifier 'NL69' with the 65\" kit (ambiguous in HA, expected). Maximum lightstrip consumption row is not split by kit size on the page. Colour channels 'Multicolor RGB'. Identifier NL69 is shared with the 65\" kit: Home Assistant shows the two kits as ambiguous."
+    },
+    {
+     "key": "nanoleaf_nl75k2e00",
+     "name": "Nanoleaf Essentials Matter GU10 (Matter over Wi-Fi, EU)",
+     "model_numbers": [
+      "NL75K2E00"
+     ],
+     "ha_identifiers": [],
+     "technology": "matter_wifi",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 280,
+      "source": "https://www.elkjop.no/document/dv_doc_D18000136041604/1011011/nanoleaf-essentials-smart-led-bulb-5w-gu10.PDF",
+      "quote": "Useful luminous flux (ɸuse) ... 280 in Narrow cone (90°)",
+      "confidence": "retailer"
+     },
+     "watts": {
+      "value": 5.0,
+      "source": "https://www.elkjop.no/document/dv_doc_D18000136041604/1011011/nanoleaf-essentials-smart-led-bulb-5w-gu10.PDF",
+      "quote": "On-mode power (Pon), expressed in W 5,0",
+      "confidence": "retailer"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.elkjop.no/document/dv_doc_D18000136041604/1011011/nanoleaf-essentials-smart-led-bulb-5w-gu10.PDF",
+      "quote": "Correlated colour temperature ... 2700...6500",
+      "confidence": "retailer"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.elkjop.no/document/dv_doc_D18000136041604/1011011/nanoleaf-essentials-smart-led-bulb-5w-gu10.PDF",
+      "quote": "Correlated colour temperature ... 2700...6500",
+      "confidence": "retailer"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.elkjop.no/document/dv_doc_D18000136041604/1011011/nanoleaf-essentials-smart-led-bulb-5w-gu10.PDF",
+      "quote": "Dimmable: Yes",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.elkjop.no/document/dv_doc_D18000136041604/1011011/nanoleaf-essentials-smart-led-bulb-5w-gu10.PDF",
+      "https://us-shop.nanoleaf.me/products.json?limit=250"
+     ],
+     "notes": "Values from Nanoleaf's EU product information sheet (EPREL registration 2300633, supplier Nanoleaf Europe) as hosted by retailer Elkjop; eprel.ec.europa.eu was not reachable. 280 lm is useful flux in a 90° cone. Matter-over-Wi-Fi assignment inferred from the NL75 series prefix (Nanoleaf store lists NL7501... as 'Matter Wi-Fi'). HA Matter product name not confirmed, so no ha_identifiers."
+    },
+    {
+     "key": "nanoleaf_nl54",
+     "name": "Nanoleaf Essentials Matter GU10 (Thread/Bluetooth)",
+     "model_numbers": [
+      "NL54",
+      "NF080B3GU10"
+     ],
+     "ha_identifiers": [],
+     "technology": "matter_thread",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 400,
+      "source": "https://www.adorama.com/nf080b3gu10.html",
+      "quote": "Average Brightness: Min400 lumens @4000K",
+      "confidence": "retailer"
+     },
+     "watts": {
+      "value": 5,
+      "source": "https://www.adorama.com/nf080b3gu10.html",
+      "quote": "Wattage: 5W +/- 10%",
+      "confidence": "retailer"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.adorama.com/nf080b3gu10.html",
+      "quote": "Temperature: 2700 - 6500K",
+      "confidence": "retailer"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.adorama.com/nf080b3gu10.html",
+      "quote": "Temperature: 2700 - 6500K",
+      "confidence": "retailer"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.adorama.com/nf080b3gu10.html",
+      "quote": "Dimming Range: 1 - 100%",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.adorama.com/nf080b3gu10.html",
+      "quote": "Dimming Range: 1 - 100%",
+      "confidence": "retailer"
+     },
+     "identifier_sources": [
+      "https://csa-iot.org/csa_product/nanoleaf-essentials-gu10-smart-bulb/",
+      "https://www.matteralpha.com/nanoleaf/nanoleaf-gu10-smart-bulb-p105"
+     ],
+     "notes": "Retailer values only (Adorama, 'Communication Protocol: Thread, Bluetooth'; 300 lm @2700K). CSA certification 'Nanoleaf Essentials GU10 Smart Bulb': Matter VID 0x115A, PID 0x0036 (=54), consistent with part number NL54 (Matter Alpha, community). HA Matter product-name string not confirmed, so no ha_identifiers."
     }
    ]
   },
@@ -2839,6 +4392,274 @@
       "https://raw.githubusercontent.com/LIFX/products/master/products.json"
      ],
      "notes": "16 zones. Flux is for the 80\" kit (210 lm/ft). 'LIFX Z' is the multizone product name shared by several strip generations."
+    },
+    {
+     "key": "lifx_lcce12us",
+     "name": "LIFX SuperColor Candle E12 (Candle Color, US)",
+     "model_numbers": [
+      "LCCE12US"
+     ],
+     "ha_identifiers": [
+      "LIFX Candle C"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E12",
+     "length_m": null,
+     "lumens": {
+      "value": 130,
+      "source": "https://lifx.com/products/candle-smart-light-e12",
+      "quote": "130 lumens"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://lifx.com/products/candle-smart-light-e12",
+      "quote": "1500K–9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://lifx.com/products/candle-smart-light-e12",
+      "quote": "1500K–9000K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/LIFX/products/blob/master/products.json",
+      "https://github.com/Djelibeybi/lifx-async/blob/main/src/lifx/products/registry.py",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/lifx/entity.py",
+      "https://lifx.com/products/candle-smart-light-e12"
+     ],
+     "notes": "26 colour zones (matrix). HA LIFX model = products.json name; 'LIFX Candle C' is shared by product ids 57, 68, 137, 138, 185, 215 (several hardware generations/regions) and by the E14 Intl candle, so it is ambiguous; HA model_id = numeric product id. Base E12 (candelabra) is from the page ('E12 Candelabra Edison Screw'). Matter certified per page. led_type rgbw is the SKU-family convention, not stated on the page."
+    },
+    {
+     "key": "lifx_lcce14in",
+     "name": "LIFX Candle Colour E14 (International)",
+     "model_numbers": [
+      "LCCE14IN"
+     ],
+     "ha_identifiers": [
+      "LIFX Candle C",
+      "LIFX Candle C Intl"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E14",
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 5.0,
+      "source": "https://www.lifx.com.au/products/lifx-candle-colour-e14",
+      "quote": "Wattage Use: 5.0W at full brightness"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://www.lifx.com.au/products/lifx-candle-colour-e14",
+      "quote": "Dimming: Software dimming 1% -100%"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.lifx.com.au/products/lifx-candle-colour-e14",
+      "quote": "Dimming: Software dimming 1% -100%"
+     },
+     "identifier_sources": [
+      "https://github.com/LIFX/products/blob/master/products.json",
+      "https://github.com/Djelibeybi/lifx-async/blob/main/src/lifx/products/registry.py",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/lifx/entity.py",
+      "https://www.lifx.com.au/products/lifx-candle-colour-e14"
+     ],
+     "notes": "LIFX AU official store (lifx.com.au, 'LIFX is a brand of Feit Electric'). Lumens and Kelvin range not stated for this variant (not copied from the E12). 26 zones. 'LIFX Candle C' is shared with the US candle (ambiguous); Intl product ids 186/216 report 'LIFX Candle C Intl'."
+    },
+    {
+     "key": "lifx_lfxa211600rgbw",
+     "name": "LIFX SuperColor A21 E26 1600 lm",
+     "model_numbers": [
+      "LFXA211600RGBW"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1600,
+      "source": "https://lifx.com/products/supercolor-1600lm-a21",
+      "quote": "1600 lumens"
+     },
+     "watts": {
+      "value": 15.5,
+      "source": "https://lifx.com/products/supercolor-1600lm-a21",
+      "quote": "100W equivalent · 15.5W draw"
+     },
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://lifx.com/products/supercolor-1600lm-a21",
+      "quote": "1500K–9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://lifx.com/products/supercolor-1600lm-a21",
+      "quote": "1500K–9000K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://lifx.com/products/supercolor-1600lm-a21",
+      "quote": "1% -100%In the app"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://lifx.com/products/supercolor-1600lm-a21",
+      "quote": "1% -100%In the app"
+     },
+     "identifier_sources": [
+      "https://github.com/LIFX/products/blob/master/products.json",
+      "https://github.com/Djelibeybi/lifx-async/blob/main/src/lifx/products/registry.py",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/lifx/entity.py",
+      "https://lifx.com/products/supercolor-1600lm-a21"
+     ],
+     "notes": "products.json has 'LIFX A21' (ids 169/170) and 'LIFX SuperColor A21' (id 280); which id this SKU reports depends on hardware generation and is not confirmed, so both names are listed. Older 'LIFX LCMv4 Color (A21)' (id 15) and 'LIFX A21 1000lm Intl' (id 156) are different variants. Matter certified per page. Review: identifier(s) LIFX A21, LIFX SuperColor A21 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "lifx_lhb30e26us",
+     "name": "LIFX SuperColor BR30 E26 1100 lm",
+     "model_numbers": [
+      "LHB30E26US"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://lifx.com/products/lifx-color-br30-1pk",
+      "quote": "1100 lumens (75W equivalent, 11.5W draw)"
+     },
+     "watts": {
+      "value": 11.5,
+      "source": "https://lifx.com/products/lifx-color-br30-1pk",
+      "quote": "1100 lumens (75W equivalent, 11.5W draw)"
+     },
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://lifx.com/products/lifx-color-br30-1pk",
+      "quote": "1500K–9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://lifx.com/products/lifx-color-br30-1pk",
+      "quote": "1500K–9000K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://lifx.com/products/lifx-color-br30-1pk",
+      "quote": "1–100% dimming in the app"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://lifx.com/products/lifx-color-br30-1pk",
+      "quote": "1–100% dimming in the app"
+     },
+     "identifier_sources": [
+      "https://github.com/LIFX/products/blob/master/products.json",
+      "https://github.com/Djelibeybi/lifx-async/blob/main/src/lifx/products/registry.py",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/lifx/entity.py",
+      "https://lifx.com/products/lifx-color-br30-1pk"
+     ],
+     "notes": "HA name depends on hardware generation: 'LIFX Color BR30 1100lm' (id 94, older, 2500–9000K before firmware 3.42) or 'LIFX BR30' (id 164, current); mapping SKU->id not confirmed. Intl variants report 'LIFX Colour BR30 1100lm' (98) / 'LIFX BR30 Intl' (166). Older NightVision/'LIFX+ (BR30)' are different products. Review: identifier(s) LIFX BR30, LIFX Color BR30 1100lm not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "lifx_beam_kit",
+     "name": "LIFX (SuperColor) Beam 6-piece kit",
+     "model_numbers": [
+      "L3BEAMKITUS",
+      "L3BEAMKITIN"
+     ],
+     "ha_identifiers": [
+      "LIFX Beam"
+     ],
+     "technology": "wifi",
+     "kind": "light_bar",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://lifx.com/products/lifx-beam-6pc-kit",
+      "quote": "White range 1500K–9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://lifx.com/products/lifx-beam-6pc-kit",
+      "quote": "White range 1500K–9000K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.lifx.com.au/products/lifx-beam",
+      "quote": "Dimming: Software dimming 1% -100%"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.lifx.com.au/products/lifx-beam",
+      "quote": "Dimming: Software dimming 1% -100%"
+     },
+     "identifier_sources": [
+      "https://github.com/LIFX/products/blob/master/products.json",
+      "https://github.com/Djelibeybi/lifx-async/blob/main/src/lifx/products/registry.py",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/lifx/entity.py",
+      "https://lifx.com/products/lifx-beam-6pc-kit",
+      "https://www.lifx.com.au/products/lifx-beam"
+     ],
+     "notes": "Kit of 6 beams + corner, 61 zones. Wattage conflicts between official sites (lifx.com.au: 'Wattage Use: 27.0W at full brightness'; lifx.com linear-lights listing: '33.0W'), so watts left null; no official lumen figure. 'LIFX Beam' covers product ids 38, 56, 119, 120 (all generations). CT range from the current US page (older units started at 2500K, raised to 1500K by firmware per products.json)."
+    },
+    {
+     "key": "lifx_l3gu10c04",
+     "name": "LIFX Colour GU10 (L3GU10C04, older generation)",
+     "model_numbers": [
+      "L3GU10C04"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "spot",
+     "led_type": "rgbw",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 400,
+      "source": "https://www.smart-secure.co.uk/product/lifx-colour-gu10/",
+      "quote": "400 lumens of light from just 6 watts",
+      "confidence": "retailer"
+     },
+     "watts": {
+      "value": 6,
+      "source": "https://www.smart-secure.co.uk/product/lifx-colour-gu10/",
+      "quote": "400 lumens of light from just 6 watts",
+      "confidence": "retailer"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://www.smart-secure.co.uk/product/lifx-colour-gu10/",
+      "quote": "Dimmable via app and voice control devices",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/LIFX/products/blob/master/products.json",
+      "https://github.com/Djelibeybi/lifx-async/blob/main/src/lifx/products/registry.py",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/lifx/entity.py",
+      "https://www.smart-secure.co.uk/product/lifx-colour-gu10/"
+     ],
+     "notes": "Discontinued; no official LIFX page found (lifx.com GU10 spec page now 404), retailer data only. 'LIFX GU10' = products.json ids 52/53; that this SKU reports those ids is probable, not confirmed. Newer 'LIFX GU10 Color US' / 'LIFX GU10 Color Intl' (ids 135/136, 1500–9000K) is a different generation with no fetched specs. 'LIFX GU10 White' (54) is the white-only model. Review: identifier(s) LIFX GU10 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
     }
    ]
   },
@@ -3054,6 +4875,466 @@
       "https://raw.githubusercontent.com/python-kasa/python-kasa/master/SUPPORTED.md"
      ],
      "notes": "Cuttable. Brightness only given in mcd; the EU product sheet gives 120 lm for the whole L900 family with inconsistent power values, so lumens are left unknown. White channel not documented."
+    },
+    {
+     "key": "tplink_tapo_l535e_eu",
+     "name": "Tapo L535E Smart Wi-Fi Light Bulb, Multicolor, A60 E27 1055 lm (EU, Matter)",
+     "model_numbers": [
+      "L535E",
+      "L535E(EU)"
+     ],
+     "ha_identifiers": [
+      "L535"
+     ],
+     "technology": "matter_wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 1055,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202309/20230927/Tapo%20L535E(EU)3.0_Datasheet.pdf",
+      "quote": "Brightness: 1055 lumens"
+     },
+     "watts": {
+      "value": 8.6,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202309/20230927/Tapo%20L535E(EU)3.0_Datasheet.pdf",
+      "quote": "Wattage: 8.6 W"
+     },
+     "ct_min_k": {
+      "value": 2500,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202309/20230927/Tapo%20L535E(EU)3.0_Datasheet.pdf",
+      "quote": "Color Temperature: 2,500-6,500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202309/20230927/Tapo%20L535E(EU)3.0_Datasheet.pdf",
+      "quote": "Color Temperature: 2,500-6,500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202309/20230927/Tapo%20L535E(EU)3.0_Datasheet.pdf",
+      "quote": "Dimmable: Yes (via app and voice only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/python-kasa/python-kasa/blob/master/SUPPORTED.md",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L535E(EU)_3.0_1.1.8.json",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/tplink/entity.py"
+     ],
+     "notes": "HA TP-Link integration sets model=device.model; the python-kasa fixture for L535E(EU) hw 3.0 reports \"model\": \"L535\" (no E). 'L535' is shared with the US E26 variant (tplink_tapo_l535e_us): ambiguous between regions. Wi-Fi + Matter. Lumens per TP-Link: max output at 2700 K."
+    },
+    {
+     "key": "tplink_tapo_l535e_us",
+     "name": "Tapo L535E Smart Wi-Fi Light Bulb, Multicolor, A19 E26 1100 lm (US, Matter)",
+     "model_numbers": [
+      "L535E",
+      "L535E(US)"
+     ],
+     "ha_identifiers": [
+      "L535"
+     ],
+     "technology": "matter_wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202307/20230711/Tapo%20L535E(US)3.0_Datasheet.pdf",
+      "quote": "Brightness: 1100 lumens"
+     },
+     "watts": {
+      "value": 9.5,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202307/20230711/Tapo%20L535E(US)3.0_Datasheet.pdf",
+      "quote": "Wattage: 9.5 W"
+     },
+     "ct_min_k": {
+      "value": 2500,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202307/20230711/Tapo%20L535E(US)3.0_Datasheet.pdf",
+      "quote": "Color Temperature: 2,500-6,500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202307/20230711/Tapo%20L535E(US)3.0_Datasheet.pdf",
+      "quote": "Color Temperature: 2,500-6,500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://static.tp-link.com/upload/product-overview/2023/202307/20230711/Tapo%20L535E(US)3.0_Datasheet.pdf",
+      "quote": "Dimmable: Yes (via app and voice only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/python-kasa/python-kasa/blob/master/SUPPORTED.md",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L535E(EU)_3.0_1.1.8.json",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/tplink/entity.py"
+     ],
+     "notes": "US hw 3.0 datasheet (120 V, CRI >= 90). HA model 'L535' confirmed only from the EU fixture; the US unit is assumed to report the same base model string (python-kasa strips region suffix) but this is not separately verified. Generic identifier shared with the EU E27 variant."
+    },
+    {
+     "key": "tplink_tapo_l550e",
+     "name": "Tapo L550E Smart Light Bulb, Multicolor, A67 E27 1600 lm",
+     "model_numbers": [
+      "L550E"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 1600,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l550e/",
+      "quote": "Brightness 1600 Lumens"
+     },
+     "watts": {
+      "value": 13.5,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l550e/",
+      "quote": "Max. Power Consumption 13.5 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l550e/",
+      "quote": "Color Temperature Range 2700-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l550e/",
+      "quote": "Color Temperature Range 2700-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l550e/",
+      "quote": "Dimmable Yes (via app and cloud only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l550e/"
+     ],
+     "notes": "Not in python-kasa's supported list: HA model string unconfirmed (probably 'L550' by analogy with L530/L535, not verified). 220-240 V, CRI 90. A separate 'Tapo L550' (non-E, Matter, 1521 lm) is listed as coming soon on TP-Link Vietnam - not this entry."
+    },
+    {
+     "key": "tplink_tapo_l531e",
+     "name": "Tapo L531E Smart Wi-Fi Light Bulb, Multicolor, A60 E27 800 lm",
+     "model_numbers": [
+      "L531E"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 800,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l531e/",
+      "quote": "Brightness 800 Lumens"
+     },
+     "watts": {
+      "value": 8.3,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l531e/",
+      "quote": "Max. Power Consumption 8.3 W"
+     },
+     "ct_min_k": {
+      "value": 2500,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l531e/",
+      "quote": "Color Temperature Range 2500-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l531e/",
+      "quote": "Color Temperature Range 2500-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l531e/",
+      "quote": "Dimmable Yes (via app and cloud only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l531e/"
+     ],
+     "notes": "Global (/en/) spec, 220-240 V. The TP-Link US page shows the same table but with 120 V and still 'A60, E27' (inconsistent), so no E26 variant is asserted. Not in python-kasa's supported list: HA model string unconfirmed."
+    },
+    {
+     "key": "tplink_tapo_l430c",
+     "name": "Tapo L430C Smart Wi-Fi Light Bulb, Multicolor, B38 candle E14 470 lm",
+     "model_numbers": [
+      "L430C"
+     ],
+     "ha_identifiers": [
+      "L430C"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l430c/",
+      "quote": "Brightness 470 Lumens"
+     },
+     "watts": {
+      "value": 4.8,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l430c/",
+      "quote": "Max. Power Consumption 4.8 W"
+     },
+     "ct_min_k": {
+      "value": 2500,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l430c/",
+      "quote": "Color Temperature Range 2500-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l430c/",
+      "quote": "Color Temperature Range 2500-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/en/home-networking/smart-bulb/tapo-l430c/",
+      "quote": "Dimmable Yes (via app and cloud only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/python-kasa/python-kasa/blob/master/SUPPORTED.md",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L430C(EU)_1.0_1.0.4.json",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/tplink/entity.py"
+     ],
+     "notes": "python-kasa fixture L430C(EU) hw 1.0 reports \"model\": \"L430C\". EU product information sheet also gives 470 lm, 4.8 W, 2500-6500 K. Not to be confused with L430P."
+    },
+    {
+     "key": "tplink_tapo_l630",
+     "name": "Tapo L630 Smart Wi-Fi Spotlight, Multicolor, GU10 350 lm",
+     "model_numbers": [
+      "L630"
+     ],
+     "ha_identifiers": [
+      "L630"
+     ],
+     "technology": "wifi",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 350,
+      "source": "https://static.tp-link.com/upload/product-overview/2024/202411/20241125/Tapo%20L630(EU)1.20%20datasheet.pdf",
+      "quote": "Brightness: 350 Lumens"
+     },
+     "watts": {
+      "value": 3.7,
+      "source": "https://static.tp-link.com/upload/product-overview/2024/202411/20241125/Tapo%20L630(EU)1.20%20datasheet.pdf",
+      "quote": "Wattage: 3.7 W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://static.tp-link.com/upload/product-overview/2024/202411/20241125/Tapo%20L630(EU)1.20%20datasheet.pdf",
+      "quote": "Color Temperature: 2,200-6,500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://static.tp-link.com/upload/product-overview/2024/202411/20241125/Tapo%20L630(EU)1.20%20datasheet.pdf",
+      "quote": "Dimmable: Yes (via app and voice only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/python-kasa/python-kasa/blob/master/SUPPORTED.md",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L630(EU)_1.0_1.1.2.json",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/tplink/entity.py"
+     ],
+     "notes": "python-kasa fixture L630(EU) hw 1.0 reports \"model\": \"L630\". ct_min left null: hw V1.20 datasheet says 2,200-6,500 K while the EU product information sheet says 2500-6500 K (hardware revisions differ). 40° beam."
+    },
+    {
+     "key": "tplink_tapo_l730_6_kit",
+     "name": "Tapo L730-6 KIT Smart Recessed Downlight 6-inch (main CCT light + RGB ring), 1100 lm, 4-pack (US)",
+     "model_numbers": [
+      "L730-6",
+      "L730-6 KIT"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "downlight",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-6-kit.html",
+      "quote": "Brightness 1100 Lumens"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-6-kit.html",
+      "quote": "Color Temperature Range 2700-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-6-kit.html",
+      "quote": "Color Temperature Range 2700-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-6-kit.html",
+      "quote": "Dimmable Yes (via app and cloud only)"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-6-kit.html",
+      "quote": "Ring Light Dimmable 1-100%"
+     },
+     "identifier_sources": [
+      "https://www.tp-link.com/en/products/details/tapo-l730-6-kit.html"
+     ],
+     "notes": "120 V hardwired recessed downlight sold as kit (4x L730-6 + Tapo S310D switch). Watts left null: page lists power only as kWh/1000 h (13 main / 15 with ring). Multicolor on the ring light, tunable white main light. HA model string unconfirmed (not in python-kasa supported list)."
+    },
+    {
+     "key": "tplink_tapo_l730_4_kit",
+     "name": "Tapo L730-4 KIT Smart Recessed Downlight 4-inch (main CCT light + RGB ring), 850 lm, 4-pack (US)",
+     "model_numbers": [
+      "L730-4",
+      "L730-4 KIT"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "downlight",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 850,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-4-kit.html",
+      "quote": "Brightness 850 Lumens"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-4-kit.html",
+      "quote": "Color Temperature Range 2700-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-4-kit.html",
+      "quote": "Color Temperature Range 2700-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-4-kit.html",
+      "quote": "Dimmable Yes (via app and cloud only)"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.tp-link.com/en/products/details/tapo-l730-4-kit.html",
+      "quote": "Ring Light Dimmable 1-100%"
+     },
+     "identifier_sources": [
+      "https://www.tp-link.com/en/products/details/tapo-l730-4-kit.html"
+     ],
+     "notes": "120 V hardwired recessed downlight kit (4x L730-4 + Tapo S310D). Watts null (only kWh/1000 h given: 11 main / 13 with ring). HA model string unconfirmed."
+    },
+    {
+     "key": "tplink_tapo_l920_5",
+     "name": "Tapo L920-5 Smart Wi-Fi Light Strip, Multicolor (RGBIC), 5 m",
+     "model_numbers": [
+      "L920-5",
+      "L920-5(EU)",
+      "L920-5(US)"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L920-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Light Strip Dimensions: 5000*10*3.0 mm"
+     },
+     "lumens": null,
+     "watts": {
+      "value": 20.5,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L920-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Power Consumption: 20.5 W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L920-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Dimmable Range: 1%-100% (via app and cloud only)"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L920-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Dimmable Range: 1%-100% (via app and cloud only)"
+     },
+     "identifier_sources": [
+      "https://github.com/python-kasa/python-kasa/blob/master/SUPPORTED.md",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L920-5(EU)_1.0_1.0.7.json",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L920-5(US)_1.0_1.1.0.json",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/tplink/entity.py"
+     ],
+     "notes": "Fixtures for L920-5 EU and US report \"model\": \"L920\" - generic identifier presumably shared with L920-10 (10 m), so ambiguous by length. RGB only (no white LEDs, no CCT); 150 LED beads, 50 colour zones. Lumens not published. Review: identifier(s) L920 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "tplink_tapo_l930_5",
+     "name": "Tapo L930-5 Smart Wi-Fi Light Strip, Multicolor RGBW (RGBIC + white), 5 m",
+     "model_numbers": [
+      "L930-5",
+      "L930-5(EU)",
+      "L930-5(US)"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "LED Light Strip (5 m / 16.4 ft)"
+     },
+     "lumens": {
+      "value": 1000,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Brightness: 1000 lumens"
+     },
+     "watts": {
+      "value": 13,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Power Consumption: 13 W"
+     },
+     "ct_min_k": {
+      "value": 2500,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Color Temperature Range: 2,500-6,500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Color Temperature Range: 2,500-6,500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Dimmable Range: 1%-100% (via app and cloud only)"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://static.tp-link.com/upload/product-overview/2022/202206/20220624/Tapo%20L930-5(EU)1.0&(US)1.0&1.8_Datasheet.pdf",
+      "quote": "Dimmable Range: 1%-100% (via app and cloud only)"
+     },
+     "identifier_sources": [
+      "https://github.com/python-kasa/python-kasa/blob/master/SUPPORTED.md",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L930-5(EU)_1.0_1.2.5.json",
+      "https://github.com/python-kasa/python-kasa/blob/master/tests/fixtures/smart/L930-5(US)_1.0_1.1.2.json",
+      "https://github.com/home-assistant/core/blob/dev/homeassistant/components/tplink/entity.py"
+     ],
+     "notes": "Fixtures for L930-5 EU and US report \"model\": \"L930\" - generic identifier presumably shared with L930-10, ambiguous by length. 150 RGB + 150 white LEDs (RGBW with segments). Datasheet covers EU 1.0 & US 1.0/1.8. Review: identifier(s) L930 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
     }
    ]
   },
@@ -3208,6 +5489,2076 @@
      "min_brightness_pct": null,
      "identifier_sources": [],
      "notes": "Official LEDVANCE GmbH datasheet (2022) mirrored on farnell.com. Tuya-based Wi-Fi: no Home Assistant model string documented, choose manually."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "shelly",
+   "manufacturer": "Shelly",
+   "models": [
+    {
+     "key": "shelly_s3bl_c010007aeu",
+     "name": "Shelly Multicolor Bulb E27 Gen3 (RGBW, Wi-Fi/Bluetooth)",
+     "model_numbers": [
+      "S3BL-C010007AEU"
+     ],
+     "ha_identifiers": [
+      "S3BL-C010007AEU"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+      "quote": "Brightness: Up to 806 lm"
+     },
+     "watts": {
+      "value": 8.5,
+      "source": "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+      "quote": "Power consumption: 8.5 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+      "quote": "Color temperature: 2700 K - 6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+      "quote": "Color temperature: 2700 K - 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+      "quote": "Dimming: Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+      "https://github.com/home-assistant-libs/aioshelly/blob/main/aioshelly/const.py"
+     ],
+     "notes": "Requested as 'Duo RGBW Gen3': Shelly's Gen3 RGBW bulb is sold as 'Multicolor Bulb E27 Gen3' (aioshelly name 'Shelly Multicolor Bulb Gen3', BLE id 0x1815). Same page also says '800 lm' in the feature list; 806 lm from the spec table. White-only sibling: Duo Bulb E27 Gen3 = S3BL-D010009AEU (not added, not requested)."
+    },
+    {
+     "key": "shelly_shbduo_1_gu10",
+     "name": "Shelly Duo GU10 (Gen1, tunable white WW/CW)",
+     "model_numbers": [],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "spot",
+     "led_type": "cct",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 400,
+      "source": "https://www.shelly.com/products/shelly-duo-gu10-white",
+      "quote": "Brightness Up to 800 lm Up to 400 lm"
+     },
+     "watts": {
+      "value": 5,
+      "source": "https://www.shelly.com/products/shelly-duo-gu10-white",
+      "quote": "Power rating 9 W 5 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.shelly.com/products/shelly-duo-gu10-white",
+      "quote": "Color temperature 2700 K – 6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.shelly.com/products/shelly-duo-gu10-white",
+      "quote": "Color temperature 2700 K – 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.shelly.com/products/shelly-duo-gu10-white",
+      "quote": "Dimming Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://shelly-api-docs.shelly.cloud/gen1/",
+      "https://github.com/home-assistant-libs/aioshelly/blob/main/aioshelly/const.py"
+     ],
+     "notes": "Generic identifier shared with Shelly Duo E27: the Gen1 API exposes one device type SHBDUO-1 with 'device_submodel ... 1 for E27, 2 for GU10'. Spec table is E27/GU10 two-column (GU10 = 5 W, 400 lm); key-features line says 4.8W. Discontinued. Not the Duo GU10 RGBW (that is Shelly Bulb RGBW SHCB-1 GU10 submodel) nor the newer Duo Bulb GU10 Gen4 (Matter). Review: identifier(s) SHBDUO-1 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product."
+    },
+    {
+     "key": "shelly_shvin_1_g125",
+     "name": "Shelly Vintage G125 (E27 filament, warm white 2700 K)",
+     "model_numbers": [
+      "SHVIN-1"
+     ],
+     "ha_identifiers": [
+      "SHVIN-1",
+      "SHBVIN-1"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "ww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 260,
+      "source": "https://www.shelly.com/products/shelly-vintage-g125",
+      "quote": "Brightness 750 Lm (A60, ST64) 260 Lm (G125)"
+     },
+     "watts": {
+      "value": 4,
+      "source": "https://www.shelly.com/products/shelly-vintage-g125",
+      "quote": "Power Rating 7W (A60, ST64) 4W (G125)"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.shelly.com/products/shelly-vintage-g125",
+      "quote": "Color Temperature 2700 K (Warm white)"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://www.shelly.com/products/shelly-vintage-g125",
+      "quote": "Color Temperature 2700 K (Warm white)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.shelly.com/products/shelly-vintage-g125",
+      "quote": "Dimming Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://shelly-api-docs.shelly.cloud/gen1/",
+      "https://github.com/home-assistant-libs/aioshelly/blob/main/aioshelly/const.py"
+     ],
+     "notes": "Generic identifier shared by all Shelly Vintage shapes (A60, ST64, G125): SHVIN-1 (current) / SHBVIN-1 (older firmware/hardware, both named 'Shelly Vintage' in aioshelly). Fixed 2700 K dimmable filament."
+    },
+    {
+     "key": "shelly_shvin_1_st64",
+     "name": "Shelly Vintage ST64 (E27 filament, warm white 2700 K)",
+     "model_numbers": [
+      "SHVIN-1"
+     ],
+     "ha_identifiers": [
+      "SHVIN-1",
+      "SHBVIN-1"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "ww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 750,
+      "source": "https://www.shelly.com/products/shelly-vintage-st64",
+      "quote": "Brightness 750 Lm (A60, ST64) 260 Lm (G125)"
+     },
+     "watts": {
+      "value": 7,
+      "source": "https://www.shelly.com/products/shelly-vintage-st64",
+      "quote": "Power Rating 7W (A60, ST64) 4W (G125)"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.shelly.com/products/shelly-vintage-st64",
+      "quote": "Color Temperature 2700 K (Warm white)"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://www.shelly.com/products/shelly-vintage-st64",
+      "quote": "Color Temperature 2700 K (Warm white)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.shelly.com/products/shelly-vintage-st64",
+      "quote": "Dimming Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://shelly-api-docs.shelly.cloud/gen1/",
+      "https://github.com/home-assistant-libs/aioshelly/blob/main/aioshelly/const.py"
+     ],
+     "notes": "Generic identifier shared by all Shelly Vintage shapes (A60, ST64, G125). Discontinued. Fixed 2700 K dimmable filament."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "paulmann",
+   "manufacturer": "Paulmann",
+   "models": [
+    {
+     "key": "paulmann_29145",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Pear E27 1055 lm 11 W RGBW+ matt",
+     "model_numbers": [
+      "29145"
+     ],
+     "ha_identifiers": [
+      "291.45"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 1055,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-1055lm-11w-rgbw-dimmable-matt/29145",
+      "quote": "Nominal luminous flux | 1055 lm"
+     },
+     "watts": {
+      "value": 11,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-1055lm-11w-rgbw-dimmable-matt/29145",
+      "quote": "Component parts | 11 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-1055lm-11w-rgbw-dimmable-matt/29145",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-1055lm-11w-rgbw-dimmable-matt/29145",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-1055lm-11w-rgbw-dimmable-matt/29145",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/291.45.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/paulmann.ts"
+     ],
+     "notes": "Z2M model 291.45 = 'Smart Home Zigbee LED bulb 11W Matt E27 RGBWW' (fingerprint RGBWW + softwareBuildID PIIC5A00). Zigbee modelID 'RGBWW' (manufacturer 'Paulmann Licht GmbH') is generic: shared by all Paulmann 291.xx RGBWW lamps (291.45 E27, 291.46/291.50/291.52 E14, 291.48/291.53 GU10); Zigbee2MQTT tells them apart only by softwareBuildID, so ZHA/deCONZ show just 'RGBWW'. Z2M CT range 153-454 mired. 3-pack is article 29151. Review: generic identifier(s) RGBWW not kept: also reported by other products."
+    },
+    {
+     "key": "paulmann_29144",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Pear E27 806 lm 9 W RGBW+ matt",
+     "model_numbers": [
+      "29144"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-806lm-9w-rgbw-dimmable-matt/29144",
+      "quote": "Nominal luminous flux | 806 lm"
+     },
+     "watts": {
+      "value": 9,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-806lm-9w-rgbw-dimmable-matt/29144",
+      "quote": "Component parts | 9 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-806lm-9w-rgbw-dimmable-matt/29144",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-806lm-9w-rgbw-dimmable-matt/29144",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-pear-e27-806lm-9w-rgbw-dimmable-matt/29144",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "No Zigbee2MQTT/ZHA entry found for 29144; it very probably reports the generic modelID 'RGBWW' like its siblings, but unconfirmed, so no HA identifier listed. Accepted on official article number. Not the same product as older 50124 (9.3 W)."
+    },
+    {
+     "key": "paulmann_29160",
+     "name": "Paulmann Smart Home Zigbee 3.0 Filament LED Globe G95 E27 470 lm 6.3 W RGBW+ gold",
+     "model_numbers": [
+      "29160"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g95-e27-470lm-6-3w-rgbw-dimmable-gold/29160",
+      "quote": "Nominal luminous flux | 470 lm"
+     },
+     "watts": {
+      "value": 6.3,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g95-e27-470lm-6-3w-rgbw-dimmable-gold/29160",
+      "quote": "Component parts | 6,3 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g95-e27-470lm-6-3w-rgbw-dimmable-gold/29160",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g95-e27-470lm-6-3w-rgbw-dimmable-gold/29160",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g95-e27-470lm-6-3w-rgbw-dimmable-gold/29160",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Gold filament globe, 95 mm. No Zigbee2MQTT/ZHA entry found; HA identifier unknown (probably generic 'RGBWW', unconfirmed). Accepted on official article number."
+    },
+    {
+     "key": "paulmann_29162",
+     "name": "Paulmann Smart Home Zigbee 3.0 Filament LED Globe G125 E27 470 lm 6.3 W RGBW+ gold",
+     "model_numbers": [
+      "29162"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g125-e27-470lm-6-3w-rgbw-dimmable-gold/29162",
+      "quote": "Nominal luminous flux | 470 lm"
+     },
+     "watts": {
+      "value": 6.3,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g125-e27-470lm-6-3w-rgbw-dimmable-gold/29162",
+      "quote": "Component parts | 6,3 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g125-e27-470lm-6-3w-rgbw-dimmable-gold/29162",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g125-e27-470lm-6-3w-rgbw-dimmable-gold/29162",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-globe-g125-e27-470lm-6-3w-rgbw-dimmable-gold/29162",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Gold filament globe, 125 mm. No Zigbee2MQTT/ZHA entry found; HA identifier unknown (probably generic 'RGBWW', unconfirmed). Accepted on official article number."
+    },
+    {
+     "key": "paulmann_29158",
+     "name": "Paulmann Smart Home Zigbee 3.0 Filament LED Corn ST64 E27 470 lm 6.3 W RGBW+ gold",
+     "model_numbers": [
+      "29158"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-corn-st64-e27-470lm-6-3w-rgbw-dimmable-gold/29158",
+      "quote": "Nominal luminous flux | 470 lm"
+     },
+     "watts": {
+      "value": 6.3,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-corn-st64-e27-470lm-6-3w-rgbw-dimmable-gold/29158",
+      "quote": "Component parts | 6,3 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-corn-st64-e27-470lm-6-3w-rgbw-dimmable-gold/29158",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-corn-st64-e27-470lm-6-3w-rgbw-dimmable-gold/29158",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-filament-smart-home-zigbee-3.0-led-corn-st64-e27-470lm-6-3w-rgbw-dimmable-gold/29158",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Single lamp; 3-pack is 29164. No Zigbee2MQTT/ZHA entry found; HA identifier unknown (probably generic 'RGBWW', unconfirmed). Accepted on official article number."
+    },
+    {
+     "key": "paulmann_29146",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Candle E14 470 lm 5 W RGBW+ matt",
+     "model_numbers": [
+      "29146"
+     ],
+     "ha_identifiers": [
+      "291.46"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-candle-e14-470lm-5w-rgbw-dimmable-matt/29146",
+      "quote": "Nominal luminous flux | 470 lm"
+     },
+     "watts": {
+      "value": 5,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-candle-e14-470lm-5w-rgbw-dimmable-matt/29146",
+      "quote": "Component parts | 5 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-candle-e14-470lm-5w-rgbw-dimmable-matt/29146",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-candle-e14-470lm-5w-rgbw-dimmable-matt/29146",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-candle-e14-470lm-5w-rgbw-dimmable-matt/29146",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/291.46.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/paulmann.ts"
+     ],
+     "notes": "Z2M model 291.46 = 'Smart Home Zigbee LED bulb 4.9W Matt E14 RGBWW' (Paulmann page says 5 W). Zigbee modelID 'RGBWW' (manufacturer 'Paulmann Licht GmbH') is generic: shared by all Paulmann 291.xx RGBWW lamps (291.45 E27, 291.46/291.50/291.52 E14, 291.48/291.53 GU10); Zigbee2MQTT tells them apart only by softwareBuildID, so ZHA/deCONZ show just 'RGBWW'. Z2M fingerprints overlap with white-labels 291.50 (drop) and 291.52, so Z2M may show either. Review: generic identifier(s) RGBWW not kept: also reported by other products."
+    },
+    {
+     "key": "paulmann_29150",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Drop E14 470 lm 5 W RGBW+ matt",
+     "model_numbers": [
+      "29150"
+     ],
+     "ha_identifiers": [
+      "291.50"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-drop-e14-470lm-5w-rgbw-dimmable-matt/29150",
+      "quote": "Nominal luminous flux | 470 lm"
+     },
+     "watts": {
+      "value": 5,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-drop-e14-470lm-5w-rgbw-dimmable-matt/29150",
+      "quote": "Component parts | 5 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-drop-e14-470lm-5w-rgbw-dimmable-matt/29150",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-drop-e14-470lm-5w-rgbw-dimmable-matt/29150",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-drop-e14-470lm-5w-rgbw-dimmable-matt/29150",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/291.50.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/paulmann.ts"
+     ],
+     "notes": "Z2M lists 291.50 as white-label of 291.46 (softwareBuildID PIIC51104/PIIC51109), description 'LED bulb 4.9W Matt E14 RGBWW'; PIIC51104 is also in the 291.46 fingerprint list, so Z2M may report 291.46. Zigbee modelID 'RGBWW' (manufacturer 'Paulmann Licht GmbH') is generic: shared by all Paulmann 291.xx RGBWW lamps (291.45 E27, 291.46/291.50/291.52 E14, 291.48/291.53 GU10); Zigbee2MQTT tells them apart only by softwareBuildID, so ZHA/deCONZ show just 'RGBWW'. Review: generic identifier(s) RGBWW not kept: also reported by other products."
+    },
+    {
+     "key": "paulmann_29147",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Reflector GU10 350 lm 4.8 W RGBW+ matt white",
+     "model_numbers": [
+      "29147"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 350,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-matt-white/29147",
+      "quote": "Nominal luminous flux | 350 lm"
+     },
+     "watts": {
+      "value": 4.8,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-matt-white/29147",
+      "quote": "Component parts | 4,8 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-matt-white/29147",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-matt-white/29147",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-matt-white/29147",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Housing matt white; electrically identical spec to 29148 per Paulmann pages. Not listed in Zigbee2MQTT by its own number; it probably reports generic 'RGBWW' and is matched as Z2M 291.48, but unconfirmed, so no HA identifier listed. Accepted on official article number."
+    },
+    {
+     "key": "paulmann_29148",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Reflector GU10 350 lm 4.8 W RGBW+ black matt",
+     "model_numbers": [
+      "29148"
+     ],
+     "ha_identifiers": [
+      "291.48"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 350,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-black-matt/29148",
+      "quote": "Nominal luminous flux | 350 lm"
+     },
+     "watts": {
+      "value": 4.8,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-black-matt/29148",
+      "quote": "Component parts | 4,8 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-black-matt/29148",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-black-matt/29148",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-black-matt/29148",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/291.48.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/paulmann.ts"
+     ],
+     "notes": "Z2M model 291.48 = 'Smart Home Zigbee LED Reflector GU10 4.8W RGBWW' (softwareBuildIDs PIIC5401/5405/540B). Zigbee modelID 'RGBWW' (manufacturer 'Paulmann Licht GmbH') is generic: shared by all Paulmann 291.xx RGBWW lamps (291.45 E27, 291.46/291.50/291.52 E14, 291.48/291.53 GU10); Zigbee2MQTT tells them apart only by softwareBuildID, so ZHA/deCONZ show just 'RGBWW'. Same lamp as 29147 (matt white) and 29149 (chrome matt) except housing colour; kept separate. Review: generic identifier(s) RGBWW not kept: also reported by other products."
+    },
+    {
+     "key": "paulmann_29149",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Reflector GU10 350 lm 4.8 W RGBW+ chrome matt",
+     "model_numbers": [
+      "29149"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 350,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-chrome-matt/29149",
+      "quote": "Nominal luminous flux | 350 lm"
+     },
+     "watts": {
+      "value": 4.8,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-chrome-matt/29149",
+      "quote": "Component parts | 4,8 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-chrome-matt/29149",
+      "quote": "Colour temperature | Gold light to Daylight white, 2200 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-chrome-matt/29149",
+      "quote": "Colour temperature to | 6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://uk.paulmann.com/p/230-v-standard-smart-home-zigbee-3.0-led-reflector-gu10-350lm-4-8w-rgbw-dimmable-chrome-matt/29149",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Housing chrome matt; electrically identical spec to 29148 per Paulmann pages. Not listed in Zigbee2MQTT by its own number; it probably reports generic 'RGBWW' and is matched as Z2M 291.48, but unconfirmed, so no HA identifier listed. Accepted on official article number."
+    },
+    {
+     "key": "paulmann_50124",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Pear E27 806 lm 9.3 W RGBW+ matt (older generation)",
+     "model_numbers": [
+      "50124",
+      "501.24"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://materielelectrique.com/content/fichiers_produits/paulmann/fiche-technique-50124-fr-c4756b55.pdf",
+      "quote": "L’affichage du flux lumineux: 806 lm",
+      "confidence": "retailer"
+     },
+     "watts": {
+      "value": 9.3,
+      "source": "https://materielelectrique.com/content/fichiers_produits/paulmann/fiche-technique-50124-fr-c4756b55.pdf",
+      "quote": "le équipement: 9,3 W",
+      "confidence": "retailer"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://materielelectrique.com/content/fichiers_produits/paulmann/fiche-technique-50124-fr-c4756b55.pdf",
+      "quote": "Dimmable [Naming]: gradable",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://zigbee.blakadder.com/Paulmann_50124.html",
+      "https://www.zigbee2mqtt.io/devices/4137.html"
+     ],
+     "notes": "Paulmann product sheet (EAN 4000870501245) hosted by a retailer; official page no longer online. Blakadder gives Zigbee ID 'RGBCW_LIGHT'; Z2M maps zigbeeModel RGBCW_LIGHT to model '4137' 'Smart Home Zigbee LED bulb 9,3W Matt E27 RGBW' (number differs from article, matched by description). CT range not sourced officially. Different product from 29144. Review: identifier(s) 4137 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product. Review: generic identifier(s) RGBCW_LIGHT not kept: also reported by other products."
+    },
+    {
+     "key": "paulmann_50130",
+     "name": "Paulmann Smart Home Zigbee 3.0 LED Reflector GU10 350 lm 5.5 W RGBW+ matt (older generation)",
+     "model_numbers": [
+      "50130"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 350,
+      "source": "https://materielelectrique.com/content/fichiers_produits/paulmann/fiche-technique-50130-fr-36b25258.pdf",
+      "quote": "L’affichage du flux lumineux: 350 lm",
+      "confidence": "retailer"
+     },
+     "watts": {
+      "value": 5.5,
+      "source": "https://materielelectrique.com/content/fichiers_produits/paulmann/fiche-technique-50130-fr-36b25258.pdf",
+      "quote": "le équipement: 5,5 W",
+      "confidence": "retailer"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://materielelectrique.com/content/fichiers_produits/paulmann/fiche-technique-50130-fr-36b25258.pdf",
+      "quote": "Dimmable [Naming]: gradable",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Paulmann product sheet (EAN 4000870501306, 36° beam) hosted by a retailer; official page no longer online. No HA/Zigbee identifier found (not in Zigbee2MQTT or Blakadder). Different generation from 29147/29148/29149 (4.8 W, 38°). CT range not sourced officially."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "mueller_licht",
+   "manufacturer": "Müller-Licht (tint)",
+   "models": [
+    {
+     "key": "mueller_licht_45728",
+     "name": "tint LED bulb A60 E27 white+color 806 lm 9 W",
+     "model_numbers": [
+      "45728"
+     ],
+     "ha_identifiers": [
+      "45728"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45728__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 806 lm"
+     },
+     "watts": {
+      "value": 9,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45728__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 9W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45728__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45728__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/45728.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee manufacturer 'MLI'. Generic identifier: modelID 'Bulb white+color' is also a zigbeeModel of the older Z2M entry 404000/404005/404012/404019 (tint GU10/E14/E27 white+color), so ZHA/Z2M may show it as that. Official 45728 datasheet (not on mueller-licht.de catalogue page). Review: generic identifier(s) Bulb white+color not kept: also reported by other products."
+    },
+    {
+     "key": "mueller_licht_45730",
+     "name": "tint LED candle E14 white+color 470 lm 4.9 W",
+     "model_numbers": [
+      "45730"
+     ],
+     "ha_identifiers": [
+      "Candle white+color",
+      "45730"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "length_m": null,
+     "lumens": {
+      "value": 470,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45730__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 470 lm"
+     },
+     "watts": {
+      "value": 4.9,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45730__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 4,90 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45730__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45730__EB0000000__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/45730.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee manufacturer 'MLI', modelID 'Candle white+color' (Z2M fingerprint). Official datasheet."
+    },
+    {
+     "key": "mueller_licht_45723",
+     "name": "tint LED reflector GU10 white+color 345 lm 4.7 W",
+     "model_numbers": [
+      "45723"
+     ],
+     "ha_identifiers": [
+      "GU10 white+color",
+      "45723"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 345,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45723__PO5752101365__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 345 lm"
+     },
+     "watts": {
+      "value": 4.7,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45723__PO5752101365__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 4,70 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45723__PO5752101365__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45723__PO5752101365__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/45723.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee manufacturer 'MLI', modelID 'GU10 white+color'. Datasheet title says 350lm, spec table 345 lm (table value used). 38° beam."
+    },
+    {
+     "key": "mueller_licht_404127",
+     "name": "tint LED-Strip color 3 m (RGB) 6 W",
+     "model_numbers": [
+      "404127"
+     ],
+     "ha_identifiers": [
+      "LED Strip",
+      "404127"
+     ],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgb",
+     "base": null,
+     "length_m": {
+      "value": 3,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404127__PO5752300332__MuellerLicht__OneSize.pdf",
+      "quote": "Länge/Tiefe 3000 mm"
+     },
+     "lumens": null,
+     "watts": {
+      "value": 6,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404127__PO5752300332__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 6W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/404127.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Official datasheet: 'Lichtfarbe: tint color (RGB)', no lumen value given; Zigbee + Bluetooth. Z2M (fingerprint MLI / 'LED Strip') describes it as 'white+color' and exposes colour temperature, contradicting the official RGB-only spec. Not the 3 m white+color strip (14 W) also sold by tint."
+    },
+    {
+     "key": "mueller_licht_404026",
+     "name": "tint LED Outdoor Lightstrip white+color 5 m (IP44)",
+     "model_numbers": [
+      "404026"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404026__PO5752001157__MuellerLicht__OneSize.pdf",
+      "quote": "Länge/Tiefe 5000 mm"
+     },
+     "lumens": {
+      "value": 1200,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404026__PO5752001157__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 1200 lm"
+     },
+     "watts": {
+      "value": 36,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404026__PO5752001157__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 36 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404026__PO5752001157__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404026__PO5752001157__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/404036_45327_45317_45328.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Generic identifier: zigbeeModel 'tint-ExtendedColor' is shared by tint 404036/45327/45317/45328 bulbs, 404026 outdoor strip and 404075 Stella string lights; Z2M lists 404026 only as a white-label and will show model 404036/45327/45317/45328. IP44. Review: identifier(s) 404036/45327/45317/45328 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product. Review: generic identifier(s) tint-ExtendedColor not kept: also reported by other products."
+    },
+    {
+     "key": "mueller_licht_404028",
+     "name": "tint LED Panel Square 20x60 white+color",
+     "model_numbers": [
+      "404028",
+      "4018412669117"
+     ],
+     "ha_identifiers": [
+      "RGB-CCT",
+      "404028/44435"
+     ],
+     "technology": "zigbee",
+     "kind": "panel",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1300,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404028__PO5751902571__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 1300 lm"
+     },
+     "watts": {
+      "value": 26,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404028__PO5751902571__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 26 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404028__PO5751902571__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404028__PO5751902571__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/404028_44435.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee modelID 'RGB-CCT' (Z2M model '404028/44435'); 'RGB-CCT' is a generic-looking string. Z2M groups 44435 with this panel, but Müller-Licht's 44435 datasheet is a 2 m LED strip (separate entry)."
+    },
+    {
+     "key": "mueller_licht_44435",
+     "name": "tint LED-Strip white+color 2 m (Aldi Süd edition)",
+     "model_numbers": [
+      "44435"
+     ],
+     "ha_identifiers": [
+      "RGBW Lighting",
+      "44435"
+     ],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": {
+      "value": 2,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=44435__PO5751902410__AldiS__OneSize.pdf",
+      "quote": "Länge/Tiefe 2000 mm"
+     },
+     "lumens": {
+      "value": 800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=44435__PO5751902410__AldiS__OneSize.pdf",
+      "quote": "Lichtstrom: 800 lm"
+     },
+     "watts": {
+      "value": 12,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=44435__PO5751902410__AldiS__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 12 W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/44435.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Requested as part of 'tint LED Panel (404028 / 44435)' but the official 44435 datasheet (Aldi Süd batch) is 'LED-Strip white+color 2 m ZB 3.0 tint', Lichtfarbe 'RGB+white', so kept separate from the panel. Z2M maps zigbeeModel 'RGBW Lighting' to 44435 (strip) but also puts 44435 in the 'RGB-CCT' panel entry: ambiguous. No Kelvin range in datasheet."
+    },
+    {
+     "key": "mueller_licht_45727",
+     "name": "tint Amela ceiling light 42 cm white+ambiance",
+     "model_numbers": [
+      "45727"
+     ],
+     "ha_identifiers": [
+      "45727"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 3000,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45727__PO5752101372__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 3000 lm"
+     },
+     "watts": {
+      "value": 21.5,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45727__PO5752101372__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 21,50 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45727__PO5752101372__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+ambiance (1800-6500K)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=45727__PO5752101372__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+ambiance (1800-6500K)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/45727.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee manufacturer 'MLI', modelID 'Bulb white' (Z2M fingerprint) - a generic-looking string that tint white bulbs may also use. Only the 42 cm version (45727) is covered; a 30 cm Amela (16 W) exists on mueller-licht.de with unknown identifier. Review: generic identifier(s) Bulb white not kept: also reported by other products."
+    },
+    {
+     "key": "mueller_licht_404122",
+     "name": "tint Cano ceiling light black, white+color 21 W",
+     "model_numbers": [
+      "404122"
+     ],
+     "ha_identifiers": [
+      "Ceiling light",
+      "404122/404123"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 2800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404122__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 2800 lm"
+     },
+     "watts": {
+      "value": 21,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404122__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 21 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404122__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404122__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/404122_404123.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee manufacturer 'MLI', modelID 'Ceiling light' (generic-looking; Z2M uses it for both 404122 black and 404123 silver, so HA cannot tell them apart). Zigbee + Bluetooth. Datasheet Länge/Tiefe 352 mm."
+    },
+    {
+     "key": "mueller_licht_404123",
+     "name": "tint Cano ceiling light silver, white+color 21 W",
+     "model_numbers": [
+      "404123"
+     ],
+     "ha_identifiers": [
+      "Ceiling light",
+      "404122/404123"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 2800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404123__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 2800 lm"
+     },
+     "watts": {
+      "value": 21,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404123__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 21 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404123__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404123__PO5752300161__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/404122_404123.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Zigbee manufacturer 'MLI', modelID 'Ceiling light' (generic-looking; Z2M uses it for both 404122 black and 404123 silver, so HA cannot tell them apart). Zigbee + Bluetooth. Datasheet Länge/Tiefe 440 mm."
+    },
+    {
+     "key": "mueller_licht_dalia",
+     "name": "tint Dalia rechargeable table lamp white+color",
+     "model_numbers": [
+      "404135",
+      "404136",
+      "404137"
+     ],
+     "ha_identifiers": [
+      "Desk lamp",
+      "4041xx"
+     ],
+     "technology": "zigbee",
+     "kind": "table_lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 180,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404135__PO5752300686__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 180 lm"
+     },
+     "watts": {
+      "value": 2.5,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404135__PO5752300686__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 2,50 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404135__PO5752300686__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404135__PO5752300686__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404135__PO5752300686__MuellerLicht__OneSize.pdf",
+      "quote": "Touch-Schalter zum Ein-/Ausschalten, stufenlosen Dimmen"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/4041xx.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "404135 black, 404136 white, 404137 anthracite (same 180 lm / 2.5 W per each datasheet). Generic identifier: modelID 'Desk lamp' (MLI) and Z2M model '4041xx' are shared with tint Nolia (404115/6/7)."
+    },
+    {
+     "key": "mueller_licht_nolia",
+     "name": "tint Nolia table lamp white+color (outdoor, IP54)",
+     "model_numbers": [
+      "404115",
+      "404116",
+      "404117"
+     ],
+     "ha_identifiers": [
+      "Desk lamp",
+      "4041xx"
+     ],
+     "technology": "zigbee",
+     "kind": "table_lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 200,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404115__PO5752200690__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 200 lm"
+     },
+     "watts": {
+      "value": 3.2,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404115__PO5752200690__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 3,20 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404115__PO5752200690__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404115__PO5752200690__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/4041xx.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "404115 black, 404116 white, 404117 anthracite (same 200 lm / 3.2 W per each datasheet). Generic identifier: modelID 'Desk lamp' (MLI) and Z2M model '4041xx' are shared with tint Dalia (404135/6/7)."
+    },
+    {
+     "key": "mueller_licht_404075",
+     "name": "tint Stella string lights, 12 bulbs, white+color (IP44)",
+     "model_numbers": [
+      "404075",
+      "4018412683700"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 50,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404075__PO5752101175__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtstrom: 50 lm"
+     },
+     "watts": {
+      "value": 5.5,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404075__PO5752101175__MuellerLicht__OneSize.pdf",
+      "quote": "Leistungsaufnahme: 5,50 W"
+     },
+     "ct_min_k": {
+      "value": 1800,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404075__PO5752101175__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://tool.mueller-licht.net/web/pdf/?q=404075__PO5752101175__MuellerLicht__OneSize.pdf",
+      "quote": "Lichtfarbe: tint white+color (1800-6500K+RGB)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/404036_45327_45317_45328.html",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/muller_licht.ts"
+     ],
+     "notes": "Outdoor string light (12 bulbs, datasheet Länge/Tiefe 12400 mm). Generic identifier: zigbeeModel 'tint-ExtendedColor' shared with tint 404036/45327/45317/45328 bulbs and 404026 outdoor strip; Z2M lists 404075 only as a white-label and shows model 404036/45327/45317/45328. Review: identifier(s) 404036/45327/45317/45328 not kept (not verified for this exact variant, or also reported by products that are not in the library), to avoid giving this model's values to another product. Review: generic identifier(s) tint-ExtendedColor not kept: also reported by other products."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "aqara",
+   "manufacturer": "Aqara",
+   "models": [
+    {
+     "key": "aqara_lb_l02d",
+     "name": "Aqara LED Bulb T2 E27 RGB CCT (EU)",
+     "model_numbers": [
+      "LB-L02D"
+     ],
+     "ha_identifiers": [
+      "lumi.light.agl003",
+      "T2_E27"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://eu.aqara.com/en-eu/pages/product-specs/aqara-led-bulb-t-2-e-27",
+      "quote": "Brightness (Lumen): 1100lm @ 6500K, 950lm @ 2700K"
+     },
+     "watts": {
+      "value": 10.5,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E27_User_Manual-English.pdf",
+      "quote": "Rated Power 10.5W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.aqara.cn/LED-Bulb-T2_spec",
+      "quote": "色温范围 | 2000K-9000K（幻彩光版本） 2700K-6500K（双色温版本）"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://www.aqara.cn/LED-Bulb-T2_spec",
+      "quote": "色温范围 | 2000K-9000K（幻彩光版本） 2700K-6500K（双色温版本）"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E27_User_Manual-English.pdf"
+     ],
+     "notes": "Official model LB-L02D (manual). 'AGL003' is the Zigbee modelID lumi.light.agl003, not an official model number; Z2M maps it to T2_E27. Lumens at 6500 K (950 lm at 2700 K); EU spec page is shared by E27 RGB CCT and CCT variants. Dual-protocol: Zigbee (identifiers below) or Matter over Thread (HA Matter model string not confirmed; CSA DCL registers vendor 0x115F products under generic names such as 'Aqara Smart Light')."
+    },
+    {
+     "key": "aqara_lb_l02e",
+     "name": "Aqara LED Bulb T2 E27 CCT (EU)",
+     "model_numbers": [
+      "LB-L02E"
+     ],
+     "ha_identifiers": [
+      "lumi.light.agl004",
+      "T2_E27_CCT"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "cct",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://eu.aqara.com/en-eu/pages/product-specs/aqara-led-bulb-t-2-e-27",
+      "quote": "Brightness (Lumen): 1100lm @ 6500K, 950lm @ 2700K"
+     },
+     "watts": {
+      "value": 10.5,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E27_User_Manual-English.pdf",
+      "quote": "Rated Power 10.5W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.cn/LED-Bulb-T2_spec",
+      "quote": "色温范围 | 2000K-9000K（幻彩光版本） 2700K-6500K（双色温版本）"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.aqara.cn/LED-Bulb-T2_spec",
+      "quote": "色温范围 | 2000K-9000K（幻彩光版本） 2700K-6500K（双色温版本）"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E27_User_Manual-English.pdf"
+     ],
+     "notes": "Official model LB-L02E (manual). 'AGL004' is the Zigbee modelID lumi.light.agl004; Z2M maps it to T2_E27_CCT. Lumens at 6500 K (950 lm at 2700 K); EU spec page shared by both E27 variants. CSA Matter listing: family SKU AL229EUW02. Dual-protocol: Zigbee (identifiers below) or Matter over Thread (HA Matter model string not confirmed; CSA DCL registers vendor 0x115F products under generic names such as 'Aqara Smart Light')."
+    },
+    {
+     "key": "aqara_lb_l01d",
+     "name": "Aqara LED Bulb T2 E26 RGB CCT (NA)",
+     "model_numbers": [
+      "LB-L01D"
+     ],
+     "ha_identifiers": [
+      "lumi.light.agl001",
+      "T2_E26"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://us.aqara.com/products/led-bulb-t2-e26",
+      "quote": "Delivering superior illumination with up to 1100lm (GU10: 450lm)"
+     },
+     "watts": {
+      "value": 10.5,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_User_Manual_KR.pdf",
+      "quote": "정격 전력 10.5W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://us.aqara.com/products/led-bulb-t2-e26",
+      "quote": "radiant whites with an extensive color temperature range of 2000-9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://us.aqara.com/products/led-bulb-t2-e26",
+      "quote": "radiant whites with an extensive color temperature range of 2000-9000K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_User_Manual_KR.pdf"
+     ],
+     "notes": "Official model LB-L01D (Aqara manual, KR edition, spec table lists 'LED Bulb T2 (E26, RGB CCT) LB-L01D', rated power 10.5W shared by both E26 variants). 'AGL001' = Zigbee modelID lumi.light.agl001 (Z2M fingerprint -> T2_E26). Lumens are the 'up to' figure from the US E26 product page marketing text (shared by both E26 variants). Dual-protocol: Zigbee (identifiers below) or Matter over Thread (HA Matter model string not confirmed; CSA DCL registers vendor 0x115F products under generic names such as 'Aqara Smart Light')."
+    },
+    {
+     "key": "aqara_lb_l01e",
+     "name": "Aqara LED Bulb T2 E26 CCT (NA)",
+     "model_numbers": [
+      "LB-L01E"
+     ],
+     "ha_identifiers": [
+      "lumi.light.agl002",
+      "T2_E26_CCT"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "cct",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://us.aqara.com/products/led-bulb-t2-e26",
+      "quote": "Delivering superior illumination with up to 1100lm (GU10: 450lm)"
+     },
+     "watts": {
+      "value": 10.5,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_User_Manual_KR.pdf",
+      "quote": "정격 전력 10.5W",
+      "confidence": "official"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_User_Manual_KR.pdf"
+     ],
+     "notes": "Official model LB-L01E (Aqara manual, KR edition). 'AGL002' = Zigbee modelID lumi.light.agl002 (Z2M fingerprint -> T2_E26_CCT). No official E26-specific CCT range found (E27 CCT is 2700-6500K, not extrapolated); the 2000-9000K text on the E26 page refers to the RGB CCT variant. Lumens are the 'up to' figure from the US E26 page. Dual-protocol: Zigbee (identifiers below) or Matter over Thread (HA Matter model string not confirmed; CSA DCL registers vendor 0x115F products under generic names such as 'Aqara Smart Light')."
+    },
+    {
+     "key": "aqara_t2_gu10_rgbcct",
+     "name": "Aqara LED Bulb T2 GU10 RGB CCT",
+     "model_numbers": [],
+     "ha_identifiers": [
+      "lumi.light.agl005",
+      "lumi.light.agl007",
+      "T2_GU10"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 450,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Brightness(Lumen) 450lm"
+     },
+     "watts": {
+      "value": 4.9,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Watt 4.9W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Color Temperature RGB : 2000-9000K/ White : 2700K to 6500K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Color Temperature RGB : 2000-9000K/ White : 2700K to 6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://www.aqara.com/wp-content/uploads/2025/01/specs-1.png"
+     ],
+     "notes": "Z2M fingerprints lumi.light.agl005 and lumi.light.agl007 -> T2_GU10. Aqara's official table lists GU10 RGB CCT in both EU and NA regions, which plausibly explains two modelIDs, but which ID is which region is not confirmed. Retailers cite model LB-L03D / MPN AL230GLW01 (not verified on an official page, so not listed). Kelvin: 'RGB' range applied to the RGB CCT variant, consistent with the E14 spec page that states it per variant. Dual-protocol: Zigbee (identifiers below) or Matter over Thread (HA Matter model string not confirmed; CSA DCL registers vendor 0x115F products under generic names such as 'Aqara Smart Light')."
+    },
+    {
+     "key": "aqara_t2_gu10_cct",
+     "name": "Aqara LED Bulb T2 GU10 CCT",
+     "model_numbers": [],
+     "ha_identifiers": [
+      "lumi.light.agl006",
+      "lumi.light.agl008",
+      "T2_GU10_CCT"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "cct",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 450,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Brightness(Lumen) 450lm"
+     },
+     "watts": {
+      "value": 4.9,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Watt 4.9W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Color Temperature RGB : 2000-9000K/ White : 2700K to 6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eu.aqara.com/en-eu/products/aqara-led-bulb-t2-gu10",
+      "quote": "Color Temperature RGB : 2000-9000K/ White : 2700K to 6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://www.aqara.com/wp-content/uploads/2025/01/specs-1.png"
+     ],
+     "notes": "Z2M fingerprints lumi.light.agl006 and lumi.light.agl008 -> T2_GU10_CCT (EU and NA GU10 CCT versions exist per Aqara's table; ID-to-region mapping not confirmed). Retailers cite model LB-L03E / MPN AL230GLW02 (not verified officially). 'White' range applied to the CCT variant. Dual-protocol: Zigbee (identifiers below) or Matter over Thread (HA Matter model string not confirmed; CSA DCL registers vendor 0x115F products under generic names such as 'Aqara Smart Light')."
+    },
+    {
+     "key": "aqara_lb_l19",
+     "name": "Aqara LED Bulb T2 E14 RGB CCT",
+     "model_numbers": [
+      "LB-L19E",
+      "LB-L19D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 4.9,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E14_User_Manual_EN.pdf",
+      "quote": "Rated Power 4.9W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.aqara.com/en/product/led-bulb-t2-e14-e12/",
+      "quote": "Color Temperature (RGB CCT) | 2000-9000K + RGB (16 Million Colors)"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://www.aqara.com/en/product/led-bulb-t2-e14-e12/",
+      "quote": "Color Temperature (RGB CCT) | 2000-9000K + RGB (16 Million Colors)"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E14_User_Manual_EN.pdf",
+      "https://www.aqara.com/en/product/led-bulb-t2-e14-e12/"
+     ],
+     "notes": "Official model LB-L19E / LB-L19D (E14 manual). No Zigbee modelID found in Z2M and no confirmed Matter product string: HA identifier unknown. Lumens left null: official pages conflict (global E14/E12 page says '420lm', EU E14 page says '1100lm (GU10: 450lm)' copied from E27 text). The E12 (NA) sibling LB-L20E is a separate product."
+    },
+    {
+     "key": "aqara_lb_l21",
+     "name": "Aqara LED Bulb T2 E14 CCT",
+     "model_numbers": [
+      "LB-L21E",
+      "LB-L21D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "cct",
+     "base": "E14",
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 4.9,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E14_User_Manual_EN.pdf",
+      "quote": "Rated Power 4.9W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.com/en/product/led-bulb-t2-e14-e12/",
+      "quote": "Color Temperature (CCT) | 2700-6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.aqara.com/en/product/led-bulb-t2-e14-e12/",
+      "quote": "Color Temperature (CCT) | 2700-6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Bulb_T2_E14_User_Manual_EN.pdf",
+      "https://www.aqara.com/en/product/led-bulb-t2-e14-e12/"
+     ],
+     "notes": "Official model LB-L21E / LB-L21D (E14 manual). No Zigbee modelID in Z2M and no confirmed Matter product string: HA identifier unknown. Lumens null (conflicting official figures, see RGB CCT entry)."
+    },
+    {
+     "key": "aqara_rls_k01d",
+     "name": "Aqara LED Strip T1 (2 m, RGB CCT)",
+     "model_numbers": [
+      "RLS-K01D",
+      "RLS-K02D",
+      "LEDS-K01",
+      "LEDS-K02",
+      "LGYCDD01LM"
+     ],
+     "ha_identifiers": [
+      "lumi.light.acn132",
+      "LGYCDD01LM"
+     ],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 2,
+      "source": "https://www.aqara.com/en/product/led-strip-t1-specs/",
+      "quote": "Dimensions | 2000 × 12 × 2.8 mm (LED Strip)"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.cn/LED-Strip-T1_spec",
+      "quote": "色温 | RGB + C（6500K）+W（2700K）"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.aqara.cn/LED-Strip-T1_spec",
+      "quote": "色温 | RGB + C（6500K）+W（2700K）"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts",
+      "https://www.aqara.com/en/product/led-strip-t1-specs/"
+     ],
+     "notes": "'ACN132' = Zigbee modelID lumi.light.acn132; Z2M model LGYCDD01LM with white label RLS-K01D. Official global models LEDS-K01/LEDS-K02/RLS-K01D/RLS-K02D. Kelvin from the aqara.cn (China, LGYCDD01LM) spec page, same Zigbee device per Z2M. Rated power is per metre only: 'Rated Power: 5 W/m' (global manual), so watts left null. RGB+IC (10 segments), extendable to 10 m."
+    },
+    {
+     "key": "aqara_ls_l05",
+     "name": "Aqara LED Strip T2 (3 m, RGB CCT)",
+     "model_numbers": [
+      "LS-L05E",
+      "LS-L05D"
+     ],
+     "ha_identifiers": [
+      "lumi.models.4447_6212",
+      "LS-L05E"
+     ],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 3,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Strip Dimensions 3000×13.5×5.6mm",
+      "confidence": "official"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Color Temperature 2000K - 9000K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Color Temperature 2000K - 9000K",
+      "confidence": "official"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "Z2M definition: modelID lumi.models.4447_6212, model LS-L05E (the 3 m model). 'AL258' is the Matter part number (CSA DCL: PID 6183 'LED Strip T2', single PID for all lengths), not an HA string. Official spec table gives one value of 24W and 1750lm across all three lengths. Zigbee / Matter over Thread. Review: lumens and power left unknown: the data sheet gives one value (1750 lm, 24 W) for the 3, 5 and 10 m strips, which cannot all be true for each length."
+    },
+    {
+     "key": "aqara_ls_l06",
+     "name": "Aqara LED Strip T2 (5 m, RGB CCT)",
+     "model_numbers": [
+      "LS-L06E",
+      "LS-L06D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Strip Dimensions 5000×13.5×5.6mm",
+      "confidence": "official"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Color Temperature 2000K - 9000K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Color Temperature 2000K - 9000K",
+      "confidence": "official"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf"
+     ],
+     "notes": "Z2M only defines LS-L05E (3 m, lumi.models.4447_6212); whether this length reports the same modelID is not confirmed, so no HA identifier listed. 'AL258' is the Matter part number (CSA DCL: PID 6183 'LED Strip T2', single PID for all lengths), not an HA string. Official spec table gives one value of 24W and 1750lm across all three lengths. Zigbee / Matter over Thread. Review: lumens and power left unknown: the data sheet gives one value (1750 lm, 24 W) for the 3, 5 and 10 m strips, which cannot all be true for each length."
+    },
+    {
+     "key": "aqara_ls_l07",
+     "name": "Aqara LED Strip T2 (10 m, RGB CCT)",
+     "model_numbers": [
+      "LS-L07E",
+      "LS-L07D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 10,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Strip Dimensions 10000×13.5×5.6mm",
+      "confidence": "official"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Color Temperature 2000K - 9000K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf",
+      "quote": "Color Temperature 2000K - 9000K",
+      "confidence": "official"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/Aqara_LED_Strip_T2-EN_User_Manual.pdf"
+     ],
+     "notes": "Z2M only defines LS-L05E (3 m, lumi.models.4447_6212); whether this length reports the same modelID is not confirmed, so no HA identifier listed. 'AL258' is the Matter part number (CSA DCL: PID 6183 'LED Strip T2', single PID for all lengths), not an HA string. Official spec table gives one value of 24W and 1750lm across all three lengths. Zigbee / Matter over Thread. Review: lumens and power left unknown: the data sheet gives one value (1750 lm, 24 W) for the 3, 5 and 10 m strips, which cannot all be true for each length."
+    },
+    {
+     "key": "aqara_ls_l13",
+     "name": "Aqara LED Downlight T2 4\" CCT",
+     "model_numbers": [
+      "LS-L13E",
+      "LS-L13D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "downlight",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 10,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_EU_User_Manual_EN_cb07516b-1244-47d1-b41f-7b2ec1e5d383.pdf",
+      "quote": "Rated Power 10W",
+      "confidence": "official"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_EU_User_Manual_EN_cb07516b-1244-47d1-b41f-7b2ec1e5d383.pdf",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_US_User_Manual_EN_602b44a7-169f-408c-ae55-db3e9d7180c2.pdf"
+     ],
+     "notes": "No Zigbee modelID in Z2M for this size/variant: no HA identifier confirmed. Model numbers and rated power (10W for the 4\" size) from the official manual. Not related to lumi.light.acn026 (that is a China Spotlight T2 ID). Matter part AL259 (DCL names 'LED Downlight T2 RGB' / 'LED Downlight T2'; HA Matter string not confirmed). Kelvin range not on an official page. EU 220-240 V, US 120 V (US sells RGB CCT only)."
+    },
+    {
+     "key": "aqara_ls_l08",
+     "name": "Aqara LED Downlight T2 4\" RGB CCT",
+     "model_numbers": [
+      "LS-L08E",
+      "LS-L08D"
+     ],
+     "ha_identifiers": [
+      "lumi.models.4447_6213",
+      "LS-L08D",
+      "LS-L08E"
+     ],
+     "technology": "zigbee",
+     "kind": "downlight",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 10,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_US_User_Manual_EN_602b44a7-169f-408c-ae55-db3e9d7180c2.pdf",
+      "quote": "Rated Power 10W",
+      "confidence": "official"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_EU_User_Manual_EN_cb07516b-1244-47d1-b41f-7b2ec1e5d383.pdf",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_US_User_Manual_EN_602b44a7-169f-408c-ae55-db3e9d7180c2.pdf",
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "Z2M: modelID lumi.models.4447_6213, model LS-L08D (white label LS-L08E). Model numbers and rated power (10W for the 4\" size) from the official manual. Not related to lumi.light.acn026 (that is a China Spotlight T2 ID). Matter part AL259 (DCL names 'LED Downlight T2 RGB' / 'LED Downlight T2'; HA Matter string not confirmed). Kelvin range not on an official page. EU 220-240 V, US 120 V (US sells RGB CCT only)."
+    },
+    {
+     "key": "aqara_ls_l15",
+     "name": "Aqara LED Downlight T2 6\" CCT",
+     "model_numbers": [
+      "LS-L15E",
+      "LS-L15D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "downlight",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 13,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_EU_User_Manual_EN_cb07516b-1244-47d1-b41f-7b2ec1e5d383.pdf",
+      "quote": "Rated Power 13W",
+      "confidence": "official"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_EU_User_Manual_EN_cb07516b-1244-47d1-b41f-7b2ec1e5d383.pdf",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_US_User_Manual_EN_602b44a7-169f-408c-ae55-db3e9d7180c2.pdf"
+     ],
+     "notes": "No Zigbee modelID in Z2M for this size/variant: no HA identifier confirmed. Model numbers and rated power (13W for the 6\" size) from the official manual. Not related to lumi.light.acn026 (that is a China Spotlight T2 ID). Matter part AL259 (DCL names 'LED Downlight T2 RGB' / 'LED Downlight T2'; HA Matter string not confirmed). Kelvin range not on an official page. EU 220-240 V, US 120 V (US sells RGB CCT only)."
+    },
+    {
+     "key": "aqara_ls_l09",
+     "name": "Aqara LED Downlight T2 6\" RGB CCT",
+     "model_numbers": [
+      "LS-L09E",
+      "LS-L09D"
+     ],
+     "ha_identifiers": [],
+     "technology": "zigbee",
+     "kind": "downlight",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 13,
+      "source": "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_US_User_Manual_EN_602b44a7-169f-408c-ae55-db3e9d7180c2.pdf",
+      "quote": "Rated Power 13W",
+      "confidence": "official"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_EU_User_Manual_EN_cb07516b-1244-47d1-b41f-7b2ec1e5d383.pdf",
+      "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/LED_Downlight_T2_US_User_Manual_EN_602b44a7-169f-408c-ae55-db3e9d7180c2.pdf"
+     ],
+     "notes": "No Zigbee modelID in Z2M for this size/variant: no HA identifier confirmed. Model numbers and rated power (13W for the 6\" size) from the official manual. Not related to lumi.light.acn026 (that is a China Spotlight T2 ID). Matter part AL259 (DCL names 'LED Downlight T2 RGB' / 'LED Downlight T2'; HA Matter string not confirmed). Kelvin range not on an official page. EU 220-240 V, US 120 V (US sells RGB CCT only)."
+    },
+    {
+     "key": "aqara_cl_l02d",
+     "name": "Aqara Ceiling Light T1M (Ø495 mm, CCT main + RGB ring)",
+     "model_numbers": [
+      "CL-L02D"
+     ],
+     "ha_identifiers": [
+      "lumi.light.acn032",
+      "CL-L02D"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 40,
+      "source": "https://www.aqara.com/en/product/ceiling-light-t1m-specs/",
+      "quote": "Rated Power | 40W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.com/en/product/ceiling-light-t1m-specs/",
+      "quote": "Color Temperature | 2700K ~ 6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.aqara.com/en/product/ceiling-light-t1m-specs/",
+      "quote": "Color Temperature | 2700K ~ 6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "Model CL-L02D from Z2M (official spec page lists no model number). Zigbee modelID lumi.light.acn032. Main light tunable white 2700-6500K, side ring RGB+IC; led_type approximates a CCT main + RGB ring. Lumens not on official page."
+    },
+    {
+     "key": "aqara_hcxdd12lm",
+     "name": "Aqara Ceiling Light T1 (China, 幻彩吸顶灯 T1)",
+     "model_numbers": [
+      "HCXDD12LM"
+     ],
+     "ha_identifiers": [
+      "lumi.light.acn031",
+      "HCXDD12LM"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.cn/-Ceiling-Light-T1M_spec",
+      "quote": "色温 | 2700K-6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.aqara.cn/-Ceiling-Light-T1M_spec",
+      "quote": "色温 | 2700K-6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "China-market T1 (Z2M: lumi.light.acn031 -> HCXDD12LM, white label of the CL-L02D definition). Two sizes: '32W（直径 395mm 版本） / 40W（直径 495mm 版本）' - which size reports acn031 is not confirmed, so watts left null."
+    },
+    {
+     "key": "aqara_hcxdd13lm",
+     "name": "Aqara Nebula Ceiling Light H1 (China, 星云吸顶灯 H1)",
+     "model_numbers": [
+      "HCXDD13LM"
+     ],
+     "ha_identifiers": [
+      "lumi.light.acn033",
+      "HCXDD13LM"
+     ],
+     "technology": "zigbee",
+     "kind": "ceiling",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.cn/Ceiling-Light-H1_spec",
+      "quote": "色温 | 2700K～6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.aqara.cn/Ceiling-Light-H1_spec",
+      "quote": "色温 | 2700K～6500K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.aqara.cn/Ceiling-Light-H1_spec",
+      "quote": "调光深度 | 0.01%"
+     },
+     "min_brightness_pct": {
+      "value": 0.01,
+      "source": "https://www.aqara.cn/Ceiling-Light-H1_spec",
+      "quote": "调光深度 | 0.01%"
+     },
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "Z2M: lumi.light.acn033 -> HCXDD13LM 'Nebula ceiling lamp H1'. Three sizes '45W/55W/135W' with '45W：2800lm；55W：3600lm；135W：9000lm'; size-to-ID mapping unknown, so watts/lumens left null."
+    },
+    {
+     "key": "aqara_sswqd03lm",
+     "name": "Aqara Spotlight T2 (China, 筒射灯 T2)",
+     "model_numbers": [
+      "SSWQD03LM"
+     ],
+     "ha_identifiers": [
+      "lumi.light.acn023",
+      "lumi.light.acn024",
+      "lumi.light.acn025",
+      "lumi.light.acn026",
+      "SSWQD03LM"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.cn/Spotlight-T2_spec",
+      "quote": "色温 | 2700K-6000K"
+     },
+     "ct_max_k": {
+      "value": 6000,
+      "source": "https://www.aqara.cn/Spotlight-T2_spec",
+      "quote": "色温 | 2700K-6000K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "Z2M groups acn023/acn024/acn025/acn026 in one SSWQD03LM definition; no source documents what distinguishes them (official page lists beam angles 15°/24°/36°/60° and spot vs downlight bodies). Identifiers are shared across those variants. Official power text is ambiguous ('10W（1x18W/LED模块）'), so watts null. Link between Z2M 'Spotlight T2' and the aqara.cn '筒射灯 T2' page is by name."
+    },
+    {
+     "key": "aqara_sswqdyh02",
+     "name": "Aqara Spotlight V1 (China, 射灯 V1)",
+     "model_numbers": [
+      "SSWQDYH02",
+      "ZNSD01LM",
+      "ZNSD02LM",
+      "ZNSD03LM"
+     ],
+     "ha_identifiers": [
+      "lumi.light.acn036",
+      "SSWQDYH02"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "cct",
+     "base": null,
+     "length_m": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.aqara.cn/Spotlight-V1_spec",
+      "quote": "色温 | 2700 - 6000K"
+     },
+     "ct_max_k": {
+      "value": 6000,
+      "source": "https://www.aqara.cn/Spotlight-V1_spec",
+      "quote": "色温 | 2700 - 6000K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/lumi.ts"
+     ],
+     "notes": "Z2M: lumi.light.acn036 -> SSWQDYH02 with white labels ZNSD01LM/ZNSD02LM/ZNSD03LM (beam/size variants, all sharing the identifier). Official: '功率 | 8W / 12W', 55/75 mm cut-outs, Ra98; variant-to-wattage mapping unknown so watts null."
     }
    ]
   }

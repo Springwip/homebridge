@@ -13,7 +13,7 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 * 100 % local: HAP (HomeKit Accessory Protocol) on your network, no Hue or Govee cloud.
 * No additional dependency: uses HAP-python, already used by the built-in HomeKit integration.
 * Driven by Home Assistant events (push), no polling.
-* **Device Intelligence**: only the models in the library are recognised automatically (72 at
+* **Device Intelligence**: only the models in the library are recognised automatically (172 at
   release); others are described by what Home Assistant reports and can be completed by hand.
   Some integrations report identifiers that do not name a commercial product (WiZ module names,
   Yeelight `color4`, LIFX product names shared by several bulbs): the model must then be chosen
@@ -340,14 +340,23 @@ as **unknown**, or start a new search.
 
 ### The model library
 
-The library ships with the integration (`device_library.json`, **72 models**):
+The library ships with the integration (`device_library.json`, **172 models**):
 
 | Manufacturer | Models |
 |---|---|
-| Philips Hue / Signify | 18 (E26/E27 bulbs including 2024 generations, GU10, E14 candles, filament, Lightstrip Plus, Gradient, Go, Play, LivingColors Aura) |
+| Philips Hue / Signify | 41 (bulbs, GU10, candles, filament, lightstrips, Gradient Signe, Bloom, Iris, Go, Play, Ensis, Centris, Infuse, Aurelle and Surimu panels, outdoor Lily, Calla, Impress, Resonate, Appear, Nyro, Amarant, Dymera, Festavia, Flux, LivingColors Aura) |
 | IKEA | 23 (TRÅDFRI E27/E14/GU10, KAJPLATS Matter-over-Thread, FLOALT panels, PILSKOTT pendant) |
+| Aqara | 21 (T2 bulbs E27/E26/GU10/E14, LED Strip T1 and T2, Downlight T2, Ceiling Light T1M / T1, Nebula H1, Spotlight T2 / V1) |
 | Govee | 13 (E26 and GU10 bulbs, BR30, floor lamps, Glide Hexa, RGBIC strips, neon ropes) |
-| WiZ | 4 · Nanoleaf: 3 · LIFX: 3 · Yeelight: 2 · TP-Link Tapo: 3 · Ledvance / OSRAM: 3 |
+| Müller-Licht (tint) | 13 (E27, E14, GU10, strips, panel, Amela, Cano, Dalia, Nolia, Stella) |
+| TP-Link Tapo | 13 (L510E, L530E, L535E, L550E, L531E, L430C, L630, L730 downlights, L900, L920, L930 strips) |
+| Nanoleaf | 14 (Essentials, Shapes, Lines, Elements, Canvas, Blocks, Skylight, 4D) |
+| Paulmann | 12 (Zigbee E27, E14, GU10, filament ST64 / G95 / G125) |
+| LIFX | 9 (A19, A21, BR30, candles, GU10, Beam, lightstrip) |
+| WiZ | 4 · Shelly: 4 · Ledvance / OSRAM: 3 · Yeelight: 2 |
+
+**172 models from 13 manufacturers.** The full list, with references, Home Assistant identifiers
+and values, is in [docs/CATALOG.md](docs/CATALOG.md) (generated from the library).
 
 - **Every value carries the URL and a verbatim quote of its source.** Manufacturer pages, data
   sheets and the EU EPREL database (registered by the manufacturer) count as official;
@@ -356,6 +365,11 @@ The library ships with the integration (`device_library.json`, **72 models**):
   the FLOALT 60×60 has no lumen value, because it is not documented and the 30×30 figure is not
   reused. The KAJPLATS GU10 reports "575lm" in its name but is officially rated 470 lm; names
   are never used as specifications.
+- **Shared identifiers give a choice, never a wrong model.** Some products report a generic
+  identifier (Zigbee strings like "RGBWW", one model id for two sizes of a kit…). When both
+  products are in the library the light is shown as *ambiguous* and you choose; when the identifier
+  is also used by products that are not in the library, it is not used at all, and the light stays
+  *not identified* rather than receiving another product's values.
 - **Computed values say so.** When a manufacturer gives a value per metre (strips), the total
   for the documented length is computed and labelled *computed*, never presented as published.
 - When Home Assistant and the documentation disagree (e.g. on the colour temperature range),
@@ -550,7 +564,7 @@ custom_components/adaptive_homekit/
   hardware.py           hardware values with source and confidence, merge rules
   catalog.py            model library and identification (exact / probable / ambiguous)
   device_library.py     identification from HA registries, local store, optional download
-  device_library.json   sourced model library (72 models)
+  device_library.json   sourced model library (172 models)
   device_flow.py        Device Intelligence screens
   tlv.py                TLV8 with list support
   accessory.py          Lightbulb accessory ⇄ light entity, single command channel, AL loop

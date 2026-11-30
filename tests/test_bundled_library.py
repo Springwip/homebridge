@@ -46,6 +46,10 @@ def test_library_covers_requested_manufacturers() -> None:
         "yeelight",
         "tplink_tapo",
         "ledvance",
+        "aqara",
+        "paulmann",
+        "mueller_licht",
+        "shelly",
     }
     ikea = {m.data.get("range") for m in CATALOG.for_manufacturer("ikea")}
     assert {"TRÅDFRI", "KAJPLATS", "FLOALT"} <= ikea
@@ -210,3 +214,114 @@ def test_ambiguity_instead_of_a_wrong_model() -> None:
         result = CATALOG.match(DeviceIdentity(manufacturer=display, model=identifier))
         assert result.status is MatchStatus.AMBIGUOUS, (maker, identifier)
         assert {c.key for c in result.candidates} >= keys
+
+
+# What ZHA / Zigbee2MQTT / the native integrations report for the models added in library v4.
+EXACT_V4 = [
+    # Aqara: ZHA reports the Zigbee model id, Zigbee2MQTT "description (model)"
+    (DeviceIdentity("LUMI", "lumi.light.agl003"), "aqara_lb_l02d"),
+    (DeviceIdentity("Aqara", "Light bulb T2 E27 (T2_E27)"), "aqara_lb_l02d"),
+    (DeviceIdentity("LUMI", "lumi.light.agl006"), "aqara_t2_gu10_cct"),
+    (DeviceIdentity("LUMI", "lumi.light.acn132"), "aqara_rls_k01d"),
+    (DeviceIdentity("LUMI", "lumi.light.acn032"), "aqara_cl_l02d"),
+    # Philips Hue: model ids
+    (DeviceIdentity("Signify Netherlands B.V.", "915005987801"), "philips_hue_915005987801"),
+    (DeviceIdentity("Signify Netherlands B.V.", model_id="LCX027"), "philips_hue_929004582003"),
+    (DeviceIdentity("Signify Netherlands B.V.", "1746630P7"), "philips_hue_1746630p7"),
+    # TP-Link Tapo (python-kasa model)
+    (DeviceIdentity("TP-Link", "L430C"), "tplink_tapo_l430c"),
+    (DeviceIdentity("TP-Link", "L630"), "tplink_tapo_l630"),
+    # Shelly
+    (DeviceIdentity("Shelly", "S3BL-C010007AEU"), "shelly_s3bl_c010007aeu"),
+    # Paulmann (Zigbee2MQTT) and tint
+    (
+        DeviceIdentity("Paulmann Licht GmbH", "Smart Home Zigbee LED bulb (291.45)"),
+        "paulmann_29145",
+    ),
+    (DeviceIdentity("MLI", "Candle white+color"), "mueller_licht_45730"),
+    (DeviceIdentity("MLI", "GU10 white+color"), "mueller_licht_45723"),
+    # Nanoleaf and LIFX
+    (DeviceIdentity("Nanoleaf", "NL47"), "nanoleaf_nl47"),
+    (DeviceIdentity("Nanoleaf", "NL59"), "nanoleaf_nl59"),
+    (DeviceIdentity("LIFX", "LIFX Candle C Intl"), "lifx_lcce14in"),
+]
+
+AMBIGUOUS_V4 = [
+    # one identifier, several products: the user chooses
+    (DeviceIdentity("TP-Link", "L535"), {"tplink_tapo_l535e_eu", "tplink_tapo_l535e_us"}),
+    (DeviceIdentity("Shelly", "SHVIN-1"), {"shelly_shvin_1_g125", "shelly_shvin_1_st64"}),
+    (DeviceIdentity("MLI", "Desk lamp"), {"mueller_licht_dalia", "mueller_licht_nolia"}),
+    (DeviceIdentity("Nanoleaf", "NL69"), {"nanoleaf_nl69_65", "nanoleaf_nl69_85"}),
+    (DeviceIdentity("LIFX", "LIFX Candle C"), {"lifx_lcce12us", "lifx_lcce14in"}),
+]
+
+NOT_IDENTIFIED_V4 = [
+    # identifiers also reported by products that are not in the library: never a wrong model
+    DeviceIdentity("Paulmann Licht GmbH", "RGBWW"),
+    DeviceIdentity("MLI", "Bulb white+color"),
+    DeviceIdentity("MLI", "tint-ExtendedColor"),
+    DeviceIdentity("TP-Link", "L920"),
+    DeviceIdentity("TP-Link", "L930"),
+    DeviceIdentity("Shelly", "SHBDUO-1"),
+    DeviceIdentity("LIFX", "LIFX A21"),
+    DeviceIdentity("Nanoleaf", "NL81"),
+]
+
+
+@pytest.mark.parametrize(("identity", "expected"), EXACT_V4)
+def test_v4_exact_identifiers(identity: DeviceIdentity, expected: str) -> None:
+    result = CATALOG.match(identity)
+    assert result.status is MatchStatus.EXACT and result.best == expected
+
+
+@pytest.mark.parametrize(("identity", "expected"), AMBIGUOUS_V4)
+def test_v4_shared_identifiers_are_ambiguous(identity: DeviceIdentity, expected: set) -> None:
+    result = CATALOG.match(identity)
+    assert result.status is MatchStatus.AMBIGUOUS
+    assert {c.key for c in result.candidates} == expected
+
+
+@pytest.mark.parametrize("identity", NOT_IDENTIFIED_V4)
+def test_v4_unsafe_identifiers_are_not_used(identity: DeviceIdentity) -> None:
+    assert CATALOG.match(identity).status is MatchStatus.UNKNOWN
+
+
+def test_v4_variants_are_not_extrapolated() -> None:
+    """Values published once for several lengths / sizes are not given to each of them."""
+    for key in ("aqara_ls_l05", "aqara_ls_l06", "aqara_ls_l07"):
+        fields = CATALOG.models[key].fields()
+        assert "lumens" not in fields and "watts" not in fields
+        assert fields["ct_max_k"].value == 9000  # length-independent value kept
+    # LIFX E14 candle: no lumens copied from the US E12 candle
+    assert "lumens" not in CATALOG.models["lifx_lcce14in"].fields()
+
+
+def test_catalog_documentation_is_up_to_date() -> None:
+    """docs/CATALOG.md is generated from the library (python3 scripts/catalog_doc.py)."""
+    import importlib.util
+
+    root = Path(__file__).parents[1]
+    spec = importlib.util.spec_from_file_location("catalog_doc", root / "scripts/catalog_doc.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    expected = module.render(RAW)
+    assert (root / "docs/CATALOG.md").read_text(encoding="utf-8") == expected
+
+
+# Kelvin ranges taken from zigbee2mqtt.io before the "community sources for identifiers only"
+# rule (library v4); to be replaced when IKEA publishes them. No other model may be added here.
+COMMUNITY_PHOTOMETRY_DEBT = {
+    "ikea_led1924g9",
+    "ikea_led1925g6",
+    "ikea_led2111g6",
+    "ikea_led2110r3",
+    "ikea_led1545g12",
+}
+
+
+def test_photometry_never_from_community_sources() -> None:
+    for model in CATALOG.models.values():
+        for name in ("lumens", "watts", "ct_min_k", "ct_max_k"):
+            value = model.fields().get(name)
+            if value is not None and value.confidence is Confidence.COMMUNITY:
+                assert model.key in COMMUNITY_PHOTOMETRY_DEBT, (model.key, name)

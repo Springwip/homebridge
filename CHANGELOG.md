@@ -8,6 +8,15 @@ Versions are numbered `vX.y.z`:
 
 ## v0.12.0
 
+- **Model library version 4: 172 models (100 added), 13 manufacturers.** New: Aqara (21),
+  Müller-Licht tint (13), Paulmann (12), Shelly (4); more Philips Hue (23), Nanoleaf (11), LIFX (6)
+  and TP-Link Tapo (10) models. Every value sourced with a quote; 9 requested references rejected
+  for lack of reliable data. Full list in `docs/CATALOG.md` (generated).
+- Manufacturer names reported as "LUMI" (Aqara) and "MLI" (tint) are recognised; names are
+  matched on whole words so that a short alias cannot match another brand.
+- Identifiers shared by several products are only used when all those products are in the
+  library (then the light is shown as ambiguous); otherwise the light stays not identified rather
+  than receiving another product's values.
 - **Suggested functions**: the light list suggests a function for each light without one, from
   its name, its form in the model library (strip, neon, pendant, lamp…) or its room, with the
   reason. Nothing is applied until you accept it; a function you chose is never questioned.
