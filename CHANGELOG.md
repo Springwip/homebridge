@@ -6,6 +6,12 @@ Versions are numbered `x.y`:
 - `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## 0.3
+
+- Fix lights that could not be turned off from Apple Home: iOS writes `On` as `0` / `1`
+  (not `false` / `true`), and `0` was handled as a turn-on request.
+- Tests and the end-to-end controller now send booleans exactly like iOS.
+
 ## 0.2
 
 - Fix "Invalid handler specified" when adding the integration on recent Home Assistant

@@ -793,3 +793,37 @@ async def test_stops_on_home_assistant_shutdown(hass: HomeAssistant, lights: Fak
     hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
     await hass.async_block_till_done()
     assert not entry.runtime_data.running
+
+
+@pytest.mark.parametrize(("off", "on"), [(0, 1), (False, True)])
+async def test_on_off_with_integer_booleans(
+    hass: HomeAssistant, lights: FakeLights, off, on
+) -> None:
+    """iOS writes booleans as 0 / 1: both forms must switch the light."""
+    lights.add(
+        "light.bed",
+        HUE_WHITE_AMBIANCE,
+        state="on",
+        brightness=128,
+        color_mode="color_temp",
+        color_temp_kelvin=3000,
+    )
+    entry = await setup_bridge(hass, ["light.bed"])
+    acc = entry.runtime_data.accessories["light.bed"]
+    enable_adaptive_lighting(acc)
+    await hass.async_block_till_done()
+
+    hap_write(acc, {"On": off})
+    await hass.async_block_till_done()
+    assert lights.calls_for("light.bed")[-1]["service"] == "turn_off"
+    assert hass.states.get("light.bed").state == "off"
+
+    hap_write(acc, {"On": on})
+    await hass.async_block_till_done()
+    assert lights.calls_for("light.bed")[-1]["service"] == "turn_on"
+    assert hass.states.get("light.bed").state == "on"
+
+    hap_write(acc, {"On": off, "Brightness": 40})
+    await hass.async_block_till_done()
+    assert hass.states.get("light.bed").state == "off"
+    assert acc.adaptive_active  # turning off never disables Adaptive Lighting

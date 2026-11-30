@@ -310,7 +310,10 @@ class LightAccessory(Accessory):
     def _on_homekit_set(self, values: dict[str, Any]) -> None:
         """Characteristics written from the Home app / Siri / HomeKit scenes."""
         _LOGGER.debug("%s: HomeKit set %s", self.entity_id, values)
-        on = values.get(CHAR_ON)
+        # HAP-python passes the raw values sent by the controller: iOS writes
+        # booleans as 0 / 1, so never compare them with ``is True/False``.
+        on_raw = values.get(CHAR_ON)
+        on = None if on_raw is None else bool(on_raw)
         brightness = values.get(CHAR_BRIGHTNESS)
         mired = values.get(CHAR_COLOR_TEMPERATURE)
         hue = values.get(CHAR_HUE)

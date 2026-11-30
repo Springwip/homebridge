@@ -235,7 +235,7 @@ async def run(args) -> int:
         )
 
         if args.mode in ("pair", "enable"):
-            await put(pairing, aid, chars[ON]["iid"], True)
+            await put(pairing, aid, chars[ON]["iid"], 1)  # iOS sends 1 / 0
             await put(pairing, aid, bri_iid, 50)
             result = await put(
                 pairing, aid, control["iid"], enable_payload(ct_iid, bri_iid), response=True
@@ -262,6 +262,23 @@ async def run(args) -> int:
         )
 
         if args.mode == "check" and args.manual:
+            await put(pairing, aid, chars[ON]["iid"], 0)  # exactly what iOS sends
+            await asyncio.sleep(1.5)
+            check(
+                not await get(pairing, aid, chars[ON]["iid"]),
+                "turning off (On = 0) switches the light off",
+            )
+            check(
+                await get(pairing, aid, chars[COUNT]["iid"]) == 1,
+                "Adaptive Lighting stays enabled while off",
+            )
+            await put(pairing, aid, chars[ON]["iid"], 1)
+            await asyncio.sleep(1.5)
+            check(
+                bool(await get(pairing, aid, chars[ON]["iid"])),
+                "turning on (On = 1) switches the light on",
+            )
+
             await put(pairing, aid, ct_iid, 300)
             await asyncio.sleep(0.5)
             count = await get(pairing, aid, chars[COUNT]["iid"])

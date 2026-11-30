@@ -1,6 +1,6 @@
 [project]
 name = "adaptive-homekit-bridge"
-version = "0.2"
+version = "0.3"
 description = "Home Assistant custom integration: HomeKit bridge with Apple Adaptive Lighting"
 requires-python = ">=3.13"
 
