@@ -143,11 +143,13 @@ async def setup_bridge(
     hass: HomeAssistant,
     entities: list[str],
     light_settings: dict[str, Any] | None = None,
+    entry_id: str | None = None,
     **options: Any,
 ) -> MockConfigEntry:
     """Create and load a bridge config entry."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        entry_id=entry_id,
         title="Test bridge",
         data={CONF_BRIDGE_NAME: "Test bridge", CONF_PORT: 21099},
         options={
@@ -206,3 +208,12 @@ def disable_adaptive_lighting(acc: LightAccessory) -> dict | None:
     return hap_write(
         acc, {"TransitionControl": build_disable(iid(acc, "ColorTemperature"))}, response=True
     )
+
+
+def entity_id_of(hass: HomeAssistant, entry: MockConfigEntry, platform: str, key: str) -> str:
+    """Entity id of one of our entities, from its unique id (naming-independent)."""
+    from homeassistant.helpers import entity_registry as er
+
+    entity_id = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
+    assert entity_id, f"{platform} {key} not registered"
+    return entity_id

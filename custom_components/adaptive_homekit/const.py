@@ -53,6 +53,7 @@ STORAGE_VERSION: Final = 1
 SAVE_DELAY: Final = 2
 
 SIGNAL_STATE_UPDATED: Final = f"{DOMAIN}_state_updated_{{}}"
+SIGNAL_LIGHT_UPDATED: Final = f"{DOMAIN}_light_updated_{{}}_{{}}"
 
 SERVICE_RESET_PAIRING: Final = "reset_pairing"
 SERVICE_DISABLE_ADAPTIVE_LIGHTING: Final = "disable_adaptive_lighting"

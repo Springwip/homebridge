@@ -14,7 +14,7 @@ import pytest
 
 from custom_components.adaptive_homekit.const import DOMAIN
 
-from .common import HUE_WHITE_AMBIANCE, ON_OFF, FakeLights, setup_bridge
+from .common import HUE_WHITE_AMBIANCE, ON_OFF, FakeLights, entity_id_of, setup_bridge
 from .test_adaptive_brightness import ab
 
 PARIS = ZoneInfo("Europe/Paris")
@@ -245,12 +245,15 @@ async def test_entities(hass: HomeAssistant, entry) -> None:
     await hass.async_block_till_done()
     assert hass.states.get(switch).state == "on"
     assert _ab(entry)["enabled"] is True
-    sensor = hass.states.get("sensor.test_bridge_sofa_target_brightness")
+    sensor = hass.states.get(entity_id_of(hass, entry, "sensor", "brightness_light_sofa"))
     assert sensor.state == "50"  # default test curve at 20:00
     assert sensor.attributes["level"] == "global"
     assert sensor.attributes["area_id"] == entry.area_id
-    assert hass.states.get("sensor.test_bridge_plug_target_brightness").state == "unavailable"
-    controlled = hass.states.get("sensor.test_bridge_lights_under_adaptive_brightness")
+    assert (
+        hass.states.get(entity_id_of(hass, entry, "sensor", "brightness_light_plug")).state
+        == "unavailable"
+    )
+    controlled = hass.states.get("sensor.test_bridge_adaptive_brightness_active_lights")
     assert controlled.state == "1" and controlled.attributes["compatible"] == 1
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 import logging
 import time
 from typing import TYPE_CHECKING, Any
@@ -30,6 +31,7 @@ from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, State, cal
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
+from homeassistant.util import dt as dt_util
 from homeassistant.util.color import (
     color_temperature_kelvin_to_mired,
     color_temperature_mired_to_kelvin,
@@ -53,6 +55,7 @@ from .const import (
     MIRED_TOLERANCE,
     OWN_COMMAND_GRACE_SECONDS,
     SATURATION_TOLERANCE,
+    SIGNAL_LIGHT_UPDATED,
     SIGNAL_STATE_UPDATED,
 )
 from .helpers import homekit_safe_name
@@ -118,6 +121,11 @@ class LightAccessory(Accessory):
         self._started = False
         self.last_applied_kelvin: int | None = None
         self.last_disable_reason: str | None = None
+        # Diagnostics: last command sent and last error (never the entity id).
+        self.last_command: dict[str, Any] | None = None
+        self.last_command_at: datetime | None = None
+        self.last_error: str | None = None
+        self.last_error_at: datetime | None = None
 
         self.set_info_service(
             firmware_revision=bridge.version,
@@ -204,6 +212,12 @@ class LightAccessory(Accessory):
         """Tell the entities that something changed."""
         self._dispatch()
 
+    def dispatch_light(self) -> None:
+        """Tell this light's own entities that something changed."""
+        async_dispatcher_send(
+            self.hass, SIGNAL_LIGHT_UPDATED.format(self.bridge.entry_id, self.entity_id)
+        )
+
     def _mired_to_kelvin(self, mired: int) -> int:
         kelvin = color_temperature_mired_to_kelvin(max(1, mired))
         return max(self.caps.min_kelvin, min(self.caps.max_kelvin, kelvin))
@@ -241,6 +255,10 @@ class LightAccessory(Accessory):
         ):
             data[ATTR_TRANSITION] = self.bridge.transition
         _LOGGER.debug("%s: light.%s %s", self.entity_id, service, data)
+        self.last_command = {"service": service} | {
+            k: v for k, v in data.items() if k != ATTR_ENTITY_ID
+        }
+        self.last_command_at = dt_util.utcnow()
         self.hass.async_create_task(
             self._async_call_light(service, data, context),
             f"{self.entity_id} {service}",
@@ -254,6 +272,11 @@ class LightAccessory(Accessory):
             )
         except (HomeAssistantError, ValueError) as err:
             _LOGGER.warning("%s: light.%s failed: %s", self.entity_id, service, err)
+            self.last_error = f"light.{service}: {err}"
+            self.last_error_at = dt_util.utcnow()
+        else:
+            self.last_error = None
+        self.dispatch_light()
 
     # ------------------------------------------------------- lifecycle (HAP)
 
@@ -391,6 +414,7 @@ class LightAccessory(Accessory):
         """Handle a state change of the light."""
         if new_state is None or self._stopped:
             return
+        self.dispatch_light()
         if new_state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             self._last_state = new_state
             return  # keep the last known values; AL keeps running
@@ -685,6 +709,30 @@ class LightAccessory(Accessory):
             return None
         target = self.adaptive.compute_temperature(self._current_brightness_pct())
         return None if target is None else self._mired_to_kelvin(target)
+
+    def sync_state(self) -> str:
+        """Synchronisation of the light with its adaptive targets."""
+        state = self.hass.states.get(self.entity_id)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return "unavailable"
+        if self.last_error:
+            return "error"
+        controlled = self.adaptive_active or (
+            self.brightness is not None and self.brightness.active
+        )
+        if not controlled:
+            return "not_controlled"
+        if state.state != STATE_ON:
+            return "off"
+        if self.brightness is not None and self.brightness.active and self.brightness.suspended:
+            return "suspended"
+        if self.brightness is not None and self.brightness.in_transition():
+            return "adjusting"
+        if self._expected is not None and (
+            time.monotonic() - self._expected.sent_at < self._expected.duration
+        ):
+            return "adjusting"
+        return "in_sync"
 
     def diagnostics(self) -> dict[str, Any]:
         """Diagnostic data."""

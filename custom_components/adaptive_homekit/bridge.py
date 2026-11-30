@@ -35,6 +35,7 @@ from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
 )
+from homeassistant.util import dt as dt_util
 from pyhap import util as pyhap_util
 from pyhap.accessory import Bridge
 from pyhap.accessory_driver import AccessoryDriver
@@ -45,11 +46,13 @@ from .adaptive_brightness import BRIGHTNESS_SERVICE_KEYS
 from .brightness_profiles import (
     C_ENABLED,
     C_LIGHTS,
+    C_ROOMS,
     E_INTERVAL,
     F_AREA,
     EffectiveProfile,
     default_config,
     engine_settings,
+    overrides,
     resolve_profile,
 )
 from .capabilities import LightCapabilities, apply_settings, detect_capabilities
@@ -152,6 +155,7 @@ class AdaptiveHomeKitBridge:
         self.hass = hass
         self.entry = entry
         self.entry_id = entry.entry_id
+        self.device_id: str | None = None  # bridge device, set at setup
         self.version = version
         self.storage = BridgeStorage(hass, entry.entry_id)
         self.driver: AdaptiveHomeDriver | None = None
@@ -246,6 +250,67 @@ class AdaptiveHomeKitBridge:
             if device.area_id:
                 return device.area_id, "device"
         return None, "none"
+
+    def light_capabilities(self, entity_id: str) -> LightCapabilities | None:
+        """Capabilities of a light (accessory, cache, or current state)."""
+        if (accessory := self.accessories.get(entity_id)) is not None:
+            return accessory.caps
+        if (cached := self.storage.get_capabilities(entity_id)) is not None:
+            return LightCapabilities.from_dict(cached)
+        state = self.hass.states.get(entity_id)
+        if state is not None and state.attributes.get("supported_color_modes"):
+            return detect_capabilities(state, self.light_settings(entity_id))
+        return None
+
+    def exposed_rooms(self) -> list[str]:
+        """Areas that contain at least one exposed light."""
+        rooms = {self.light_area(e)[0] for e in self.entity_ids}
+        return sorted(r for r in rooms if r)
+
+    def room_lights(self, area_id: str) -> list[str]:
+        """Exposed lights of a room."""
+        return [e for e in self.entity_ids if self.light_area(e)[0] == area_id]
+
+    def room_status(self, area_id: str) -> dict[str, Any]:
+        """Aggregated adaptive state of a room."""
+        lights = self.room_lights(area_id)
+        compatible, al_active, ab_active, suspended = [], [], [], []
+        for entity_id in lights:
+            caps = self.light_capabilities(entity_id)
+            if caps is not None and (caps.supports_brightness or caps.offers_adaptive_lighting):
+                compatible.append(entity_id)
+            accessory = self.accessories.get(entity_id)
+            if accessory is None:
+                continue
+            if accessory.adaptive_active:
+                al_active.append(entity_id)
+            controller = accessory.brightness
+            if controller is not None and controller.controlling:
+                ab_active.append(entity_id)
+            if controller is not None and controller.active and controller.suspended:
+                suspended.append(entity_id)
+        adaptive = set(al_active) | set(ab_active)
+        if not adaptive:
+            state = "suspended" if suspended else "inactive"
+        elif compatible and adaptive >= set(compatible):
+            state = "active"
+        else:
+            state = "partial"
+        config = self.brightness_config
+        profile = resolve_profile(config, "", area_id)
+        custom = bool(overrides((config.get(C_ROOMS) or {}).get(area_id)))
+        return {
+            "state": state,
+            "lights": lights,
+            "compatible": compatible,
+            "adaptive_lighting": al_active,
+            "adaptive_brightness": ab_active,
+            "suspended": suspended,
+            "profile": "room" if custom else "global",
+            "target": profile.target(dt_util.as_local(dt_util.now())).final,
+            "min_brightness": profile.min_brightness,
+            "max_brightness": profile.max_brightness,
+        }
 
     def brightness_profile(self, entity_id: str) -> EffectiveProfile:
         """Effective Adaptive Brightness profile of a light."""

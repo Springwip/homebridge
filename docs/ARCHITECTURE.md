@@ -184,3 +184,43 @@ our updates that then changes the colour is a manual change.
 * **Calibration.** A pure function (`brightness_profiles.calibrate`) with explicit notes (linear
   approximation, colour mode, no data, light too weak, strip). The estimated flux is exposed as
   `estimated_lumens` and never as a measurement.
+
+## 8. Entity organisation
+
+```
+ bridge device (global)          status, counters, master switches, pairing (diagnostic/config)
+   ├── room device × area        adaptive state, target brightness      (suggested_area = area)
+   └── light device (fallback)   only for a light without a device of its own
+ light's own device (Hue, ZHA…)  per-light entities + diagnostics       (Entity.device_entry)
+```
+
+* **Levels.** `entity.py` holds the three device builders and two base classes:
+  `AdaptiveHomeKitEntity` (bridge-wide updates) and `LightEntity` (also refreshed by
+  `SIGNAL_LIGHT_UPDATED` for its light only, so a single light change does not rewrite every
+  entity).
+* **Attaching to another integration's device.** Per-light entities set `Entity.device_entry`
+  to the light's device, the mechanism Home Assistant's own helpers use to link to a source
+  device. Unlike a `DeviceInfo` with the other integration's identifiers, it neither modifies
+  that device nor adds our config entry to it, and it works with the per-config-entry device
+  registry of Home Assistant 2026.10+.
+* **Bridge first.** The bridge device is created in `async_setup_entry` before the platforms, so
+  rooms and fallback light devices can reference it (`via_device_id` where available,
+  `via_device` on older versions).
+* **Stable ids.** Unique ids are `<entry_id>_<key>`. Keys of 0.6 are kept (`status`,
+  `adaptive_count`, `brightness_controlled`, `adaptive_brightness`, `bridge_enabled`, `paired`,
+  `connected_controllers`, `reset_pairing`, `adaptive_<light>`, `brightness_<light>`), so the
+  entity registry keeps their entity ids. New keys: `brightness_suspended`,
+  `room_state_<area_id>`, `room_target_<area_id>`, `light_ab_<light>`, `suspended_<light>`,
+  `model_<light>`, `sync_<light>`. Room keys use the area id, so renaming an area does not
+  create new entities.
+* **Room entity ids.** The room device is named after its area. Home Assistant 2026.10+ prefixes
+  generated entity ids with the area, which would give `sensor.living_room_living_room_…`; room
+  entities therefore request `sensor.<area>_<object>` explicitly (used only when first
+  registered).
+* **Room state.** `bridge.room_status()` aggregates: `active` when every compatible light is
+  under Adaptive Lighting or Adaptive Brightness, `partial` when only some are, `suspended` when
+  none is but some are suspended, `inactive` otherwise.
+* **Synchronisation.** The accessory records its last command and last error (without the
+  entity id). `sync_state()` is derived from the controller and the light state, with no
+  extra polling.
+

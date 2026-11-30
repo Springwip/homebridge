@@ -271,8 +271,11 @@
       "paired": {
         "name": "Appairé avec Apple Maison"
       },
-      "adaptive_lighting": {
-        "name": "{light} Éclairage adaptatif"
+      "light_adaptive_lighting": {
+        "name": "Adaptive Lighting"
+      },
+      "light_suspended": {
+        "name": "Suspension manuelle"
       }
     },
     "sensor": {
@@ -289,20 +292,53 @@
         "name": "Appareils Apple connectés"
       },
       "adaptive_count": {
-        "name": "Éclairages en mode adaptatif"
+        "name": "Adaptive Lighting - éclairages actifs"
       },
       "brightness_controlled": {
-        "name": "Ampoules sous Adaptive Brightness"
+        "name": "Adaptive Brightness - éclairages actifs"
       },
-      "adaptive_brightness": {
-        "name": "{light} luminosité cible"
+      "brightness_suspended": {
+        "name": "Adaptive Brightness - éclairages suspendus"
+      },
+      "room_state": {
+        "name": "Éclairage adaptatif",
+        "state": {
+          "active": "Actif",
+          "partial": "Partiel",
+          "suspended": "Suspendu",
+          "inactive": "Inactif"
+        }
+      },
+      "room_target": {
+        "name": "Luminosité cible"
+      },
+      "light_target_brightness": {
+        "name": "Luminosité cible"
+      },
+      "light_model": {
+        "name": "Modèle"
+      },
+      "light_sync": {
+        "name": "Synchronisation",
+        "state": {
+          "in_sync": "Synchronisé",
+          "adjusting": "Ajustement en cours",
+          "suspended": "Suspendu",
+          "off": "Éteint",
+          "not_controlled": "Non contrôlé",
+          "unavailable": "Indisponible",
+          "error": "Erreur"
+        }
       }
     },
     "switch": {
       "bridge_enabled": {
-        "name": "Pont"
+        "name": "Pont HomeKit"
       },
       "adaptive_brightness": {
+        "name": "Adaptive Brightness"
+      },
+      "light_adaptive_brightness": {
         "name": "Adaptive Brightness"
       }
     },

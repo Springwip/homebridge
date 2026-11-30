@@ -1,8 +1,14 @@
 {
   "entity": {
     "binary_sensor": {
-      "adaptive_lighting": {
+      "light_adaptive_lighting": {
         "default": "mdi:theme-light-dark"
+      },
+      "light_suspended": {
+        "default": "mdi:pause-circle-outline"
+      },
+      "paired": {
+        "default": "mdi:link"
       }
     },
     "sensor": {
@@ -18,8 +24,23 @@
       "brightness_controlled": {
         "default": "mdi:brightness-auto"
       },
-      "adaptive_brightness": {
+      "brightness_suspended": {
+        "default": "mdi:pause-circle-outline"
+      },
+      "room_state": {
+        "default": "mdi:home-lightbulb-outline"
+      },
+      "room_target": {
         "default": "mdi:brightness-6"
+      },
+      "light_target_brightness": {
+        "default": "mdi:brightness-6"
+      },
+      "light_model": {
+        "default": "mdi:information-outline"
+      },
+      "light_sync": {
+        "default": "mdi:sync"
       }
     },
     "switch": {
@@ -27,6 +48,9 @@
         "default": "mdi:bridge"
       },
       "adaptive_brightness": {
+        "default": "mdi:brightness-auto"
+      },
+      "light_adaptive_brightness": {
         "default": "mdi:brightness-auto"
       }
     },

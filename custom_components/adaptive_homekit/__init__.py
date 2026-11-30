@@ -18,7 +18,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 import voluptuous as vol
@@ -38,6 +38,7 @@ from .const import (
 )
 from .curve_svg import render_curve_svg
 from .device_library import DeviceLibrary
+from .entity import bridge_device_info
 from .storage import BridgeStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -82,6 +83,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: AdaptiveHomeKitConfigEnt
     await bridge.async_setup()
     entry.runtime_data = bridge
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    # Register the bridge device first: room and fallback light devices hang under it.
+    bridge.device_id = (
+        dr.async_get(hass)
+        .async_get_or_create(config_entry_id=entry.entry_id, **bridge_device_info(bridge))
+        .id
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

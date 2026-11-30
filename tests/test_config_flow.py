@@ -26,6 +26,7 @@ from .common import (
     HUE_WHITE_AMBIANCE,
     FakeLights,
     enable_adaptive_lighting,
+    entity_id_of,
     setup_bridge,
 )
 
@@ -169,13 +170,13 @@ async def test_switch_toggles_bridge(hass: HomeAssistant) -> None:
     entry = await setup_bridge(hass, ["light.bed"])
     assert hass.states.get("sensor.test_bridge_status").state == "waiting_for_pairing"
     await hass.services.async_call(
-        "switch", "turn_off", {"entity_id": "switch.test_bridge_bridge"}, blocking=True
+        "switch", "turn_off", {"entity_id": "switch.test_bridge_homekit_bridge"}, blocking=True
     )
     await hass.async_block_till_done()
     assert entry.options[CONF_BRIDGE_ENABLED] is False
-    assert hass.states.get("switch.test_bridge_bridge").state == "off"
+    assert hass.states.get("switch.test_bridge_homekit_bridge").state == "off"
     await hass.services.async_call(
-        "switch", "turn_on", {"entity_id": "switch.test_bridge_bridge"}, blocking=True
+        "switch", "turn_on", {"entity_id": "switch.test_bridge_homekit_bridge"}, blocking=True
     )
     await hass.async_block_till_done()
     assert entry.runtime_data.running
@@ -203,7 +204,9 @@ async def test_services_and_diagnostics(hass: HomeAssistant) -> None:
     assert light["transition"]["points"] > 2
     assert entry.runtime_data.pincode not in str(diag)
 
-    attrs = hass.states.get("binary_sensor.test_bridge_bed_adaptive_lighting").attributes
+    attrs = hass.states.get(
+        entity_id_of(hass, entry, "binary_sensor", "adaptive_light_bed")
+    ).attributes
     assert attrs["compatibility"] == "native"
     assert attrs["target_kelvin"] > 2000
     assert attrs["schedule_end"] > attrs["schedule_start"]

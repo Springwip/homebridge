@@ -271,8 +271,11 @@
       "paired": {
         "name": "Paired with Apple Home"
       },
-      "adaptive_lighting": {
-        "name": "{light} Adaptive Lighting"
+      "light_adaptive_lighting": {
+        "name": "Adaptive Lighting"
+      },
+      "light_suspended": {
+        "name": "Manual suspension"
       }
     },
     "sensor": {
@@ -289,20 +292,53 @@
         "name": "Connected Apple devices"
       },
       "adaptive_count": {
-        "name": "Lights with Adaptive Lighting"
+        "name": "Adaptive Lighting - active lights"
       },
       "brightness_controlled": {
-        "name": "Lights under Adaptive Brightness"
+        "name": "Adaptive Brightness - active lights"
       },
-      "adaptive_brightness": {
-        "name": "{light} target brightness"
+      "brightness_suspended": {
+        "name": "Adaptive Brightness - suspended lights"
+      },
+      "room_state": {
+        "name": "Adaptive lighting",
+        "state": {
+          "active": "Active",
+          "partial": "Partial",
+          "suspended": "Suspended",
+          "inactive": "Inactive"
+        }
+      },
+      "room_target": {
+        "name": "Target brightness"
+      },
+      "light_target_brightness": {
+        "name": "Target brightness"
+      },
+      "light_model": {
+        "name": "Model"
+      },
+      "light_sync": {
+        "name": "Synchronisation",
+        "state": {
+          "in_sync": "In sync",
+          "adjusting": "Adjusting",
+          "suspended": "Suspended",
+          "off": "Off",
+          "not_controlled": "Not controlled",
+          "unavailable": "Unavailable",
+          "error": "Error"
+        }
       }
     },
     "switch": {
       "bridge_enabled": {
-        "name": "Bridge"
+        "name": "HomeKit bridge"
       },
       "adaptive_brightness": {
+        "name": "Adaptive Brightness"
+      },
+      "light_adaptive_brightness": {
         "name": "Adaptive Brightness"
       }
     },

@@ -6,6 +6,46 @@ Versions are numbered `x.y`:
 - `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## 0.7
+
+- **Entity organisation** in four levels on Home Assistant devices, without changing the
+  Adaptive Lighting / Adaptive Brightness engines:
+  - **global** (bridge device): status, counters, master switches;
+  - **room**: one device per Home Assistant area with exposed lights, placed in that area, with
+    its adaptive state (`active` / `partial` / `suspended` / `inactive`) and target brightness;
+  - **individual**: each light's entities now live on the light's own device (Hue, ZHA, Govee…,
+    not modified); a light without a device gets a small one of its own;
+  - **diagnostic**: model and synchronisation (last command, last error), disabled by default.
+- Friendly names follow Home Assistant's convention (*device + entity*), with no light name
+  repeated: "Test bridge Sofa target brightness" becomes "Sofa bulb Target brightness".
+- New: per-light Adaptive Brightness switch, manual suspension sensor, suspended-lights counter,
+  room state and target, model and synchronisation diagnostics.
+- No duplicates: brightness-only entities are not created for on/off lights.
+- The bridge device is registered first; rooms and stand-alone lights are linked to it
+  (`via_device_id` on Home Assistant 2026.10+, no deprecation warning).
+- **Compatibility:** every entity that existed in 0.6 keeps its unique id, hence its entity id,
+  history, statistics and automations. Nothing to migrate. Attributes are unchanged.
+
+| Level | 0.6 (entity id kept on upgrade) | 0.7 friendly name | Device in 0.7 | Visibility |
+|---|---|---|---|---|
+| Global | `sensor.<bridge>_status` | Status | bridge | visible |
+| Global | `sensor.<bridge>_lights_with_adaptive_lighting` | Adaptive Lighting - active lights | bridge | visible |
+| Global | `sensor.<bridge>_lights_under_adaptive_brightness` | Adaptive Brightness - active lights | bridge | visible |
+| Global | — (new) | Adaptive Brightness - suspended lights | bridge | visible |
+| Global | `switch.<bridge>_adaptive_brightness` | Adaptive Brightness | bridge | visible |
+| Global | `switch.<bridge>_bridge` | HomeKit bridge | bridge | configuration |
+| Global | `binary_sensor.<bridge>_paired_with_apple_home` | Paired with Apple Home | bridge | diagnostic |
+| Global | `sensor.<bridge>_connected_apple_devices` | Connected Apple devices | bridge | diagnostic, **now disabled by default** for new installs |
+| Global | `button.<bridge>_reset_homekit_pairing` | Reset HomeKit pairing | bridge | configuration, disabled by default |
+| Room | — (new) | Adaptive lighting (`sensor.<area>_adaptive_lighting`) | room | visible |
+| Room | — (new) | Target brightness (`sensor.<area>_target_brightness`) | room | visible |
+| Light | `binary_sensor.<bridge>_<light>_adaptive_lighting` | Adaptive Lighting | **light** (was bridge) | visible |
+| Light | `sensor.<bridge>_<light>_target_brightness` | Target brightness | **light** (was bridge) | visible |
+| Light | — (new) | Adaptive Brightness (switch) | light | visible |
+| Light | — (new) | Manual suspension | light | visible |
+| Diagnostic | — (new) | Model | light | diagnostic, disabled by default |
+| Diagnostic | — (new) | Synchronisation | light | diagnostic, disabled by default |
+
 ## 0.6
 
 - **Device Intelligence**: lights are identified from Home Assistant's registries, whatever the

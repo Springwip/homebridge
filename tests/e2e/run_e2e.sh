@@ -71,4 +71,26 @@ rm -f "$HERE/.e2e_pairing.json"
 stop_ha; start_ha
 "$CTRL_PY" "$HERE/hap_controller_e2e.py" check --manual --expect-brightness 37 --port $PORT
 if grep -q "Detected blocking call" "$LOG"; then echo "FAIL: blocking call in event loop"; exit 1; fi
+if grep -qE "Error adding entit|Not adding entity|adaptive_homekit.*(deprecated|Traceback)" "$LOG"; then
+  echo "FAIL: entity setup errors"; grep -E "Error adding|Not adding|deprecated" "$LOG"; exit 1
+fi
+stop_ha
+# 7. entity organisation: global entities on the bridge, one device per light, diagnostics disabled
+"$HA_PY" - "$CONF/.storage" "$ENTRY" <<'PY'
+import json, sys
+storage, entry = sys.argv[1:]
+ents = [e for e in json.load(open(f"{storage}/core.entity_registry"))["data"]["entities"]
+        if e["platform"] == "adaptive_homekit"]
+devs = {d["id"]: d for d in json.load(open(f"{storage}/core.device_registry"))["data"]["devices"]}
+by_key = {e["unique_id"].removeprefix(entry + "_"): e for e in ents}
+bridge = next(i for i, d in devs.items() if ["adaptive_homekit", entry] in d["identifiers"])
+for key in ("status", "adaptive_count", "brightness_controlled", "adaptive_brightness", "paired"):
+    assert devs[by_key[key]["device_id"]]["id"] == bridge, key
+light_dev = by_key["brightness_light_hue_ambiance"]["device_id"]
+assert light_dev != bridge and devs[light_dev]["name"], devs[light_dev]
+for key in ("model_light_hue_ambiance", "sync_light_hue_ambiance", "connected_controllers"):
+    assert by_key[key]["disabled_by"] == "integration" and by_key[key]["entity_category"] == "diagnostic", key
+print(f"entities OK: {len(ents)} entities, {len({e['device_id'] for e in ents})} devices")
+PY
+trap - EXIT
 echo "E2E OK (logs: $LOG)"

@@ -79,20 +79,61 @@ Assistant, then restart.
   lights that support transitions), minimum change before a command is sent, detection of changes
   made outside HomeKit, advertised IP address (Docker, multiple networks).
 
-### Entities (on the bridge device)
+### Entities
 
-| Entity | Purpose |
+Entities are grouped on Home Assistant devices, at four levels. Names follow Home Assistant's
+convention, *device name + entity name* (for example **Sofa bulb Target brightness**); the light
+name is never repeated in the entity name.
+
+**Global — the bridge device**
+
+| Entity (name) | Purpose |
 |---|---|
-| `sensor.<bridge>_status` | `running`, `waiting_for_pairing`, `stopped`, `disabled`; lists exposed and missing lights |
-| `binary_sensor.<bridge>_paired_with_apple_home` | paired or not (setup code as an attribute while unpaired) |
-| `sensor.<bridge>_connected_apple_devices` | open HomeKit connections |
-| `sensor.<bridge>_lights_with_adaptive_lighting` | number of lights currently in adaptive mode |
-| `binary_sensor.<bridge>_<light>_adaptive_lighting` | Adaptive Lighting active; attributes: compatibility, reason when unsupported, K range, current target temperature, schedule start/end, reason of the last deactivation |
-| `switch.<bridge>_bridge` | enable or disable the bridge |
-| `button.<bridge>_reset_homekit_pairing` | reset the pairing (disabled by default) |
-| `switch.<bridge>_adaptive_brightness` | Adaptive Brightness master switch (applied without restarting HomeKit) |
-| `sensor.<bridge>_lights_under_adaptive_brightness` | lights under automatic control; attributes: compatible, suspended |
-| `sensor.<bridge>_<light>_target_brightness` | target brightness now; attributes: profile level, room, setting sources, curve value, factor, limits, current brightness, suspension |
+| Status | `running`, `waiting_for_pairing`, `stopped`, `disabled`; lists exposed and missing lights |
+| Adaptive Lighting - active lights | lights currently in adaptive mode; attributes: compatible lights |
+| Adaptive Brightness - active lights | lights under automatic brightness control; attributes: compatible, suspended |
+| Adaptive Brightness - suspended lights | lights suspended after a manual change, and which ones |
+| Adaptive Brightness (switch) | master switch, applied without restarting HomeKit |
+| HomeKit bridge (switch, *configuration*) | enable or disable the bridge |
+| Paired with Apple Home (*diagnostic*) | paired or not (setup code as an attribute while unpaired) |
+| Connected Apple devices (*diagnostic, disabled by default*) | open HomeKit connections |
+| Reset HomeKit pairing (button, *configuration, disabled by default*) | reset the pairing |
+
+**Room — one device per Home Assistant area with exposed lights**, placed in that area and
+linked to the bridge:
+
+| Entity (name) | Purpose |
+|---|---|
+| Adaptive lighting | `active` (every compatible light adaptive), `partial`, `suspended`, `inactive`; attributes: lights, counts, profile used (room / global) |
+| Target brightness | target of the room's profile now (before per-light factors); attributes: min / max limits |
+
+Room entity ids are `sensor.<area>_adaptive_lighting` and `sensor.<area>_target_brightness`.
+
+**Individual — on the light's own device** (the device created by Hue, ZHA, Zigbee2MQTT, Govee…,
+which is not modified). A light without a device gets a small device of its own, in its area.
+
+| Entity (name) | Purpose |
+|---|---|
+| Adaptive Lighting | Adaptive Lighting active; attributes: compatibility, reason when unsupported, K range, current target temperature, schedule, reason of the last deactivation |
+| Adaptive Brightness (switch) | enable or disable Adaptive Brightness for this light only; turning it back to the inherited value removes the individual setting |
+| Target brightness | target now; attributes: profile level, room, function, setting sources, curve value, factor, limits, current brightness, suspension, hardware |
+| Manual suspension | `on` while suspended after a manual change; attributes: until, reason, source |
+
+Entities that only make sense with brightness (switch, manual suspension) are not created for
+on/off lights.
+
+**Diagnostic — on the light's device, disabled by default** (enable them from the entity
+settings when needed):
+
+| Entity (name) | Purpose |
+|---|---|
+| Model | identified model; attributes: manufacturer, references, identification result, lumens and their confidence, power, validated |
+| Synchronisation | `in_sync`, `adjusting`, `suspended`, `off`, `not_controlled`, `unavailable`, `error`; attributes: last command sent and when, last error and when |
+
+**Upgrading from 0.6 or earlier:** existing entities keep their entity ids, history, statistics
+and automations (their unique ids are unchanged); only their device and friendly name change.
+New installs get entity ids derived from the new names (Home Assistant 2026.10 and later also
+prefix them with the area). See the [changelog](CHANGELOG.md#07) for the full old/new mapping.
 
 Services: `adaptive_homekit.disable_adaptive_lighting` and `adaptive_homekit.resume_adaptive_brightness`
 / `adaptive_homekit.suspend_adaptive_brightness` (`light` entities), and
@@ -105,7 +146,7 @@ integration) manages the **brightness** according to the time of day. Each can b
 without the other.
 
 It is **disabled after installing or upgrading**, so your lights never change brightness by
-surprise. To enable it, turn on `switch.<bridge>_adaptive_brightness` or go to **Configure →
+surprise. To enable it, turn on the bridge's **Adaptive Brightness** switch or go to **Configure →
 Adaptive Brightness → Global profile**.
 
 ### Modes
@@ -152,7 +193,7 @@ The default curve is 00:00 5 %, 02:00 5 %, 05:00 10 %, 06:00 30 %, 08:00 75 %, 1
   child's customisations. **Restore inheritance** deletes the settings of a room or a light.
 * The overview, the room list and the light list show which level each light uses: **Global**,
   **Room** or **Individual** (French: Global, Pièce, Individuel). The room list also shows each
-  room's limits and its curve. The `sensor.<bridge>_<light>_target_brightness` sensors expose the
+  room's limits and its curve. The lights' **Target brightness** sensors expose the
   same information as attributes (`global` / `room` / `light`), plus the source of every setting.
 
 How the target is computed, in this order, applying each step once:
@@ -398,7 +439,7 @@ your installation:
 1. add the bridge in Apple Home;
 2. open the settings of a Hue White Ambiance light: the **Adaptive Lighting** option must be
    there;
-3. turn it on: `binary_sensor.<bridge>_<light>_adaptive_lighting` becomes `on` and the light
+3. turn it on: the light's **Adaptive Lighting** binary sensor becomes `on` and the light
    changes temperature through the day.
 
 Please open an issue with the diagnostics if it does not.
@@ -436,6 +477,7 @@ custom_components/adaptive_homekit/
   capabilities.py       capability detection
   storage.py            stable aid/iid, schedules, cache
   config_flow.py        configuration UI
+  entity.py             entity levels and devices (bridge / room / light)
   sensor.py binary_sensor.py switch.py button.py diagnostics.py
   translations/         en.json, fr.json
 tests/                  pytest + HAP-NodeJS parity + end to end

@@ -32,6 +32,7 @@ from .common import (
     FakeLights,
     disable_adaptive_lighting,
     enable_adaptive_lighting,
+    entity_id_of,
     hap_read,
     hap_write,
     iid,
@@ -207,13 +208,19 @@ async def test_enable_adaptive_lighting(hass: HomeAssistant, lights: FakeLights)
         "entity_id": "light.bed",
         "color_temp_kelvin": expected_kelvin(acc, 50),
     }
-    assert hass.states.get("binary_sensor.test_bridge_bed_adaptive_lighting").state == "on"
+    assert (
+        hass.states.get(entity_id_of(hass, entry, "binary_sensor", "adaptive_light_bed")).state
+        == "on"
+    )
 
     disable_adaptive_lighting(acc)
     await hass.async_block_till_done()
     assert not acc.adaptive_active
     assert hap_read(acc, "ActiveTransitionCount") == 0
-    assert hass.states.get("binary_sensor.test_bridge_bed_adaptive_lighting").state == "off"
+    assert (
+        hass.states.get(entity_id_of(hass, entry, "binary_sensor", "adaptive_light_bed")).state
+        == "off"
+    )
     assert entry.runtime_data.storage.get_transition("light.bed") is None
 
 
@@ -738,7 +745,7 @@ async def test_dozens_of_lights(hass: HomeAssistant, lights: FakeLights) -> None
         enable_adaptive_lighting(acc)
     await hass.async_block_till_done()
     assert sum(acc.adaptive_active for acc in bridge.accessories.values()) == 60
-    assert hass.states.get("sensor.test_bridge_lights_with_adaptive_lighting").state == "60"
+    assert hass.states.get("sensor.test_bridge_adaptive_lighting_active_lights").state == "60"
 
 
 async def test_mired_to_kelvin_conversion_respects_range(

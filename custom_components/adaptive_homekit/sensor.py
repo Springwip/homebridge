@@ -1,4 +1,4 @@
-"""Sensors: bridge status and connected HomeKit controllers."""
+"""Sensors: global, room, per light and diagnostic."""
 
 from __future__ import annotations
 
@@ -13,11 +13,21 @@ from homeassistant.util import slugify
 
 from . import AdaptiveHomeKitConfigEntry
 from .device_library import get_library
-from .entity import AdaptiveHomeKitEntity
+from .entity import AdaptiveHomeKitEntity, LightEntity, room_device_info
 
 SCAN_INTERVAL = timedelta(seconds=60)
 
 STATUS_OPTIONS = ["running", "waiting_for_pairing", "stopped", "disabled"]
+ROOM_OPTIONS = ["active", "partial", "suspended", "inactive"]
+SYNC_OPTIONS = [
+    "in_sync",
+    "adjusting",
+    "suspended",
+    "off",
+    "not_controlled",
+    "unavailable",
+    "error",
+]
 
 
 async def async_setup_entry(
@@ -27,15 +37,26 @@ async def async_setup_entry(
 ) -> None:
     """Set up sensors."""
     bridge = entry.runtime_data
-    async_add_entities(
-        [
-            BridgeStatusSensor(bridge),
-            ConnectedControllersSensor(bridge),
-            AdaptiveCountSensor(bridge),
-            BrightnessControlledSensor(bridge),
-            *(AdaptiveBrightnessSensor(bridge, entity_id) for entity_id in bridge.entity_ids),
+    entities: list[SensorEntity] = [
+        BridgeStatusSensor(bridge),
+        ConnectedControllersSensor(bridge),
+        AdaptiveCountSensor(bridge),
+        BrightnessControlledSensor(bridge),
+        BrightnessSuspendedSensor(bridge),
+    ]
+    for area_id in bridge.exposed_rooms():
+        entities += [RoomStateSensor(bridge, area_id), RoomTargetSensor(bridge, area_id)]
+    for entity_id in bridge.entity_ids:
+        # Kept for every light as before (unavailable without brightness support).
+        entities += [
+            AdaptiveBrightnessSensor(bridge, entity_id),
+            ModelSensor(bridge, entity_id),
+            SyncSensor(bridge, entity_id),
         ]
-    )
+    async_add_entities(entities)
+
+
+# ---------------------------------------------------------------- global
 
 
 class BridgeStatusSensor(AdaptiveHomeKitEntity, SensorEntity):
@@ -74,6 +95,7 @@ class ConnectedControllersSensor(AdaptiveHomeKitEntity, SensorEntity):
 
     _attr_translation_key = "connected_controllers"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
     _attr_should_poll = True  # cheap in-memory read, once a minute
 
     def __init__(self, bridge: Any) -> None:
@@ -86,7 +108,7 @@ class ConnectedControllersSensor(AdaptiveHomeKitEntity, SensorEntity):
 
 
 class AdaptiveCountSensor(AdaptiveHomeKitEntity, SensorEntity):
-    """Number of lights currently driven by Adaptive Lighting."""
+    """Lights currently driven by Adaptive Lighting."""
 
     _attr_translation_key = "adaptive_count"
 
@@ -101,33 +123,31 @@ class AdaptiveCountSensor(AdaptiveHomeKitEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Compatible lights."""
-        return {
-            "compatible_lights": sorted(
-                e for e, acc in self.bridge.accessories.items() if acc.adaptive is not None
-            )
-        }
+        compatible = sorted(e for e, a in self.bridge.accessories.items() if a.adaptive is not None)
+        return {"compatible": len(compatible), "compatible_lights": compatible}
+
+
+def _controllers(bridge: Any) -> list[Any]:
+    return [a.brightness for a in bridge.accessories.values() if a.brightness]
 
 
 class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
-    """Number of lights whose brightness is currently managed automatically."""
+    """Lights whose brightness is currently managed automatically."""
 
     _attr_translation_key = "brightness_controlled"
 
     def __init__(self, bridge: Any) -> None:
         super().__init__(bridge, "brightness_controlled")
 
-    def _controllers(self) -> list[Any]:
-        return [a.brightness for a in self.bridge.accessories.values() if a.brightness]
-
     @property
     def native_value(self) -> int:
         """Lights under automatic control (enabled and not suspended)."""
-        return sum(1 for c in self._controllers() if c.controlling)
+        return sum(1 for c in _controllers(self.bridge) if c.controlling)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Compatible / suspended lights."""
-        controllers = self._controllers()
+        controllers = _controllers(self.bridge)
         return {
             "enabled": self.bridge.brightness_enabled,
             "compatible": len(controllers),
@@ -135,25 +155,121 @@ class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
         }
 
 
-class AdaptiveBrightnessSensor(AdaptiveHomeKitEntity, SensorEntity):
+class BrightnessSuspendedSensor(AdaptiveHomeKitEntity, SensorEntity):
+    """Lights suspended after a manual change."""
+
+    _attr_translation_key = "brightness_suspended"
+
+    def __init__(self, bridge: Any) -> None:
+        super().__init__(bridge, "brightness_suspended")
+
+    def _suspended(self) -> list[str]:
+        return sorted(c.entity_id for c in _controllers(self.bridge) if c.active and c.suspended)
+
+    @property
+    def native_value(self) -> int:
+        """Count."""
+        return len(self._suspended())
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Which lights."""
+        return {"lights": self._suspended()}
+
+
+# ------------------------------------------------------------------ rooms
+
+
+class _RoomEntity(AdaptiveHomeKitEntity):
+    def __init__(self, bridge: Any, key: str, area_id: str, object_id: str) -> None:
+        info = room_device_info(bridge, area_id)
+        super().__init__(bridge, f"{key}_{area_id}", info)
+        self.area_id = area_id
+        # Explicit entity id for new rooms: the device is named after the area,
+        # and recent Home Assistant versions also prefix entity ids with the area
+        # ("sensor.living_room_living_room_…" otherwise).
+        self.entity_id = f"sensor.{slugify(str(info.get('name') or area_id))}_{object_id}"
+
+    def _status(self) -> dict[str, Any]:
+        return self.bridge.room_status(self.area_id)
+
+
+class RoomStateSensor(_RoomEntity, SensorEntity):
+    """Adaptive state of a room: active / partial / suspended / inactive."""
+
+    _attr_translation_key = "room_state"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ROOM_OPTIONS
+
+    def __init__(self, bridge: Any, area_id: str) -> None:
+        super().__init__(bridge, "room_state", area_id, "adaptive_lighting")
+
+    @property
+    def native_value(self) -> str:
+        """State."""
+        return self._status()["state"]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Lights and counts."""
+        status = self._status()
+        return {
+            "lights": status["lights"],
+            "lights_count": len(status["lights"]),
+            "compatible": len(status["compatible"]),
+            "adaptive_lighting": len(status["adaptive_lighting"]),
+            "adaptive_brightness": len(status["adaptive_brightness"]),
+            "suspended": status["suspended"],
+            "profile": status["profile"],
+        }
+
+
+class RoomTargetSensor(_RoomEntity, SensorEntity):
+    """Target brightness of the room's profile (before per-light factors)."""
+
+    _attr_translation_key = "room_target"
+    _attr_native_unit_of_measurement = PERCENTAGE
+
+    def __init__(self, bridge: Any, area_id: str) -> None:
+        super().__init__(bridge, "room_target", area_id, "target_brightness")
+
+    @property
+    def native_value(self) -> int:
+        """Target."""
+        return self._status()["target"]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Profile and limits."""
+        status = self._status()
+        return {
+            "profile": status["profile"],
+            "min_brightness": status["min_brightness"],
+            "max_brightness": status["max_brightness"],
+            "adaptive_brightness_enabled": self.bridge.brightness_enabled,
+        }
+
+
+# ----------------------------------------------------------------- lights
+
+
+class AdaptiveBrightnessSensor(LightEntity, SensorEntity):
     """Target brightness of one light, with its profile and suspension state."""
 
-    _attr_translation_key = "adaptive_brightness"
+    _attr_translation_key = "light_target_brightness"
     _attr_native_unit_of_measurement = PERCENTAGE
 
     def __init__(self, bridge: Any, entity_id: str) -> None:
-        super().__init__(bridge, f"brightness_{slugify(entity_id)}")
-        self.light_entity_id = entity_id
-        state = bridge.hass.states.get(entity_id)
-        self._attr_translation_placeholders = {"light": state.name if state else entity_id}
+        # Unique id unchanged since 0.4 (entity id, history and automations kept).
+        super().__init__(bridge, f"brightness_{slugify(entity_id)}", entity_id)
 
     def _controller(self) -> Any:
-        accessory = self.bridge.accessories.get(self.light_entity_id)
+        accessory = self.accessory
         return accessory.brightness if accessory else None
 
     @property
     def available(self) -> bool:
-        """Only for lights with brightness control."""
+        """Only once the light's brightness controller exists."""
         return self._controller() is not None
 
     @property
@@ -164,7 +280,7 @@ class AdaptiveBrightnessSensor(AdaptiveHomeKitEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Profile level, room, sources, suspension."""
+        """Profile level, room, function, setting sources, suspension, hardware."""
         controller = self._controller()
         if controller is None:
             return {"light": self.light_entity_id}
@@ -185,3 +301,84 @@ class AdaptiveBrightnessSensor(AdaptiveHomeKitEntity, SensorEntity):
                 "watts": info.profile.get("watts"),
             }
         return attrs
+
+
+class ModelSensor(LightEntity, SensorEntity):
+    """Identified hardware model (diagnostic)."""
+
+    _attr_translation_key = "light_model"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, bridge: Any, entity_id: str) -> None:
+        super().__init__(bridge, f"model_{slugify(entity_id)}", entity_id)
+
+    @property
+    def native_value(self) -> str:
+        """Model name, or the identification status."""
+        library = get_library(self.hass)
+        if library is None:
+            return "unknown"
+        info = library.hardware(self.light_entity_id)
+        return (info.model.name if info.model else info.match.status.value)[:250]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Manufacturer and key characteristics with their confidence."""
+        library = get_library(self.hass)
+        if library is None:
+            return {}
+        info = library.hardware(self.light_entity_id)
+        return {
+            "manufacturer": info.identity.manufacturer,
+            "model_reported": info.identity.model,
+            "model_id": info.identity.model_id,
+            "firmware": info.identity.sw_version,
+            "identification": info.match.status.value,
+            "model_choice": info.model_source,
+            "validated": info.validated,
+            "lumens": info.profile.lumens,
+            "lumens_confidence": info.profile.confidence("lumens").value,
+            "watts": info.profile.get("watts"),
+        }
+
+
+class SyncSensor(LightEntity, SensorEntity):
+    """Synchronisation with the adaptive targets, last command, errors."""
+
+    _attr_translation_key = "light_sync"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = SYNC_OPTIONS
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, bridge: Any, entity_id: str) -> None:
+        super().__init__(bridge, f"sync_{slugify(entity_id)}", entity_id)
+
+    @property
+    def available(self) -> bool:
+        """Once the bridge runs."""
+        return self.accessory is not None
+
+    @property
+    def native_value(self) -> str | None:
+        """State."""
+        accessory = self.accessory
+        return None if accessory is None else accessory.sync_state()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Last command and last error."""
+        accessory = self.accessory
+        if accessory is None:
+            return {}
+        return {
+            "last_command": accessory.last_command,
+            "last_command_at": (
+                accessory.last_command_at.isoformat() if accessory.last_command_at else None
+            ),
+            "last_error": accessory.last_error,
+            "last_error_at": (
+                accessory.last_error_at.isoformat() if accessory.last_error_at else None
+            ),
+        }

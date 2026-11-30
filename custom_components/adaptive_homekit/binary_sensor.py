@@ -1,8 +1,7 @@
-"""Binary sensors: pairing state and Adaptive Lighting state of each light."""
+"""Binary sensors: pairing (global), Adaptive Lighting and suspension (per light)."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.binary_sensor import (
@@ -10,13 +9,12 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.util import slugify
+from homeassistant.util import dt as dt_util, slugify
 
 from . import AdaptiveHomeKitConfigEntry
-from .capabilities import LightCapabilities, detect_capabilities
-from .entity import AdaptiveHomeKitEntity
+from .entity import AdaptiveHomeKitEntity, LightEntity
 
 
 async def async_setup_entry(
@@ -27,9 +25,12 @@ async def async_setup_entry(
     """Set up binary sensors."""
     bridge = entry.runtime_data
     entities: list[BinarySensorEntity] = [PairedBinarySensor(bridge)]
-    entities.extend(
-        AdaptiveLightingBinarySensor(bridge, entity_id) for entity_id in bridge.entity_ids
-    )
+    for entity_id in bridge.entity_ids:
+        caps = bridge.light_capabilities(entity_id)
+        # kept for every exposed light: existing unique ids / automations
+        entities.append(AdaptiveLightingBinarySensor(bridge, entity_id))
+        if caps is None or caps.supports_brightness:
+            entities.append(SuspendedBinarySensor(bridge, entity_id))
     async_add_entities(entities)
 
 
@@ -58,35 +59,18 @@ class PairedBinarySensor(AdaptiveHomeKitEntity, BinarySensorEntity):
         }
 
 
-def _ts(millis: int) -> str:
-    return datetime.fromtimestamp(millis / 1000, tz=UTC).isoformat()
+class AdaptiveLightingBinarySensor(LightEntity, BinarySensorEntity):
+    """Adaptive Lighting of the light (switched on/off in Apple Home)."""
 
-
-class AdaptiveLightingBinarySensor(AdaptiveHomeKitEntity, BinarySensorEntity):
-    """On while Adaptive Lighting (enabled from Apple Home) drives the light."""
-
-    _attr_translation_key = "adaptive_lighting"
+    _attr_translation_key = "light_adaptive_lighting"
 
     def __init__(self, bridge: Any, entity_id: str) -> None:
-        super().__init__(bridge, f"adaptive_{slugify(entity_id)}")
-        self.light_entity_id = entity_id
-        state: State | None = bridge.hass.states.get(entity_id)
-        name = state.name if state else entity_id
-        self._attr_translation_placeholders = {"light": name}
-
-    def _caps(self) -> LightCapabilities | None:
-        accessory = self.bridge.accessories.get(self.light_entity_id)
-        if accessory is not None:
-            return accessory.caps
-        state = self.hass.states.get(self.light_entity_id)
-        if state is None:
-            return None
-        return detect_capabilities(state, self.bridge.light_settings(self.light_entity_id))
+        super().__init__(bridge, f"adaptive_{slugify(entity_id)}", entity_id)
 
     @property
     def is_on(self) -> bool:
         """Adaptive Lighting active."""
-        accessory = self.bridge.accessories.get(self.light_entity_id)
+        accessory = self.accessory
         return bool(accessory and accessory.adaptive_active)
 
     @property
@@ -96,9 +80,9 @@ class AdaptiveLightingBinarySensor(AdaptiveHomeKitEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Capabilities and current adaptive target."""
-        caps = self._caps()
-        accessory = self.bridge.accessories.get(self.light_entity_id)
+        """Compatibility, current target and schedule."""
+        caps = self.bridge.light_capabilities(self.light_entity_id)
+        accessory = self.accessory
         attrs: dict[str, Any] = {
             "light": self.light_entity_id,
             "exposed": accessory is not None,
@@ -120,6 +104,46 @@ class AdaptiveLightingBinarySensor(AdaptiveHomeKitEntity, BinarySensorEntity):
             attrs["last_disable_reason"] = accessory.last_disable_reason
             adaptive = accessory.adaptive
             if adaptive is not None and adaptive.transition is not None:
-                attrs["schedule_start"] = _ts(adaptive.transition.transition_start_millis)
-                attrs["schedule_end"] = _ts(adaptive.transition.end_millis)
+                attrs["schedule_start"] = dt_util.utc_from_timestamp(
+                    adaptive.transition.transition_start_millis / 1000
+                ).isoformat()
+                attrs["schedule_end"] = dt_util.utc_from_timestamp(
+                    adaptive.transition.end_millis / 1000
+                ).isoformat()
         return attrs
+
+
+class SuspendedBinarySensor(LightEntity, BinarySensorEntity):
+    """On while Adaptive Brightness is suspended after a manual change."""
+
+    _attr_translation_key = "light_suspended"
+
+    def __init__(self, bridge: Any, entity_id: str) -> None:
+        super().__init__(bridge, f"suspended_{slugify(entity_id)}", entity_id)
+
+    def _controller(self) -> Any:
+        accessory = self.accessory
+        return accessory.brightness if accessory else None
+
+    @property
+    def is_on(self) -> bool:
+        """Suspended."""
+        controller = self._controller()
+        return bool(controller and controller.active and controller.suspended)
+
+    @property
+    def icon(self) -> str:
+        """Icon."""
+        return "mdi:pause-circle-outline" if self.is_on else "mdi:play-circle-outline"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Until when and why."""
+        controller = self._controller()
+        if controller is None or not self.is_on:
+            return {}
+        return {
+            "until": controller.suspended_until.isoformat(),
+            "reason": controller.suspend_reason,
+            "source": controller.suspend_source,
+        }
