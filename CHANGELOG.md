@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.1
+Versions are numbered `x.y`:
+
+- `0.y` (0.1, 0.2, …): minor versions, before the first validated release;
+- `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
+  Adaptive Lighting in the Apple Home app on real Apple hardware.
+
+## 0.2
 
 - Fix "Invalid handler specified" when adding the integration on recent Home Assistant
   releases: `async_extract_referenced_entity_ids` moved from `helpers.service` to
@@ -11,7 +17,7 @@
 - The setup code and URI are logged at debug level while the bridge is unpaired.
 - Tested on Home Assistant 2026.2.3, 2026.10.4 and 2026.11.3.
 
-## 1.0.0
+## 0.1
 
 - First release: HomeKit bridge for Home Assistant lights with Apple Adaptive Lighting
   (protocol verified byte-for-byte against HAP-NodeJS).
