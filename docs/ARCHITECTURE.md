@@ -144,3 +144,43 @@ our updates that then changes the colour is a manual change.
   reloading the entry, so the HomeKit server is not restarted.
 * **Migration.** Config entry 1.1 → 1.2 adds the Adaptive Brightness section (disabled) and keeps
   every existing option.
+
+## 7. Device Intelligence
+
+```
+ device registry (manufacturer, model, model_id, hw/sw)   entity attributes (modes, K range, effects)
+                 └──────────────┬──────────────────────────────────┘
+                     DeviceIdentity + reported values (confidence: reported)
+                                │
+                 catalog.Catalog.match()  ← device_library.json (bundled)
+                                │            ← newer copy downloaded from the repository (optional)
+                                │            ← models added by the user
+                 exact / probable / ambiguous (candidates) / unknown
+                                │
+ user decisions (store adaptive_homekit.device_library): chosen model, validation,
+ corrections, "unknown" marks           ─── never touched by brightness profiles
+                                │
+          hardware.merge_hardware(): user > reported > documented, conflicts kept,
+          efficacy computed; every value = (value, confidence, source, quote)
+                                │
+             HardwareLimits (lumens, min level, strip?) → Adaptive Brightness step 4/5
+```
+
+* **Strict separation.** Layer A, the hardware (`device_library.py`, its own store), is
+  independent from layer B, functions, layer C, rooms, and layer D, individual preferences
+  (all three in `brightness_profiles.py`, config entry options). Hardware never overwrites a
+  preference, and a profile change never alters hardware data.
+* **No arbitrary choice.** Equal scores give an *ambiguous* result with every candidate. A
+  reference of another manufacturer is never accepted. Identifiers are compared without case,
+  accents or punctuation (some devices report control characters in their model string).
+* **Library format.** One entry per exact reference, with `model_numbers` (official references,
+  12NC, article numbers) and `ha_identifiers` (strings integrations report). Characteristics are
+  `{value, source, quote[, confidence]}`; confidence is derived from the source domain when not
+  given.
+* **Online refresh.** A GET of a fixed URL with a generic User-Agent, a 20 s timeout and a 2 MB
+  limit. The format is validated, and the copy is used only if its version is newer than the
+  bundled one. It is never triggered when every light is identified, at most once a week
+  otherwise, and can be disabled. Any failure leaves the bundled library in use.
+* **Calibration.** A pure function (`brightness_profiles.calibrate`) with explicit notes (linear
+  approximation, colour mode, no data, light too weak, strip). The estimated flux is exposed as
+  `estimated_lumens` and never as a measurement.

@@ -37,6 +37,7 @@ from .const import (
     SERVICE_SUSPEND_ADAPTIVE_BRIGHTNESS,
 )
 from .curve_svg import render_curve_svg
+from .device_library import DeviceLibrary
 from .storage import BridgeStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -50,6 +51,9 @@ type AdaptiveHomeKitConfigEntry = ConfigEntry[AdaptiveHomeKitBridge]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the integration (services and QR code view)."""
+    library = DeviceLibrary(hass)
+    await library.async_load()
+    hass.data.setdefault(DOMAIN, {})["library"] = library
     hass.http.register_view(PairingQRView())
     hass.http.register_view(CurveView())
     _async_register_services(hass)

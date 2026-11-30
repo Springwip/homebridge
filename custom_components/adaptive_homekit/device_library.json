@@ -1,0 +1,2990 @@
+{
+ "version": 2,
+ "generated": "2026-11-30",
+ "policy": "Every value comes from a fetched source (URL + quote). Missing values are null: nothing is estimated or copied between models. Confidence: manufacturer pages, data sheets and EPREL = official; retailers = retailer; zigbee2mqtt.io and similar = community.",
+ "manufacturers": [
+  {
+   "manufacturer_key": "philips_hue",
+   "manufacturer": "Signify (Philips Hue)",
+   "models": [
+    {
+     "key": "philips_hue_lca024_lca014",
+     "name": "Hue White and Color Ambiance A19 E26 1100 (2024 full-spectrum generation)",
+     "model_numbers": [
+      "929003853802"
+     ],
+     "ha_identifiers": [
+      "LCA024",
+      "LCA014",
+      "9290038538A",
+      "929003853803"
+     ],
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "lumens": {
+      "value": 1100,
+      "source": "https://www.philips-hue.com/en-ca/p/hue-white-and-color-ambiance-a19-e26-smart-bulb-1100/046677591168",
+      "quote": "Lumen output at 4000K | 1,100"
+     },
+     "watts": {
+      "value": 9.5,
+      "source": "https://www.philips-hue.com/en-ca/p/hue-white-and-color-ambiance-a19-e26-smart-bulb-1100/046677591168",
+      "quote": "Power | 9.5 W"
+     },
+     "ct_min_k": {
+      "value": 1000,
+      "source": "https://www.philips-hue.com/en-ca/p/hue-white-and-color-ambiance-a19-e26-smart-bulb-1100/046677591168",
+      "quote": "Color temperature | 1000-20000 K"
+     },
+     "ct_max_k": {
+      "value": 20000,
+      "source": "https://www.philips-hue.com/en-ca/p/hue-white-and-color-ambiance-a19-e26-smart-bulb-1100/046677591168",
+      "quote": "Color temperature | 1000-20000 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-ca/p/hue-white-and-color-ambiance-a19-e26-smart-bulb-1100/046677591168",
+      "quote": "Dimmable with Hue app and switch | Yes"
+     },
+     "min_brightness_pct": {
+      "value": 0.2,
+      "source": "https://www.philips-hue.com/en-ca/p/hue-white-and-color-ambiance-a19-e26-smart-bulb-1100/046677591168",
+      "quote": "Dimmable to 0.2% brightness"
+     },
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929003853404.html"
+     ],
+     "notes": "Lumens at 4000 K. Zigbee ids matched by 12NC family only (probable). Colour flux not documented."
+    },
+    {
+     "key": "philips_hue_lca006",
+     "name": "Hue White and Colour Ambiance A60 E27 1100 (2021 Bluetooth generation)",
+     "model_numbers": [
+      "929002468801",
+      "9290024688"
+     ],
+     "ha_identifiers": [
+      "LCA006"
+     ],
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "lumens": {
+      "value": 1055,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a60---e27-smart-bulb---1100/8719514291171",
+      "quote": "Lumen output at 4000K | 1,055"
+     },
+     "watts": {
+      "value": 11,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a60---e27-smart-bulb---1100/8719514291171",
+      "quote": "Power | 11"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a60---e27-smart-bulb---1100/8719514291171",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a60---e27-smart-bulb---1100/8719514291171",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a60---e27-smart-bulb---1100/8719514291171",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/9290024688.html"
+     ],
+     "notes": "Sold as '1100' but rated up to 1055 lm at 4000 K."
+    },
+    {
+     "key": "philips_hue_lca008",
+     "name": "Hue White and Colour Ambiance A67 E27 1600 (Bluetooth generation)",
+     "model_numbers": [
+      "929002471601"
+     ],
+     "ha_identifiers": [
+      "LCA008"
+     ],
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "lumens": {
+      "value": 1521,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8719514288157",
+      "quote": "Lumen output at 4000K | 1,521"
+     },
+     "watts": {
+      "value": 15,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8719514288157",
+      "quote": "Power | 15"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8719514288157",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8719514288157",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8719514288157",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929002471601.html"
+     ],
+     "notes": "Sold as '1600' but rated 1521 lm at 4000 K. The page title says 13.5 W, its spec table 15 (W): the spec table is used."
+    },
+    {
+     "key": "philips_hue_lca022",
+     "name": "Hue White and Colour Ambiance A67 E27 1600 (2024 full-spectrum generation)",
+     "model_numbers": [
+      "929003853601"
+     ],
+     "ha_identifiers": [
+      "LCA022"
+     ],
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "lumens": {
+      "value": 1600,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8720169364226",
+      "quote": "Lumen output at 4000K | 1,600"
+     },
+     "watts": {
+      "value": 11.8,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8720169364226",
+      "quote": "Power | 11.8 W"
+     },
+     "ct_min_k": {
+      "value": 1000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8720169364226",
+      "quote": "Colour temperature | 1000-20000 K"
+     },
+     "ct_max_k": {
+      "value": 20000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8720169364226",
+      "quote": "Colour temperature | 1000-20000 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8720169364226",
+      "quote": "Deep dimmable | Yes"
+     },
+     "min_brightness_pct": {
+      "value": 0.2,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-a67-e27-smart-bulb-1600/8720169364226",
+      "quote": "Dimmable to 0.2% brightness"
+     },
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929003853601.html"
+     ],
+     "notes": "100 W equivalent, lumens at 4000 K."
+    },
+    {
+     "key": "philips_hue_lta009",
+     "name": "Hue White Ambiance A60 E27 1100",
+     "model_numbers": [
+      "929002468401",
+      "9290024684"
+     ],
+     "ha_identifiers": [
+      "LTA009"
+     ],
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 1055,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-1100/8719514291119",
+      "quote": "Lumen output at 4000K | 1,055"
+     },
+     "watts": {
+      "value": 11,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-1100/8719514291119",
+      "quote": "Power | 11"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-1100/8719514291119",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-1100/8719514291119",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-1100/8719514291119",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/9290024684.html"
+     ],
+     "notes": "Sold as '1100' but rated up to 1055 lm at 4000 K."
+    },
+    {
+     "key": "philips_hue_lta004",
+     "name": "Hue White Ambiance A60 E27 800",
+     "model_numbers": [
+      "929002489801"
+     ],
+     "ha_identifiers": [
+      "LTA004"
+     ],
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 806,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-800/8719514328167",
+      "quote": "Lumen output at 4000K | 806"
+     },
+     "watts": {
+      "value": 9,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-800/8719514328167",
+      "quote": "Wattage | 9"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-800/8719514328167",
+      "quote": "Colour temperature | 2200K-6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-800/8719514328167",
+      "quote": "Colour temperature | 2200K-6500K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-ambiance-a60-e27-smart-bulb-800/8719514328167",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/8719514328242.html"
+     ],
+     "notes": "Zigbee id LTA004 is probable (Z2M lists it under another EAN of the same product). Earlier generations LTA001 / LTW010 not included (no official spec page found)."
+    },
+    {
+     "key": "philips_hue_lwa011",
+     "name": "Hue White A60 E27 800",
+     "model_numbers": [
+      "929001821626"
+     ],
+     "ha_identifiers": [
+      "LWA011"
+     ],
+     "kind": "bulb",
+     "led_type": "white",
+     "base": "E27",
+     "lumens": {
+      "value": 806,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-a60-e27-smart-bulb-800/8719514329843",
+      "quote": "Lumen output at 2700K | 806"
+     },
+     "watts": {
+      "value": 9,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-a60-e27-smart-bulb-800/8719514329843",
+      "quote": "Wattage | 9"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-a60-e27-smart-bulb-800/8719514329843",
+      "quote": "Colour temperature | 2700K (warm white)"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-a60-e27-smart-bulb-800/8719514329843",
+      "quote": "Colour temperature | 2700K (warm white)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://acc.philips-hue.com/en-gb/p/hue-white-a60-e27-smart-bulb-800/8719514329843",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Fixed 2700 K, not deep-dimmable. Zigbee id LWA011 probable (same 12NC family). Other white generations (LWB010, LWA001, LWA017) not included."
+    },
+    {
+     "key": "philips_hue_ltg002",
+     "name": "Hue White Ambiance GU10 spotlight",
+     "model_numbers": [
+      "929001953309",
+      "929001953301",
+      "9290019533"
+     ],
+     "ha_identifiers": [
+      "LTG002",
+      "929003045001_01",
+      "929003045001_02",
+      "929003045001_03"
+     ],
+     "kind": "spot",
+     "led_type": "white_ambiance",
+     "base": "GU10",
+     "lumens": {
+      "value": 350,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-1-pack-gu10/8719514339903",
+      "quote": "Lumen output at 4000K | 350"
+     },
+     "watts": {
+      "value": 5,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-1-pack-gu10/8719514339903",
+      "quote": "Power | 5"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-1-pack-gu10/8719514339903",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-1-pack-gu10/8719514339903",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-1-pack-gu10/8719514339903",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929001953301.html",
+      "https://www.zigbee2mqtt.io/devices/9290019533.html"
+     ],
+     "notes": "Lumens at 4000 K."
+    },
+    {
+     "key": "philips_hue_lcg002",
+     "name": "Hue White and Colour Ambiance GU10 spotlight",
+     "model_numbers": [
+      "929001953111",
+      "929001953101"
+     ],
+     "ha_identifiers": [
+      "LCG002",
+      "929003047701",
+      "929003526202_01",
+      "929003526202_02",
+      "929003526202_03",
+      "929003526101"
+     ],
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "lumens": {
+      "value": 350,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-gu10-smart-spotlight/8719514339880",
+      "quote": "Lumen output at 4000K | 350"
+     },
+     "watts": {
+      "value": 5.7,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-gu10-smart-spotlight/8719514339880",
+      "quote": "Power | 5.7"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-gu10-smart-spotlight/8719514339880",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-gu10-smart-spotlight/8719514339880",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-gu10-smart-spotlight/8719514339880",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929001953101.html"
+     ],
+     "notes": "Lumens at 4000 K. A newer full-spectrum GU10 exists (not included)."
+    },
+    {
+     "key": "philips_hue_lce002",
+     "name": "Hue White and Colour Ambiance Candle E14",
+     "model_numbers": [
+      "929002294204",
+      "929002294203"
+     ],
+     "ha_identifiers": [
+      "LCE002",
+      "LCE006"
+     ],
+     "kind": "candle",
+     "led_type": "rgbww",
+     "base": "E14",
+     "lumens": {
+      "value": 470,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-candle-e14-smart-bulb/8719514356610",
+      "quote": "Lumen output at 4000K | 470"
+     },
+     "watts": {
+      "value": 5.3,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-candle-e14-smart-bulb/8719514356610",
+      "quote": "Power | 5.3"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-candle-e14-smart-bulb/8719514356610",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-candle-e14-smart-bulb/8719514356610",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-candle-e14-smart-bulb/8719514356610",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929002294203.html"
+     ],
+     "notes": "B39 candle, lumens at 4000 K."
+    },
+    {
+     "key": "philips_hue_lte002",
+     "name": "Hue White Ambiance Candle E14",
+     "model_numbers": [
+      "929002294403",
+      "9290022944"
+     ],
+     "ha_identifiers": [
+      "LTE002"
+     ],
+     "kind": "candle",
+     "led_type": "white_ambiance",
+     "base": "E14",
+     "lumens": {
+      "value": 470,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-candle---e14-smart-bulb/8719514356658",
+      "quote": "Lumen output at 4000K | 470"
+     },
+     "watts": {
+      "value": 5.2,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-candle---e14-smart-bulb/8719514356658",
+      "quote": "Power | 5.2"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-candle---e14-smart-bulb/8719514356658",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-candle---e14-smart-bulb/8719514356658",
+      "quote": "Colour temperature | 2200-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-candle---e14-smart-bulb/8719514356658",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/9290022944.html"
+     ],
+     "notes": "B39 candle, lumens at 4000 K."
+    },
+    {
+     "key": "philips_hue_lto002",
+     "name": "Hue White Ambiance Filament G125 Globe E27",
+     "model_numbers": [
+      "929002478101",
+      "8719514301542"
+     ],
+     "ha_identifiers": [
+      "LTO002"
+     ],
+     "kind": "filament",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 550,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-1-pack-g125-e27-filament-globe/8719514301542",
+      "quote": "Lumen output at 4000K | 550"
+     },
+     "watts": {
+      "value": 7,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-1-pack-g125-e27-filament-globe/8719514301542",
+      "quote": "Power | 7"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-1-pack-g125-e27-filament-globe/8719514301542",
+      "quote": "Colour temperature | 2200-4500 K"
+     },
+     "ct_max_k": {
+      "value": 4500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-1-pack-g125-e27-filament-globe/8719514301542",
+      "quote": "Colour temperature | 2200-4500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-1-pack-g125-e27-filament-globe/8719514301542",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/8719514301542.html"
+     ],
+     "notes": "550 lm at 2700 K and 4000 K."
+    },
+    {
+     "key": "philips_hue_filament_a60_wa",
+     "name": "Hue White Ambiance Filament A60 E27",
+     "model_numbers": [
+      "929002477501"
+     ],
+     "ha_identifiers": [],
+     "kind": "filament",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 550,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-a60-e27-smart-bulb/8719514301429",
+      "quote": "Lumen output at 2700K | 550"
+     },
+     "watts": {
+      "value": 7,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-a60-e27-smart-bulb/8719514301429",
+      "quote": "Power | 7"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-a60-e27-smart-bulb/8719514301429",
+      "quote": "Colour temperature | 2200-4500 K"
+     },
+     "ct_max_k": {
+      "value": 4500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-a60-e27-smart-bulb/8719514301429",
+      "quote": "Colour temperature | 2200-4500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-ambiance-filament-a60-e27-smart-bulb/8719514301429",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Zigbee model id not verified (LTA005 / LTA007 are candidates of the same family): choose manually."
+    },
+    {
+     "key": "philips_hue_lcl001",
+     "name": "Hue White and Colour Ambiance Lightstrip Plus V4 (2 m)",
+     "model_numbers": [
+      "929002269101",
+      "8718699703424"
+     ],
+     "ha_identifiers": [
+      "LCL001",
+      "LCL006",
+      "LCL007"
+     ],
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 2,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-color-ambiance-lightstrip-plus/8718699703424",
+      "quote": "Lumen @4000K | 1,700 (2 m base kit)"
+     },
+     "lumens": {
+      "value": 1700,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-color-ambiance-lightstrip-plus/8718699703424",
+      "quote": "Lumen @4000K | 1,700"
+     },
+     "watts": {
+      "value": 20,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-color-ambiance-lightstrip-plus/8718699703424",
+      "quote": "Power | 20"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-color-ambiance-lightstrip-plus/8718699703424",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-color-ambiance-lightstrip-plus/8718699703424",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-color-ambiance-lightstrip-plus/8718699703424",
+      "quote": "Dimmable | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/8718699703424.html"
+     ],
+     "notes": "Lumens for the 2 m kit (1,140 at 2700 K); extensions add flux: correct the value if extended (up to 10 m)."
+    },
+    {
+     "key": "philips_hue_lcx004",
+     "name": "Hue White and Colour Ambiance Gradient Lightstrip (2 m)",
+     "model_numbers": [
+      "929002994903",
+      "929002994901"
+     ],
+     "ha_identifiers": [
+      "LCX004"
+     ],
+     "kind": "strip",
+     "led_type": "rgbww_gradient",
+     "base": null,
+     "length_m": {
+      "value": 2,
+      "source": "https://philips-hue.com/en-au/p/hue-white-and-color-ambiance-gradient-lightstrip-2-meter/8719514340022",
+      "quote": "gradient lightstrip 2 meter"
+     },
+     "lumens": {
+      "value": 1800,
+      "source": "https://philips-hue.com/en-au/p/hue-white-and-color-ambiance-gradient-lightstrip-2-meter/8719514340022",
+      "quote": "1600 lm @ 2700K / 1800 lm @ 4000K"
+     },
+     "watts": {
+      "value": 20,
+      "source": "https://philips-hue.com/en-au/p/hue-white-and-color-ambiance-gradient-lightstrip-2-meter/8719514340022",
+      "quote": "Max. operation power | 20"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://philips-hue.com/en-au/p/hue-white-and-color-ambiance-gradient-lightstrip-2-meter/8719514340022",
+      "quote": "Color temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://philips-hue.com/en-au/p/hue-white-and-color-ambiance-gradient-lightstrip-2-meter/8719514340022",
+      "quote": "Color temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://philips-hue.com/en-au/p/hue-white-and-color-ambiance-gradient-lightstrip-2-meter/8719514340022",
+      "quote": "Dimmable with Hue app and switch | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929002994901.html"
+     ],
+     "notes": "Lumens for the 2 m kit at 4000 K. The generic product name 'Hue gradient lightstrip' is shared by several gradient products and is not used for identification."
+    },
+    {
+     "key": "philips_hue_go_2023",
+     "name": "Hue Go portable table lamp (White and Colour Ambiance)",
+     "model_numbers": [
+      "929003128401",
+      "929003128501",
+      "929003128701",
+      "929003521501",
+      "929003521701"
+     ],
+     "ha_identifiers": [],
+     "kind": "lamp",
+     "led_type": "rgbww",
+     "base": null,
+     "lumens": {
+      "value": 530,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-hue-go-portable-table-lamp/8719514404571",
+      "quote": "Lumen output at 4000K | 530"
+     },
+     "watts": {
+      "value": 6,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-hue-go-portable-table-lamp/8719514404571",
+      "quote": "Wattage bulb included | 6 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-hue-go-portable-table-lamp/8719514404571",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-hue-go-portable-table-lamp/8719514404571",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-hue-go-portable-table-lamp/8719514404571",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/929003128401.html"
+     ],
+     "notes": "Battery lamp; reports its 12NC as Zigbee model id. 370 lm at 2700 K. Older Hue Go (LCT026, LLC020) is a different generation."
+    },
+    {
+     "key": "philips_hue_lct024",
+     "name": "Hue Play light bar (White and Colour Ambiance)",
+     "model_numbers": [
+      "915005734401",
+      "7820131P7",
+      "915005733701"
+     ],
+     "ha_identifiers": [
+      "LCT024"
+     ],
+     "kind": "light_bar",
+     "led_type": "rgbww",
+     "base": null,
+     "lumens": {
+      "value": 500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-play-light-bar-single-pack/7820131P7",
+      "quote": "Lumen output at 4000K | 500"
+     },
+     "watts": {
+      "value": 6.6,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-play-light-bar-single-pack/7820131P7",
+      "quote": "Wattage bulb included | 6.6 W"
+     },
+     "ct_min_k": {
+      "value": 2000,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-play-light-bar-single-pack/7820131P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-play-light-bar-single-pack/7820131P7",
+      "quote": "Colour temperature | 2000-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-play-light-bar-single-pack/7820131P7",
+      "quote": "Dimmable with the Hue app and switches | Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/915005733701.html"
+     ],
+     "notes": "490 lm at 2700 K. LCT024 identifier probable (Z2M lists it under another 12NC of the same product)."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "ikea",
+   "manufacturer": "IKEA",
+   "models": [
+    {
+     "key": "ikea_led2405g8",
+     "name": "KAJPLATS LED bulb E27 1055 lm, smart colour and white spectrum, globe opal",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2405G8",
+      "LED2405G8NA",
+      "506.114.61",
+      "706.085.75",
+      "206.192.70"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS E27 CWS globe 1055lm",
+      "KAJPLATS E26 CWS globe 1100lm",
+      "KAJPLATS_CWS"
+     ],
+     "technology": "matter_thread",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "lumens": {
+      "value": 1055,
+      "source": "https://www.ikea.com/gb/en/p/kajplats-led-bulb-e27-1055-lumen-smart-colour-and-white-spectrum-globe-opal-white-50611461/",
+      "quote": "Rated luminous flux 1055 lumens"
+     },
+     "watts": {
+      "value": 7.8,
+      "source": "https://www.ikea.com/gb/en/p/kajplats-led-bulb-e27-1055-lumen-smart-colour-and-white-spectrum-globe-opal-white-50611461/",
+      "quote": "Rated Power 7,8 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320819",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320819",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/gb/en/p/kajplats-led-bulb-e27-1055-lumen-smart-colour-and-white-spectrum-globe-opal-white-50611461/",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476",
+      "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/ikea.ts"
+     ],
+     "notes": "Matter over Thread (Thread border router needed, e.g. DIRIGERA); also usable in Zigbee mode (Zigbee2MQTT 'KAJPLATS_CWS'). NA variant LED2405G8NA (E26 1100 lm) specs not sourced."
+    },
+    {
+     "key": "ikea_led2407g8",
+     "name": "KAJPLATS LED bulb E27 1055 lm, smart white spectrum, globe opal",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2407G8",
+      "LED2407G8NA",
+      "206.085.92"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS E27 WS globe 1055lm",
+      "KAJPLATS E26 WS globe 1100lm"
+     ],
+     "technology": "matter_thread",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 1055,
+      "source": "https://www.ikea.com/cz/en/p/kajplats-led-bulb-e27-1055-lumen-smart-white-spectrum-globe-opal-white-20608592/",
+      "quote": "Rated luminous flux 1055 lumens"
+     },
+     "watts": {
+      "value": 7.8,
+      "source": "https://www.ikea.com/cz/en/p/kajplats-led-bulb-e27-1055-lumen-smart-white-spectrum-globe-opal-white-20608592/",
+      "quote": "Rated Power 7,8 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320886",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320886",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/cz/en/p/kajplats-led-bulb-e27-1055-lumen-smart-white-spectrum-globe-opal-white-20608592/",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Matter over Thread. NA variant (E26 1100 lm) specs not sourced. Successor of TRÅDFRI LED2201G8."
+    },
+    {
+     "key": "ikea_led2408g10",
+     "name": "KAJPLATS LED bulb E27 1521 lm, smart white spectrum, globe opal",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2408G10",
+      "LED2408G10NA",
+      "106.113.02",
+      "806.190.07"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS E27 WS globe 1521lm",
+      "KAJPLATS E26 WS globe 1600lm"
+     ],
+     "technology": "matter_thread",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 1521,
+      "source": "https://www.ikea.com/cz/en/p/kajplats-led-bulb-e27-1521-lumen-smart-white-spectrum-globe-opal-white-10611302/",
+      "quote": "Rated luminous flux 1521 lumens"
+     },
+     "watts": {
+      "value": 9.5,
+      "source": "https://www.ikea.com/cz/en/p/kajplats-led-bulb-e27-1521-lumen-smart-white-spectrum-globe-opal-white-10611302/",
+      "quote": "Rated Power 9,5 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320940",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320940",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/cz/en/p/kajplats-led-bulb-e27-1521-lumen-smart-white-spectrum-globe-opal-white-10611302/",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Matter over Thread. NA variant (E26 1600 lm) specs not sourced."
+    },
+    {
+     "key": "ikea_led2411g3",
+     "name": "KAJPLATS LED bulb E27 470 lm, smart white spectrum, clear globe",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2411G3",
+      "806.114.88"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS E27 WS G60 clear 470lm",
+      "KAJPLATS E27 470lm smart WS"
+     ],
+     "technology": "matter_thread",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 470,
+      "source": "https://www.ikea.com/fi/en/p/kajplats-led-bulb-e27-470-lumen-smart-white-spectrum-clear-globe-80611488/",
+      "quote": "Rated luminous flux 470 lumens"
+     },
+     "watts": {
+      "value": 3.4,
+      "source": "https://www.ikea.com/fi/en/p/kajplats-led-bulb-e27-470-lumen-smart-white-spectrum-clear-globe-80611488/",
+      "quote": "Rated Power 3,4 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320946",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320946",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/fi/en/p/kajplats-led-bulb-e27-470-lumen-smart-white-spectrum-clear-globe-80611488/",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Clear G60 globe, Matter over Thread. Not to be confused with LED2406G4 (opal 470 lm, not in the library)."
+    },
+    {
+     "key": "ikea_led2409g6",
+     "name": "KAJPLATS LED bulb E14 806 lm, smart colour and white spectrum, globe opal 45 mm",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2409G6",
+      "LED2409G6NA",
+      "406.085.72"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS E14 CWS globe 806lm",
+      "KAJPLATS E12 CWS globe 800lm"
+     ],
+     "technology": "matter_thread",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "lumens": {
+      "value": 806,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-e14-806-lumen-smart-colour-and-white-spectrum-globe-opal-white-40608572/",
+      "quote": "Rated luminous flux 806 lumens"
+     },
+     "watts": {
+      "value": 5.9,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-e14-806-lumen-smart-colour-and-white-spectrum-globe-opal-white-40608572/",
+      "quote": "Rated Power 5,9 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320902",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320902",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/2320902",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Matter over Thread; wireless dimming only."
+    },
+    {
+     "key": "ikea_led2404g6",
+     "name": "KAJPLATS LED bulb E14 806 lm, smart white spectrum, globe opal 45 mm",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2404G6",
+      "LED2404G6NA",
+      "006.113.12",
+      "206.190.29"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS E14 WS globe 806lm",
+      "KAJPLATS E12 WS globe 800lm"
+     ],
+     "technology": "matter_thread",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E14",
+     "lumens": {
+      "value": 806,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-e14-806-lumen-smart-white-spectrum-globe-opal-white-00611312/",
+      "quote": "Rated luminous flux 806 lumens"
+     },
+     "watts": {
+      "value": 5.9,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-e14-806-lumen-smart-white-spectrum-globe-opal-white-00611312/",
+      "quote": "Rated Power 5,9 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2221181",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2221181",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-e14-806-lumen-smart-white-spectrum-globe-opal-white-00611312/",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Matter over Thread."
+    },
+    {
+     "key": "ikea_led2403r5",
+     "name": "KAJPLATS LED bulb GU10 575 lm, smart white spectrum",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2403R5",
+      "LED2403R5NA",
+      "506.114.42"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS GU10 WS 575lm",
+      "LED2403R5/LED2403R5NA"
+     ],
+     "technology": "matter_thread",
+     "kind": "spot",
+     "led_type": "white_ambiance",
+     "base": "GU10",
+     "lumens": {
+      "value": 575,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-gu10-575-lumen-smart-white-spectrum-50611442",
+      "quote": "Rated luminous flux 575 lumens"
+     },
+     "watts": {
+      "value": 5.0,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-gu10-575-lumen-smart-white-spectrum-50611442",
+      "quote": "Rated Power 5 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320837",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320837",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/ie/en/p/kajplats-led-bulb-gu10-575-lumen-smart-white-spectrum-50611442",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Matter. NA specs not sourced."
+    },
+    {
+     "key": "ikea_led2410r5",
+     "name": "KAJPLATS LED bulb GU10 470 lm, smart colour and white spectrum",
+     "range": "KAJPLATS",
+     "model_numbers": [
+      "LED2410R5",
+      "LED2410R5NA",
+      "LED2410R5JP",
+      "106.085.78"
+     ],
+     "ha_identifiers": [
+      "KAJPLATS GU10 CWS 575lm",
+      "LED2410R5/LED2410R5NA/LED2410R5JP"
+     ],
+     "technology": "matter_thread",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "lumens": {
+      "value": 470,
+      "source": "https://www.ikea.com/nl/en/p/kajplats-led-bulb-gu10-470-lm-smart-colour-and-white-spectrum-10608578",
+      "quote": "Rated luminous flux 470 lumens"
+     },
+     "watts": {
+      "value": 4.9,
+      "source": "https://www.ikea.com/nl/en/p/kajplats-led-bulb-gu10-470-lm-smart-colour-and-white-spectrum-10608578",
+      "quote": "Rated Power 4,9 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/2320936",
+      "quote": "correlatedColourTempMin 2200"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://eprel.ec.europa.eu/api/product/2320936",
+      "quote": "correlatedColourTempMax 6500"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/nl/en/p/kajplats-led-bulb-gu10-470-lm-smart-colour-and-white-spectrum-10608578",
+      "quote": "Wirelessly dimmable Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://on.dcl.csa-iot.org/dcl/model/models/4476"
+     ],
+     "notes": "Caution: the Matter product name reported to Home Assistant says '575lm' but the EU bulb is rated 470 lm (IKEA page and EPREL). Lumens are never inferred from names."
+    },
+    {
+     "key": "ikea_led1924g9",
+     "name": "TRÅDFRI LED bulb E27 806 lm, colour and white spectrum, globe opal",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED1924G9"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E27 CWS 806lm",
+      "TRADFRI bulb E26 CWS 800lm",
+      "TRADFRI bulb E26 CWS 806lm",
+      "TRADFRI bulb E26 CWS 810lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "lumens": {
+      "value": 806,
+      "source": "https://eprel.ec.europa.eu/api/product/847425",
+      "quote": "luminousFlux 806"
+     },
+     "watts": {
+      "value": 8.9,
+      "source": "https://eprel.ec.europa.eu/api/product/847425",
+      "quote": "powerOnMode 8.9"
+     },
+     "ct_min_k": {
+      "value": 2203,
+      "source": "https://www.zigbee2mqtt.io/devices/LED1924G9.html",
+      "quote": "a number between 250 and 454"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.zigbee2mqtt.io/devices/LED1924G9.html",
+      "quote": "a number between 250 and 454"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/847425",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED1924G9.html"
+     ],
+     "notes": "CT range from the community (EPREL gives a single 2700 K). E26 versions' specs not sourced."
+    },
+    {
+     "key": "ikea_led1836g9",
+     "name": "TRÅDFRI LED bulb E27 806 lm, warm white, globe opal",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED1836G9"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E27 WW 806lm",
+      "TRADFRI bulb E26 WW 806lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "white",
+     "base": "E27",
+     "lumens": {
+      "value": 806,
+      "source": "https://eprel.ec.europa.eu/api/product/847432",
+      "quote": "luminousFlux 806"
+     },
+     "watts": {
+      "value": 8.9,
+      "source": "https://eprel.ec.europa.eu/api/product/847432",
+      "quote": "powerOnMode 8.9"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://eprel.ec.europa.eu/api/product/847432",
+      "quote": "correlatedColourTempType SINGLE_VALUE 2700"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://eprel.ec.europa.eu/api/product/847432",
+      "quote": "correlatedColourTempMax 2700"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/847432",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED1836G9.html"
+     ],
+     "notes": "Fixed 2700 K. A newer generation with a different power may exist (not attributed)."
+    },
+    {
+     "key": "ikea_led2201g8",
+     "name": "TRÅDFRI LED bulb E27 1055 lm, white spectrum, globe",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED2201G8"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E27 WS globe 1055lm",
+      "TRADFRI bulb E26 WS globe 1055lm",
+      "TRADFRI bulb E26 WS globe 1100lm",
+      "TRADFRI bulb E26 WS globe 1160lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": {
+      "value": 1055,
+      "source": "https://eprel.ec.europa.eu/api/product/1392060",
+      "quote": "luminousFlux 1055"
+     },
+     "watts": {
+      "value": 7.8,
+      "source": "https://eprel.ec.europa.eu/api/product/1392060",
+      "quote": "powerOnMode 7.8"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://eprel.ec.europa.eu/api/product/1392060",
+      "quote": "correlatedColourTempMin 2200 (STEPS)"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://eprel.ec.europa.eu/api/product/1392060",
+      "quote": "correlatedColourTempMax 4000"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/1392060",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED2201G8.html"
+     ],
+     "notes": "EPREL registers 2200/2700/4000 K steps; over Zigbee it is continuously tunable (250-454 mireds). E26 variants not sourced."
+    },
+    {
+     "key": "ikea_led1925g6",
+     "name": "TRÅDFRI LED bulb E14 470 lm, colour and white spectrum, globe opal",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED1925G6"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E14 CWS 470lm",
+      "TRADFRI bulb E12 CWS 450lm",
+      "TRADFRI bulb E17 CWS 440lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "lumens": {
+      "value": 470,
+      "source": "https://eprel.ec.europa.eu/api/product/847429",
+      "quote": "luminousFlux 470"
+     },
+     "watts": {
+      "value": 5.2,
+      "source": "https://eprel.ec.europa.eu/api/product/847429",
+      "quote": "powerOnMode 5.2"
+     },
+     "ct_min_k": {
+      "value": 2203,
+      "source": "https://www.zigbee2mqtt.io/devices/LED1925G6.html",
+      "quote": "a number between 250 and 454"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.zigbee2mqtt.io/devices/LED1925G6.html",
+      "quote": "a number between 250 and 454"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/847429",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED1925G6.html"
+     ],
+     "notes": "CT range from the community. E12/E17 variants not sourced."
+    },
+    {
+     "key": "ikea_led2101g4",
+     "name": "TRÅDFRI LED bulb E14 470 lm, white spectrum, globe",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED2101G4",
+      "005.181.87"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E14 WS globe 470lm",
+      "TRADFRI bulb E12 WS globe 450lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E14",
+     "lumens": {
+      "value": 470,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-470-lumen-smart-wireless-dimmable-white-spectrum-globe-00518187/",
+      "quote": "Default luminous flux 470 lm"
+     },
+     "watts": {
+      "value": 4.2,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-470-lumen-smart-wireless-dimmable-white-spectrum-globe-00518187/",
+      "quote": "Power 4.2 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-470-lumen-smart-wireless-dimmable-white-spectrum-globe-00518187/",
+      "quote": "switched between 2200 Kelvin (warm glow), 2700 Kelvin (warm white) and 4000 Kelvin (cool white)"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-470-lumen-smart-wireless-dimmable-white-spectrum-globe-00518187/",
+      "quote": "switched between 2200 Kelvin (warm glow), 2700 Kelvin (warm white) and 4000 Kelvin (cool white)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-470-lumen-smart-wireless-dimmable-white-spectrum-globe-00518187/",
+      "quote": "This product allows wireless dimming."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED2101G4.html"
+     ],
+     "notes": "IKEA Korea page tied to the model by its certification number (R-R-I1K-LED2101G4)."
+    },
+    {
+     "key": "ikea_led2111g6",
+     "name": "TRÅDFRI LED bulb E14 806 lm, colour and white spectrum, globe opal",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED2111G6",
+      "305.475.03"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E14 CWS globe 806lm",
+      "TRADFRI bulb E12 CWS globe 800lm",
+      "TRADFRI bulb E17 CWS globe 810lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E14",
+     "lumens": {
+      "value": 806,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-806-lumen-wireless-dimmable-colour-and-white-spectrum-globe-opal-white-30547503/",
+      "quote": "Default luminous flux 806 lm"
+     },
+     "watts": {
+      "value": 7.3,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-806-lumen-wireless-dimmable-colour-and-white-spectrum-globe-opal-white-30547503/",
+      "quote": "Power 7.3 W"
+     },
+     "ct_min_k": {
+      "value": 2203,
+      "source": "https://www.zigbee2mqtt.io/devices/LED2111G6.html",
+      "quote": "a number between 250 and 454"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.zigbee2mqtt.io/devices/LED2111G6.html",
+      "quote": "a number between 250 and 454"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-e14-806-lumen-wireless-dimmable-colour-and-white-spectrum-globe-opal-white-30547503/",
+      "quote": "This product allows wireless dimming."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED2111G6.html"
+     ],
+     "notes": "CT range from the community. Distinct from LED1925G6 (470 lm)."
+    },
+    {
+     "key": "ikea_led1923r5",
+     "name": "TRÅDFRI LED bulb GU10, colour and white spectrum (2019)",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED1923R5"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb GU10 CWS 380lm"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "lumens": {
+      "value": 345,
+      "source": "https://eprel.ec.europa.eu/api/product/847418",
+      "quote": "luminousFlux 345"
+     },
+     "watts": {
+      "value": 4.6,
+      "source": "https://eprel.ec.europa.eu/api/product/847418",
+      "quote": "powerOnMode 4.6"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/847418",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED1923R5.html"
+     ],
+     "notes": "EPREL rates 345 lm although the Zigbee model string says 380lm. White is produced by the RGB LEDs (synthetic CT range in Zigbee2MQTT), so no CT range is given."
+    },
+    {
+     "key": "ikea_led2110r3",
+     "name": "TRÅDFRI LED bulb GU10 345 lm, colour and white spectrum",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED2110R3",
+      "905.474.92"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb GU10 CWS 345lm"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "lumens": {
+      "value": 345,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-wireless-dimmable-colour-and-white-spectrum-90547492/",
+      "quote": "Default luminous flux 345 lm"
+     },
+     "watts": {
+      "value": 3.6,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-wireless-dimmable-colour-and-white-spectrum-90547492/",
+      "quote": "Power 3.6 W"
+     },
+     "ct_min_k": {
+      "value": 2203,
+      "source": "https://www.zigbee2mqtt.io/devices/LED2110R3.html",
+      "quote": "a number between 250 and 454"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.zigbee2mqtt.io/devices/LED2110R3.html",
+      "quote": "a number between 250 and 454"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-wireless-dimmable-colour-and-white-spectrum-90547492/",
+      "quote": "With a remote control you can ... dim"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED2110R3.html"
+     ],
+     "notes": "CT range from the community."
+    },
+    {
+     "key": "ikea_led1837r5",
+     "name": "TRÅDFRI LED bulb GU10 400 lm, warm white",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED1837R5"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb GU10 WW 400lm"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "white",
+     "base": "GU10",
+     "lumens": {
+      "value": 400,
+      "source": "https://eprel.ec.europa.eu/api/product/847437",
+      "quote": "luminousFlux 400"
+     },
+     "watts": {
+      "value": 5,
+      "source": "https://eprel.ec.europa.eu/api/product/847437",
+      "quote": "powerOnMode 5"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://eprel.ec.europa.eu/api/product/847437",
+      "quote": "SINGLE_VALUE 2700"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://eprel.ec.europa.eu/api/product/847437",
+      "quote": "correlatedColourTempMax 2700"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://eprel.ec.europa.eu/api/product/847437",
+      "quote": "dimmable SPECIFIC"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED1837R5.html"
+     ],
+     "notes": "Fixed 2700 K. Superseded by LED2104R3."
+    },
+    {
+     "key": "ikea_led2104r3",
+     "name": "TRÅDFRI LED bulb GU10 345 lm, warm white",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED2104R3",
+      "705.413.11"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb GU10 WW 345lm",
+      "TRADFRI bulb GU10 WW 380lm"
+     ],
+     "technology": "zigbee",
+     "kind": "spot",
+     "led_type": "white",
+     "base": "GU10",
+     "lumens": {
+      "value": 345,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-smart-wireless-dimmable-warm-white-70541311/",
+      "quote": "Default luminous flux 345 lm"
+     },
+     "watts": {
+      "value": 3.0,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-smart-wireless-dimmable-warm-white-70541311/",
+      "quote": "Power 3.0 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-smart-wireless-dimmable-warm-white-70541311/",
+      "quote": "Default colour temperature 2700 K"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-smart-wireless-dimmable-warm-white-70541311/",
+      "quote": "Default colour temperature 2700 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/kr/en/p/tradfri-led-bulb-gu10-345-lumen-smart-wireless-dimmable-warm-white-70541311/",
+      "quote": "This product allows wireless dimming."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED2104R3.html"
+     ],
+     "notes": "Fixed warm white. Some units report a model string with a control character (handled by normalisation)."
+    },
+    {
+     "key": "ikea_led1545g12",
+     "name": "TRÅDFRI LED bulb E27 white spectrum, globe opal (980 lm class, legacy)",
+     "range": "TRÅDFRI",
+     "model_numbers": [
+      "LED1545G12"
+     ],
+     "ha_identifiers": [
+      "TRADFRI bulb E27 WS opal 980lm",
+      "TRADFRI bulb E26 WS opal 980lm"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": {
+      "value": 2203,
+      "source": "https://www.zigbee2mqtt.io/devices/LED1545G12.html",
+      "quote": "a number between 250 and 454"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.zigbee2mqtt.io/devices/LED1545G12.html",
+      "quote": "a number between 250 and 454"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/LED1545G12.html"
+     ],
+     "notes": "Discontinued: no IKEA page or EPREL record found, so lumens and watts are unknown ('980lm' in the model string is not used as a specification). Enter the values from the box if you have them."
+    },
+    {
+     "key": "ikea_l1527",
+     "name": "FLOALT LED light panel, white spectrum, 30x30 cm",
+     "range": "FLOALT",
+     "model_numbers": [
+      "L1527",
+      "303.322.15"
+     ],
+     "ha_identifiers": [
+      "FLOALT panel WS 30x30"
+     ],
+     "technology": "zigbee",
+     "kind": "panel",
+     "led_type": "white_ambiance",
+     "base": null,
+     "lumens": {
+      "value": 670,
+      "source": "https://www.ikea.com/kr/en/p/floalt-led-light-panel-dimmable-white-spectrum-30332215/",
+      "quote": "Luminous flux 670 lm"
+     },
+     "watts": {
+      "value": 12.5,
+      "source": "https://www.ikea.com/kr/en/p/floalt-led-light-panel-dimmable-white-spectrum-30332215/",
+      "quote": "Power 12.5 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.ikea.com/kr/en/p/floalt-led-light-panel-dimmable-white-spectrum-30332215/",
+      "quote": "switched between 2200 Kelvin (warm glow), 2700 Kelvin (warm white) and 4000 Kelvin (cool white)"
+     },
+     "ct_max_k": {
+      "value": 4000,
+      "source": "https://www.ikea.com/kr/en/p/floalt-led-light-panel-dimmable-white-spectrum-30332215/",
+      "quote": "switched between 2200 Kelvin (warm glow), 2700 Kelvin (warm white) and 4000 Kelvin (cool white)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/kr/en/p/floalt-led-light-panel-dimmable-white-spectrum-30332215/",
+      "quote": "This product allows wireless dimming."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/L1527.html"
+     ],
+     "notes": "Certification number R-R-I1K-L1527 on the IKEA page."
+    },
+    {
+     "key": "ikea_l1529",
+     "name": "FLOALT LED light panel, white spectrum, 60x60 cm",
+     "range": "FLOALT",
+     "model_numbers": [
+      "L1529"
+     ],
+     "ha_identifiers": [
+      "FLOALT panel WS 60x60"
+     ],
+     "technology": "zigbee",
+     "kind": "panel",
+     "led_type": "white_ambiance",
+     "base": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/ikea.ts"
+     ],
+     "notes": "Identification only: no official page could be read, and values are never copied from the 30x30 panel."
+    },
+    {
+     "key": "ikea_l1528",
+     "name": "FLOALT LED light panel, white spectrum, 30x90 cm",
+     "range": "FLOALT",
+     "model_numbers": [
+      "L1528"
+     ],
+     "ha_identifiers": [
+      "FLOALT panel WS 30x90"
+     ],
+     "technology": "zigbee",
+     "kind": "panel",
+     "led_type": "white_ambiance",
+     "base": null,
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/ikea.ts"
+     ],
+     "notes": "Identification only: no official page could be read, and values are never copied from the 30x30 panel."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "govee",
+   "manufacturer": "Govee",
+   "models": [
+    {
+     "key": "govee_h6008",
+     "name": "Govee A19 Smart RGBWW LED Bulb E26 800 lm",
+     "model_numbers": [
+      "H6008"
+     ],
+     "ha_identifiers": [
+      "H6008"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 800,
+      "source": "https://us.govee.com/collections/smart-led-bulbs/products/govee-wi-fi-bluetooth-led-bulbs-2-pack",
+      "quote": "Light Output Maximum 800 lumens"
+     },
+     "watts": {
+      "value": 9,
+      "source": "https://us.govee.com/collections/smart-led-bulbs/products/govee-wi-fi-bluetooth-led-bulbs-2-pack",
+      "quote": "Wattage 9 watts"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://us.govee.com/collections/smart-led-bulbs/products/govee-wi-fi-bluetooth-led-bulbs-2-pack",
+      "quote": "Dimmable lighting from 100%-5%"
+     },
+     "min_brightness_pct": {
+      "value": 5,
+      "source": "https://us.govee.com/collections/smart-led-bulbs/products/govee-wi-fi-bluetooth-led-bulbs-2-pack",
+      "quote": "Dimmable lighting from 100%-5%"
+     },
+     "identifier_sources": [
+      "https://us.govee.com/collections/smart-led-bulbs/products/govee-wi-fi-bluetooth-led-bulbs-2-pack"
+     ],
+     "notes": "Official spec lists a single 'Color Temperature 6500 Kelvin', no range: the range reported by Home Assistant is used. Bluetooth + Wi-Fi, Matter-compatible option."
+    },
+    {
+     "key": "govee_h600a",
+     "name": "Govee A19 Smart RGBWW Bulb E26 1200 lm",
+     "model_numbers": [
+      "H600A"
+     ],
+     "ha_identifiers": [
+      "H600A"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1200,
+      "source": "https://us.govee.com/products/h600a-smart-led-night-light-bulb",
+      "quote": "Light Output Maximum: 1200 lumens"
+     },
+     "watts": {
+      "value": 12,
+      "source": "https://us.govee.com/products/h600a-smart-led-night-light-bulb",
+      "quote": "Wattage: 12 watts"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://ca.govee.com/products/govee-smart-rgbww-light-bulbs-1200-lumens",
+      "quote": "Color Temperature: 2700K-6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://ca.govee.com/products/govee-smart-rgbww-light-bulbs-1200-lumens",
+      "quote": "Color Temperature: 2700K-6500K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://us.govee.com/products/h600a-smart-led-night-light-bulb",
+      "quote": "Ultra-low brightness (can be adjusted to 1% dimness) for bedtime use."
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://us.govee.com/products/h600a-smart-led-night-light-bulb",
+      "quote": "can be adjusted to 1% dimness"
+     },
+     "identifier_sources": [
+      "https://us.govee.com/products/h600a-smart-led-night-light-bulb"
+     ],
+     "notes": "Official pages disagree on wattage: US 12 W, CA 11.5 W. Matter-compatible."
+    },
+    {
+     "key": "govee_h6009",
+     "name": "Govee RGBWW Smart LED Bulb E27 (H6009, EU)",
+     "model_numbers": [
+      "H6009",
+      "H60093C1"
+     ],
+     "ha_identifiers": [
+      "H6009"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": null,
+     "watts": {
+      "value": 12,
+      "source": "https://www.coolblue.nl/en/product/977113/govee-rgbww-smart-led-bulb-e27-1200-lumens.html",
+      "quote": "Light source power | 12 W",
+      "confidence": "retailer"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.coolblue.nl/en/product/977113/govee-rgbww-smart-led-bulb-e27-1200-lumens.html"
+     ],
+     "notes": "Low confidence: retailer data only, no official page found. The retailer gives conflicting lumen figures (1200 and 1055 lm), so lumens are left unknown."
+    },
+    {
+     "key": "govee_h6010",
+     "name": "Govee RGBWW Smart BR30 LED Bulb E26 1200 lm",
+     "model_numbers": [
+      "H6010"
+     ],
+     "ha_identifiers": [
+      "H6010"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1200,
+      "source": "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs",
+      "quote": "Light Output Maximum 1200 lumens"
+     },
+     "watts": {
+      "value": 11.5,
+      "source": "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs",
+      "quote": "Wattage 11.5 watts"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs",
+      "quote": "tunable 2700k-6500k warm white to cool white lighting"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs",
+      "quote": "tunable 2700k-6500k warm white to cool white lighting"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs",
+      "quote": "1-100% dimmable brightness"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs",
+      "quote": "1-100% dimmable brightness"
+     },
+     "identifier_sources": [
+      "https://us.govee.com/products/govee-rgbww-smart-led-light-bulbs"
+     ],
+     "notes": "BR30 reflector. CRI 90. Matter-compatible."
+    },
+    {
+     "key": "govee_h6061",
+     "name": "Govee Glide Hexa Light Panels (10-panel kit)",
+     "model_numbers": [
+      "H6061"
+     ],
+     "ha_identifiers": [
+      "H6061"
+     ],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 500,
+      "source": "https://us.govee.com/products/govee-glide-hexa-light-panels",
+      "quote": "Light Output Maximum 500 lumens"
+     },
+     "watts": {
+      "value": 36,
+      "source": "https://us.govee.com/products/govee-glide-hexa-light-panels",
+      "quote": "Wattage 36 watts"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://us.govee.com/products/govee-glide-hexa-light-panels"
+     ],
+     "notes": "Values are for the whole 10-panel kit ('Number of Light Sources 10')."
+    },
+    {
+     "key": "govee_h6076",
+     "name": "Govee RGBICW Smart Floor Lamp Basic",
+     "model_numbers": [
+      "H6076"
+     ],
+     "ha_identifiers": [
+      "H6076"
+     ],
+     "technology": "wifi",
+     "kind": "lamp",
+     "led_type": "rgbwic",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1000,
+      "source": "https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp",
+      "quote": "1000 Lumens and Adjustable Brightness"
+     },
+     "watts": {
+      "value": 24,
+      "source": "https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp",
+      "quote": "Wattage: 24 watt"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://us.govee.com/es/blogs/smart-lamps/best-floor-lamps",
+      "quote": "H6076 | RGBICW | 1000 Lumens | 2700k-6500k"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://us.govee.com/es/blogs/smart-lamps/best-floor-lamps",
+      "quote": "H6076 | RGBICW | 1000 Lumens | 2700k-6500k"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp",
+      "quote": "Yes. You can dim the brightness via the app."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp"
+     ],
+     "notes": "CT range from Govee's own blog comparison table, not the spec block."
+    },
+    {
+     "key": "govee_h619a",
+     "name": "Govee RGBIC LED Strip Lights 5 m (H619A)",
+     "model_numbers": [
+      "H619A"
+     ],
+     "ha_identifiers": [
+      "H619A"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://community.govee.com/support/faqs/specs",
+      "quote": "H619A | one roll of 5m"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://community.govee.com/support/faqs/specs"
+     ],
+     "notes": "Govee spec table: 24V/1A adapter, 120 LEDs. No lumen figure published; adapter rating is not the strip power."
+    },
+    {
+     "key": "govee_h619c",
+     "name": "Govee RGBIC LED Strip Lights 10 m (H619C)",
+     "model_numbers": [
+      "H619C"
+     ],
+     "ha_identifiers": [
+      "H619C"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": {
+      "value": 10,
+      "source": "https://community.govee.com/support/faqs/specs",
+      "quote": "H619C | one roll of 10m"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://community.govee.com/support/faqs/specs"
+     ],
+     "notes": "Govee spec table: 24V/1.5A adapter, 240 LEDs. No lumen figure published."
+    },
+    {
+     "key": "govee_h6143",
+     "name": "Govee RGBIC LED Strip Lights 5 m (H6143)",
+     "model_numbers": [
+      "H6143"
+     ],
+     "ha_identifiers": [
+      "H6143"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://community.govee.com/support/faqs/specs",
+      "quote": "H6143 | one roll of 5m"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://community.govee.com/support/faqs/specs"
+     ],
+     "notes": "Govee spec table: 12V/2A adapter, 150 LEDs. No lumen figure published."
+    },
+    {
+     "key": "govee_h61a0",
+     "name": "Govee Neon Rope Light 3 m (H61A0)",
+     "model_numbers": [
+      "H61A0"
+     ],
+     "ha_identifiers": [
+      "H61A0"
+     ],
+     "technology": "wifi",
+     "kind": "rope",
+     "led_type": null,
+     "base": null,
+     "length_m": {
+      "value": 3,
+      "source": "https://ca.govee.com/products/refurbished-govee-neon-led-strip-light",
+      "quote": "H61A0(10FT/3M)"
+     },
+     "lumens": null,
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://ca.govee.com/products/refurbished-govee-neon-led-strip-light"
+     ],
+     "notes": "Identification only. Sibling references H61A1 (2 m) and H61A2 (5 m) are different products."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "wiz",
+   "manufacturer": "WiZ (Signify)",
+   "models": [
+    {
+     "key": "wiz_a60_e27_color_806",
+     "name": "WiZ Wi-Fi BLE 60W A60 E27 Full colour 806 lm",
+     "model_numbers": [
+      "8720169072299"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169072299",
+      "quote": "Rated luminous flux: 806 lm"
+     },
+     "watts": {
+      "value": 8.5,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169072299",
+      "quote": "Rated power: 8.5 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169072299",
+      "quote": "Colour temperature: 2200-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169072299",
+      "quote": "Colour temperature: 2200-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169072299",
+      "quote": "Dimmable: Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/sbidy/pywizlight/master/pywizlight/bulblibrary.py"
+     ],
+     "notes": "Official Signify leaflet. Home Assistant's WiZ integration reports a module name (e.g. ESP01_SHRGB_03) that does not identify the commercial product: choose the model manually."
+    },
+    {
+     "key": "wiz_a60_e27_tw_806",
+     "name": "WiZ Wi-Fi BLE 60W A60 E27 Tunable white 806 lm (Matter)",
+     "model_numbers": [
+      "8720169076945"
+     ],
+     "ha_identifiers": [],
+     "technology": "matter_wifi",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169076945",
+      "quote": "Rated luminous flux: 806 lm"
+     },
+     "watts": {
+      "value": 8,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169076945",
+      "quote": "Rated power: 8 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169076945",
+      "quote": "Colour temperature: 2700-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169076945",
+      "quote": "Colour temperature: 2700-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.assets.signify.com/is/content/Signify/GB.en_GB.8720169076945",
+      "quote": "Dimmable: Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Matter-certified, Wi-Fi 2.4 GHz."
+    },
+    {
+     "key": "wiz_a19_e26_color_800",
+     "name": "WiZ 8.8A19 Wi-Fi BLE Color (A19, 800 lm)",
+     "model_numbers": [
+      "046677604622"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 800,
+      "source": "https://www.assets.signify.com/is/content/Signify/US.en_US.046677604622",
+      "quote": "Rated luminous flux: 800 lm"
+     },
+     "watts": {
+      "value": 8.8,
+      "source": "https://www.assets.signify.com/is/content/Signify/US.en_US.046677604622",
+      "quote": "Rated power: 8.8 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.assets.signify.com/is/content/Signify/US.en_US.046677604622",
+      "quote": "Color temperature: 2200-6500 (RGB)"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.assets.signify.com/is/content/Signify/US.en_US.046677604622",
+      "quote": "Color temperature: 2200-6500 (RGB)"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.assets.signify.com/is/content/Signify/US.en_US.046677604622",
+      "quote": "Dimmable: Wireless Dim"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "US leaflet, CRI 90. Base not stated in the leaflet (A19 US products are normally E26): left unknown."
+    },
+    {
+     "key": "wiz_gu10_color",
+     "name": "WiZ Wi-Fi BLE 50W GU10 Full colour 345 lm (Matter)",
+     "model_numbers": [
+      "8720169076761"
+     ],
+     "ha_identifiers": [],
+     "technology": "matter_wifi",
+     "kind": "spot",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 345,
+      "source": "https://www.assets.signify.com/is/content/Signify/AU.en_AU.8720169076761",
+      "quote": "Rated luminous flux: 345 lm"
+     },
+     "watts": {
+      "value": 4.7,
+      "source": "https://www.assets.signify.com/is/content/Signify/AU.en_AU.8720169076761",
+      "quote": "Rated power: 4.7 W"
+     },
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.assets.signify.com/is/content/Signify/AU.en_AU.8720169076761",
+      "quote": "Color temperature: 2200-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.assets.signify.com/is/content/Signify/AU.en_AU.8720169076761",
+      "quote": "Color temperature: 2200-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.assets.signify.com/is/content/Signify/AU.en_AU.8720169076761",
+      "quote": "Dimmable: Yes"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Beam angle 36°, Matter-certified, 220-240 V."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "nanoleaf",
+   "manufacturer": "Nanoleaf",
+   "models": [
+    {
+     "key": "nanoleaf_essentials_a60_e27",
+     "name": "Nanoleaf Essentials Smart Bulb A60 E27 (Thread/Bluetooth)",
+     "model_numbers": [
+      "NL45-0800WT240E27",
+      "NL45"
+     ],
+     "ha_identifiers": [],
+     "technology": "thread",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Bulbs_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Average Brightness 806 lumens",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 9,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Bulbs_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Wattage 9W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Bulbs_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Color Temperature 2700 – 6500K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Bulbs_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Color Temperature 2700 – 6500K",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Bulbs_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Dimming Range 1% - 100%, resolution at 0.1%",
+      "confidence": "official"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Bulbs_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Dimming Range 1% - 100%",
+      "confidence": "official"
+     },
+     "identifier_sources": [
+      "https://www.scan.co.uk/products/nanoleaf-essentials-smart-bulb-e27-edison-806-lumens-9-watts-25000-hour-lifespan-16mplus-colours-nan"
+     ],
+     "notes": "Nanoleaf's spec sheet (on its Shopify CDN) gives 806 lm average and 1100 lm maximum brightness; the average value is used. Original Essentials (Bluetooth/Thread); the newer Matter Essentials may differ. Part number from a retailer."
+    },
+    {
+     "key": "nanoleaf_essentials_lightstrip",
+     "name": "Nanoleaf Essentials Lightstrip Starter Kit 2 m (Thread/Bluetooth)",
+     "model_numbers": [
+      "NL55-0003LS-2M",
+      "NL55"
+     ],
+     "ha_identifiers": [],
+     "technology": "thread",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 2,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Wattage 23 W for 2M",
+      "confidence": "official"
+     },
+     "lumens": {
+      "value": 2000,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Average Brightness 2000 lumens",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 23,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Wattage 23 W for 2M",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Color Temperature 2700 – 6500K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Color Temperature 2700 – 6500K",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Dimming Range 1% - 100%, resolution at 0.1%",
+      "confidence": "official"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Essentials_-_Lightstrips_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Dimming Range 1% - 100%",
+      "confidence": "official"
+     },
+     "identifier_sources": [
+      "https://www.adorama.com/nl550003ls2m.html"
+     ],
+     "notes": "Flux for the 2 m starter kit (max 2200 lm, 21 LEDs per metre). Original non-Matter strip."
+    },
+    {
+     "key": "nanoleaf_shapes_hexagons",
+     "name": "Nanoleaf Shapes Hexagons (per panel)",
+     "model_numbers": [
+      "NL42"
+     ],
+     "ha_identifiers": [
+      "NL42"
+     ],
+     "technology": "wifi",
+     "kind": "panel",
+     "led_type": "rgbw",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 100,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Shapes_-_Hexagons_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Luminous Flux per Panel 100 lumens",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 2,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Shapes_-_Hexagons_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Energy Consumption per Panel 2W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 1200,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Shapes_-_Hexagons_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Color Temperature 1200K - 6500K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Shapes_-_Hexagons_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Color Temperature 1200K - 6500K",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Shapes_-_Hexagons_-_SKUs_spec_sheet_EN.pdf",
+      "quote": "Dimmability Yes",
+      "confidence": "official"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.adorama.com/nl420001hx3p.html"
+     ],
+     "notes": "Lumens and watts are PER PANEL: multiply by the number of panels (correct the value for your installation). 'NL42' as the model reported by Home Assistant is unverified."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "lifx",
+   "manufacturer": "LIFX",
+   "models": [
+    {
+     "key": "lifx_color_a19_1100",
+     "name": "LIFX A19 Smart Light (HomeKit, 1100 lm)",
+     "model_numbers": [
+      "LHLA19E26CA"
+     ],
+     "ha_identifiers": [
+      "LIFX A19",
+      "LIFX Color A19",
+      "LIFX Color A19 1100lm",
+      "LIFX Color"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://www.lifx.com/products/lifx-color-a19-smart-light-homekit",
+      "quote": "1100 lumens"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://www.lifx.com/products/lifx-color-a19-smart-light-homekit",
+      "quote": "1500K–9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://www.lifx.com/products/lifx-color-a19-smart-light-homekit",
+      "quote": "1500K–9000K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.lifx.com/products/lifx-color-a19-smart-light-homekit",
+      "quote": "dimming from 1 to 100%"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.lifx.com/products/lifx-color-a19-smart-light-homekit",
+      "quote": "dimming from 1 to 100%"
+     },
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/LIFX/products/master/products.json"
+     ],
+     "notes": "E26, Wi-Fi, no Matter. Wattage not published (only '75W equivalent'). HA names vary by LIFX product id; exact PID of this SKU not confirmed, older PIDs list 2500-9000K: Home Assistant's reported range is used for control."
+    },
+    {
+     "key": "lifx_supercolor_a19_800",
+     "name": "LIFX SuperColor Smart Light 800 lm (A19)",
+     "model_numbers": [
+      "L3A19LC08E26US"
+     ],
+     "ha_identifiers": [
+      "LIFX Color 800"
+     ],
+     "technology": "matter_wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E26",
+     "length_m": null,
+     "lumens": {
+      "value": 800,
+      "source": "https://www.lifx.com/products/lifx-mini",
+      "quote": "800 lumens"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://www.lifx.com/products/lifx-mini",
+      "quote": "1500K–9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://www.lifx.com/products/lifx-mini",
+      "quote": "1500K–9000K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.lifx.com/products/lifx-mini",
+      "quote": "1% to 100%"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.lifx.com/products/lifx-mini",
+      "quote": "1% to 100%"
+     },
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/LIFX/products/master/products.json"
+     ],
+     "notes": "E26, Wi-Fi 2.4 GHz + Matter. Wattage not published. HA identifier mapping is best-effort (generic LIFX names shared with other bulbs were not attached)."
+    },
+    {
+     "key": "lifx_supercolor_lightstrip_80",
+     "name": "LIFX SuperColor 80\" Lightstrip Kit - 1400 lm",
+     "model_numbers": [
+      "LZ3SK2MCA"
+     ],
+     "ha_identifiers": [
+      "LIFX Z"
+     ],
+     "technology": "matter_wifi",
+     "kind": "strip",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": {
+      "value": 2.03,
+      "source": "https://www.lifx.com/products/lightstrip-80-kit",
+      "quote": "80\" (6.6ft)"
+     },
+     "lumens": {
+      "value": 1400,
+      "source": "https://www.lifx.com/products/lightstrip-80-kit",
+      "quote": "1400 lumens (210 lumens per ft)"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 1500,
+      "source": "https://www.lifx.com/products/lightstrip-80-kit",
+      "quote": "1500K – 9000K"
+     },
+     "ct_max_k": {
+      "value": 9000,
+      "source": "https://www.lifx.com/products/lightstrip-80-kit",
+      "quote": "1500K – 9000K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/LIFX/products/master/products.json"
+     ],
+     "notes": "16 zones. Flux is for the 80\" kit (210 lm/ft). 'LIFX Z' is the multizone product name shared by several strip generations."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "yeelight",
+   "manufacturer": "Yeelight",
+   "models": [
+    {
+     "key": "yeelight_bulb_1s_color",
+     "name": "Yeelight Smart LED Bulb 1S (Color)",
+     "model_numbers": [
+      "YLDP13YL"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 800,
+      "source": "https://en.yeelight.com/product/smart-led-bulb-1s-color/",
+      "quote": "Yeelight Smart LED Bulb 1S achieves 800 lumen of luminous flux with only 8.5W"
+     },
+     "watts": {
+      "value": 8.5,
+      "source": "https://en.yeelight.com/product/smart-led-bulb-1s-color/",
+      "quote": "Nominell effekt ... 8.5W"
+     },
+     "ct_min_k": {
+      "value": 1700,
+      "source": "https://en.yeelight.com/product/smart-led-bulb-1s-color/",
+      "quote": "Färgtemperatur ... 1700K-6500K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://en.yeelight.com/product/smart-led-bulb-1s-color/",
+      "quote": "Färgtemperatur ... 1700K-6500K"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Home Assistant's Yeelight model strings (color1/color2/color4/color5) are not mapped to commercial products by any official source: choose this model manually."
+    },
+    {
+     "key": "yeelight_bulb_w3_color",
+     "name": "Yeelight Smart LED Bulb W3 (Multicolor)",
+     "model_numbers": [
+      "YLDP005"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 900,
+      "source": "https://en.yeelight.com/product/smart-led-bulb-w3-multicolor/",
+      "quote": "Increased Brightness to 900lm. Dimmable and Adjustable Color Temperature."
+     },
+     "watts": null,
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://en.yeelight.com/product/smart-led-bulb-w3-multicolor/",
+      "quote": "Dimmable and Adjustable Color Temperature."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Official parameter table empty; YLDP005 taken from the official page's image file name (weak). Wattage/CT only found on retailer pages: not included."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "tplink_tapo",
+   "manufacturer": "TP-Link (Tapo)",
+   "models": [
+    {
+     "key": "tplink_tapo_l530e",
+     "name": "Tapo L530E Smart Wi-Fi Light Bulb, Multicolor",
+     "model_numbers": [
+      "L530E"
+     ],
+     "ha_identifiers": [
+      "L530E",
+      "L530"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l530e/",
+      "quote": "806 Lumens"
+     },
+     "watts": {
+      "value": 8.3,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l530e/",
+      "quote": "Max. Power Consumption 8.3 W"
+     },
+     "ct_min_k": {
+      "value": 2500,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l530e/",
+      "quote": "Color Temperature Range 2500-6500 K"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l530e/",
+      "quote": "Color Temperature Range 2500-6500 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l530e/",
+      "quote": "has a dimming range from 1% to 100%"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l530e/",
+      "quote": "has a dimming range from 1% to 100%"
+     },
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/python-kasa/python-kasa/master/SUPPORTED.md"
+     ],
+     "notes": "UK page: Tapo L530E V3, E27. tapo.com v2 page gives 'Input Power (Actual power draw in Watts): 9 W'; US/KR/JP versions are E26. Variants L530B / L530EA exist."
+    },
+    {
+     "key": "tplink_tapo_l510e",
+     "name": "Tapo L510E Smart Wi-Fi Light Bulb, Dimmable",
+     "model_numbers": [
+      "L510E"
+     ],
+     "ha_identifiers": [
+      "L510E"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "white",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l510e/",
+      "quote": "Brightness 806 Lumens"
+     },
+     "watts": {
+      "value": 8.3,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l510e/",
+      "quote": "Max. Power Consumption 8.3 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l510e/",
+      "quote": "Color Temperature Range 2700 K"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l510e/",
+      "quote": "Color Temperature Range 2700 K"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l510e/",
+      "quote": "Dimmable Yes (via app and cloud only)"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/python-kasa/python-kasa/master/SUPPORTED.md"
+     ],
+     "notes": "Fixed 2700 K. Variant L510B exists."
+    },
+    {
+     "key": "tplink_tapo_l900_5",
+     "name": "Tapo L900-5 Smart Wi-Fi Light Strip (5 m)",
+     "model_numbers": [
+      "L900-5"
+     ],
+     "ha_identifiers": [
+      "L900-5",
+      "L900"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgb",
+     "base": null,
+     "length_m": {
+      "value": 5.0,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l900-5/",
+      "quote": "Product dimensions 5000×10×1.6 mm"
+     },
+     "lumens": null,
+     "watts": {
+      "value": 13.5,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l900-5/",
+      "quote": "13.5 W"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l900-5/",
+      "quote": "1%-100% (via app and cloud only)"
+     },
+     "min_brightness_pct": {
+      "value": 1,
+      "source": "https://www.tp-link.com/uk/home-networking/smart-bulb/tapo-l900-5/",
+      "quote": "1%-100% (via app and cloud only)"
+     },
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/python-kasa/python-kasa/master/SUPPORTED.md"
+     ],
+     "notes": "Cuttable. Brightness only given in mcd; the EU product sheet gives 120 lm for the whole L900 family with inconsistent power values, so lumens are left unknown. White channel not documented."
+    }
+   ]
+  },
+  {
+   "manufacturer_key": "ledvance",
+   "manufacturer": "LEDVANCE (OSRAM SMART+)",
+   "models": [
+    {
+     "key": "ledvance_smart_zb_classic_a60_rgbw_e27",
+     "name": "SMART+ ZB Classic A60 Multicolour 9 W E27 (Zigbee)",
+     "model_numbers": [
+      "4058075208391"
+     ],
+     "ha_identifiers": [
+      "A60S RGBW",
+      "4058075208391"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "rgbw",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://elektrikstore.hu/shop_ordered/43788/pic/Adatlap/Ledvance/LEDVANCE_4058075208391.pdf",
+      "quote": "Rated luminous flux 806 lm",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 9.0,
+      "source": "https://elektrikstore.hu/shop_ordered/43788/pic/Adatlap/Ledvance/LEDVANCE_4058075208391.pdf",
+      "quote": "Nominal wattage 9.00 W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://elektrikstore.hu/shop_ordered/43788/pic/Adatlap/Ledvance/LEDVANCE_4058075208391.pdf",
+      "quote": "Adjustable color temperature 2700…6500 K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://elektrikstore.hu/shop_ordered/43788/pic/Adatlap/Ledvance/LEDVANCE_4058075208391.pdf",
+      "quote": "Adjustable color temperature 2700…6500 K",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://elektrikstore.hu/shop_ordered/43788/pic/Adatlap/Ledvance/LEDVANCE_4058075208391.pdf",
+      "quote": "Dimmable Yes",
+      "confidence": "official"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/4058075208391.html"
+     ],
+     "notes": "Official LEDVANCE GmbH datasheet (2021) mirrored by a retailer (ledvance.com blocks automated access). Zigbee model 'A60S RGBW'. 'Classic A60 RGBW' is an older, different OSRAM product."
+    },
+    {
+     "key": "ledvance_smart_zb_a60_tw_e27",
+     "name": "SMART+ ZB Classic A60 Tunable White 9 W E27 (Zigbee)",
+     "model_numbers": [
+      "4058075729001"
+     ],
+     "ha_identifiers": [
+      "A60 TW T",
+      "4058075729001"
+     ],
+     "technology": "zigbee",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "E27",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://res.cloudinary.com/evoleska/image/upload/v1706531615/jot1rm0mxngzxhsk21ig.pdf",
+      "quote": "Nominal luminous flux 806 lm",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 9.0,
+      "source": "https://res.cloudinary.com/evoleska/image/upload/v1706531615/jot1rm0mxngzxhsk21ig.pdf",
+      "quote": "Nominal wattage 9W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://res.cloudinary.com/evoleska/image/upload/v1706531615/jot1rm0mxngzxhsk21ig.pdf",
+      "quote": "Adjustable color temperature 2700…6500 K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://res.cloudinary.com/evoleska/image/upload/v1706531615/jot1rm0mxngzxhsk21ig.pdf",
+      "quote": "Adjustable color temperature 2700…6500 K",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://res.cloudinary.com/evoleska/image/upload/v1706531615/jot1rm0mxngzxhsk21ig.pdf",
+      "quote": "Dimmable Yes",
+      "confidence": "official"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.zigbee2mqtt.io/devices/4058075729001.html"
+     ],
+     "notes": "Official LEDVANCE datasheet mirrored on a third-party host. Zigbee model 'A60 TW T'. 'Classic A60 TW' is an older OSRAM product."
+    },
+    {
+     "key": "ledvance_smart_wifi_classic60_tw_b22d",
+     "name": "SMART+ WiFi Classic 60 Tunable White 9 W B22d",
+     "model_numbers": [
+      "4058075515642"
+     ],
+     "ha_identifiers": [],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "white_ambiance",
+     "base": "B22d",
+     "length_m": null,
+     "lumens": {
+      "value": 806,
+      "source": "https://www.farnell.com/datasheets/3688068.pdf",
+      "quote": "Nominal luminous flux 806 lm",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 9.0,
+      "source": "https://www.farnell.com/datasheets/3688068.pdf",
+      "quote": "Nominal wattage 9W",
+      "confidence": "official"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.farnell.com/datasheets/3688068.pdf",
+      "quote": "Adjustable color temperature 2700…6500 K",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.farnell.com/datasheets/3688068.pdf",
+      "quote": "Adjustable color temperature 2700…6500 K",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.farnell.com/datasheets/3688068.pdf",
+      "quote": "Dimmable Yes",
+      "confidence": "official"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [],
+     "notes": "Official LEDVANCE GmbH datasheet (2022) mirrored on farnell.com. Tuya-based Wi-Fi: no Home Assistant model string documented, choose manually."
+    }
+   ]
+  }
+ ]
+}

@@ -42,6 +42,7 @@ from .const import (
     DOMAIN,
     MAX_BRIDGED_ACCESSORIES,
 )
+from .device_flow import DeviceOptionsMixin
 from .helpers import capabilities_table, native_homekit_conflicts
 
 CONF_LIGHT = "light"
@@ -143,7 +144,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, OptionsFlow):
+class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, OptionsFlow):
     """Manage a bridge."""
 
     def __init__(self) -> None:
@@ -160,7 +161,14 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, OptionsFlow):
         """Main menu."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["overview", "entities", "light", "adaptive_brightness", "settings"],
+            menu_options=[
+                "overview",
+                "entities",
+                "light",
+                "adaptive_brightness",
+                "devices",
+                "settings",
+            ],
         )
 
     async def async_step_overview(

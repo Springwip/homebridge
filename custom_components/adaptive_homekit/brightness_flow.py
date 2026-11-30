@@ -24,6 +24,7 @@ from .brightness_profiles import (
     AUTOMATIONS_IGNORE,
     AUTOMATIONS_SUSPEND,
     C_ENABLED,
+    C_FUNCTIONS,
     C_GLOBAL,
     C_LIGHTS,
     C_ROOMS,
@@ -34,17 +35,23 @@ from .brightness_profiles import (
     E_THRESHOLD,
     ENGINE_DEFAULTS,
     F_AREA,
+    F_CALIBRATION,
+    F_CALIBRATION_FACTOR,
     F_CONTINUOUS,
     F_CURVE,
     F_ENABLED,
     F_FACTOR,
+    F_FUNCTION,
     F_MAX,
     F_MIN,
     F_ON_TURN_ON,
+    F_REFERENCE_LUMENS,
     F_RESUME_ON_TURN_ON,
     F_SUSPEND_MINUTES,
     F_TRANSITION,
     F_TURN_ON_TRANSITION,
+    FUNCTIONS,
+    LEVEL_FUNCTION,
     LEVEL_GLOBAL,
     PROFILE_DEFAULTS,
     default_config,
@@ -53,6 +60,7 @@ from .brightness_profiles import (
     resolve_profile,
 )
 from .const import CONF_ADAPTIVE_BRIGHTNESS, CONF_ENTITIES, DOMAIN
+from .device_library import get_library
 
 K_POINTS = "points"
 K_PREVIEW = "preview"
@@ -61,8 +69,17 @@ K_CUSTOM_CURVE = "custom_curve"
 K_ROOM = "room"
 K_LIGHT = "light"
 INHERIT, ON, OFF = "inherit", "on", "off"
-TRISTATE_FIELDS = (F_ENABLED, F_ON_TURN_ON, F_CONTINUOUS)
-OPTIONAL_NUMBERS = (F_MIN, F_MAX, F_TRANSITION, F_TURN_ON_TRANSITION, F_SUSPEND_MINUTES)
+TRISTATE_FIELDS = (F_ENABLED, F_ON_TURN_ON, F_CONTINUOUS, F_CALIBRATION)
+OPTIONAL_NUMBERS = (
+    F_MIN,
+    F_MAX,
+    F_TRANSITION,
+    F_TURN_ON_TRANSITION,
+    F_SUSPEND_MINUTES,
+    F_REFERENCE_LUMENS,
+)
+K_FUNCTION = "function_profile"
+FUNCTION_NONE = "none"
 
 TRISTATE = selector.SelectSelector(
     selector.SelectSelectorConfig(
@@ -95,6 +112,7 @@ NUMBER_SELECTORS = {
     F_TRANSITION: SECONDS,
     F_TURN_ON_TRANSITION: SECONDS,
     F_SUSPEND_MINUTES: MINUTES,
+    F_REFERENCE_LUMENS: _number(10, 20000, 10, "lm"),
 }
 
 
@@ -112,13 +130,14 @@ class BrightnessOptionsMixin:
     _ab_room: str | None = None
     _ab_light: str | None = None
     _ab_draft: str | None = None
+    _ab_function: str = "ceiling"
 
     # ----------------------------------------------------------------- helpers
 
     def _ab_config(self) -> dict[str, Any]:
         stored = self.config_entry.options.get(CONF_ADAPTIVE_BRIGHTNESS)  # type: ignore[attr-defined]
         config = copy.deepcopy(stored) if stored else default_config()
-        for key in (C_GLOBAL, C_ROOMS, C_LIGHTS):
+        for key in (C_GLOBAL, C_ROOMS, C_FUNCTIONS, C_LIGHTS):
             config.setdefault(key, {})
         return config
 
@@ -212,7 +231,14 @@ class BrightnessOptionsMixin:
         """Adaptive Brightness menu."""
         return self.async_show_menu(  # type: ignore[attr-defined]
             step_id="adaptive_brightness",
-            menu_options=["ab_overview", "ab_global", "ab_curve", "ab_rooms", "ab_lights"],
+            menu_options=[
+                "ab_overview",
+                "ab_global",
+                "ab_curve",
+                "ab_rooms",
+                "ab_functions",
+                "ab_lights",
+            ],
         )
 
     # ---------------------------------------------------------------- overview
@@ -322,6 +348,10 @@ class BrightnessOptionsMixin:
             vol.Required(E_MAX_STEP, default=current[E_MAX_STEP]): _number(1, 100, 1, "%"),
             vol.Required(F_SUSPEND_MINUTES, default=current[F_SUSPEND_MINUTES]): MINUTES,
             vol.Required(F_RESUME_ON_TURN_ON, default=current[F_RESUME_ON_TURN_ON]): bool,
+            vol.Required(F_CALIBRATION, default=current[F_CALIBRATION]): bool,
+            vol.Required(F_REFERENCE_LUMENS, default=current[F_REFERENCE_LUMENS]): (
+                NUMBER_SELECTORS[F_REFERENCE_LUMENS]
+            ),
             vol.Required(E_AUTOMATIONS, default=current[E_AUTOMATIONS]): automations,
         }
         return self.async_show_form(  # type: ignore[attr-defined]
@@ -528,6 +558,16 @@ class BrightnessOptionsMixin:
                 partial[F_AREA] = area
             else:
                 partial.pop(F_AREA, None)
+            function = user_input.get(F_FUNCTION, FUNCTION_NONE)
+            if function and function != FUNCTION_NONE:
+                partial[F_FUNCTION] = function
+            else:
+                partial.pop(F_FUNCTION, None)
+            calibration = user_input.get(F_CALIBRATION_FACTOR, DEFAULT_FACTOR)
+            if calibration in (None, "") or float(calibration) == DEFAULT_FACTOR:
+                partial.pop(F_CALIBRATION_FACTOR, None)
+            else:
+                partial[F_CALIBRATION_FACTOR] = float(calibration)
             factor = user_input.get(F_FACTOR, DEFAULT_FACTOR)
             if factor in (None, "") or float(factor) == DEFAULT_FACTOR:
                 partial.pop(F_FACTOR, None)
@@ -550,15 +590,24 @@ class BrightnessOptionsMixin:
             config[C_LIGHTS][entity_id] = partial  # preview only
         area_id, source = self._area_of(entity_id, config)
         effective = resolve_profile(config, entity_id, area_id)
-        target = effective.target(dt_util.now())
+        library = get_library(self.hass)  # type: ignore[attr-defined]
+        hardware = library.limits(entity_id) if library else None
+        white = library.white_mode(entity_id) if library else True
+        target = effective.target(dt_util.as_local(dt_util.now()), hardware, white)
         points = (user_input.get(K_POINTS) if user_input else None) or effective.curve.format()
         schema: dict[Any, Any] = {
             vol.Optional(F_AREA, description={"suggested_value": partial.get(F_AREA)}): (
                 selector.AreaSelector()
             ),
+            vol.Required(F_FUNCTION, default=partial.get(F_FUNCTION, FUNCTION_NONE)): (
+                self._function_selector(with_none=True)
+            ),
             vol.Required(F_FACTOR, default=partial.get(F_FACTOR, DEFAULT_FACTOR)): _number(
                 0.05, 4, 0.05, "×"
             ),
+            vol.Required(
+                F_CALIBRATION_FACTOR, default=partial.get(F_CALIBRATION_FACTOR, DEFAULT_FACTOR)
+            ): _number(0.1, 4, 0.05, "×"),
         }
         schema.update(self._partial_schema(partial))
         schema[vol.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
@@ -576,10 +625,7 @@ class BrightnessOptionsMixin:
                 + (self._t("manual") if source == "manual" else ""),
                 "custom": self._t("yes" if has_custom_settings(partial, light=True) else "no"),
                 "curve_source": self._t(effective.sources[F_CURVE]),
-                "target": (
-                    f"{target.curve:.0f} % × {target.factor:g} → {target.final} %"
-                    f" (limits {effective.min_brightness:g}–{effective.max_brightness:g} %)"
-                ),
+                "target": _target_text(target, effective),
                 "chart": self._chart(
                     self._safe_curve(points, effective.curve),
                     effective.min_brightness,
@@ -589,3 +635,92 @@ class BrightnessOptionsMixin:
                 "global": LEVEL_GLOBAL,
             },
         )
+
+    # ---------------------------------------------------------------- functions
+
+    def _function_selector(self, with_none: bool = False) -> selector.SelectSelector:
+        options = ([FUNCTION_NONE] if with_none else []) + list(FUNCTIONS)
+        return selector.SelectSelector(
+            selector.SelectSelectorConfig(options=options, translation_key="function")
+        )
+
+    async def async_step_ab_functions(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Functional profiles (ceiling light, reading lamp, LED strip…)."""
+        if user_input is not None:
+            self._ab_function = user_input[K_FUNCTION]
+            return await self.async_step_ab_function()
+        config = self._ab_config()
+        lines = []
+        for function in FUNCTIONS:
+            names = [
+                self._light_name(entity_id)
+                for entity_id in self._ab_lights()
+                if (config[C_LIGHTS].get(entity_id) or {}).get(F_FUNCTION) == function
+            ]
+            partial = config[C_FUNCTIONS].get(function)
+            custom = bool(overrides(partial)) or (partial or {}).get(F_FACTOR) not in (None, 1)
+            lines.append(
+                self._t(
+                    "function_line",
+                    name=self._t(f"fn_{function}"),
+                    profile=self._t(LEVEL_FUNCTION if custom else "room_profile_global"),
+                    lights=", ".join(names) or self._t("no_light"),
+                )
+            )
+        return self.async_show_form(  # type: ignore[attr-defined]
+            step_id="ab_functions",
+            data_schema=vol.Schema({vol.Required(K_FUNCTION): self._function_selector()}),
+            description_placeholders={"functions": "\n".join(lines)},
+        )
+
+    async def async_step_ab_function(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Profile of one function (factor, limits, transitions…)."""
+        function = self._ab_function
+        config = self._ab_config()
+        partial = dict(config[C_FUNCTIONS].get(function) or {})
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get(K_RESET):
+                config[C_FUNCTIONS].pop(function, None)
+                return self._ab_save(config)
+            self._apply_partial(partial, user_input)
+            factor = user_input.get(F_FACTOR, DEFAULT_FACTOR)
+            if factor in (None, "") or float(factor) == DEFAULT_FACTOR:
+                partial.pop(F_FACTOR, None)
+            else:
+                partial[F_FACTOR] = float(factor)
+            if partial.get(F_MIN, 0) > partial.get(F_MAX, 100):
+                errors["base"] = "invalid_range"
+            else:
+                if partial:
+                    config[C_FUNCTIONS][function] = partial
+                else:
+                    config[C_FUNCTIONS].pop(function, None)
+                return self._ab_save(config)
+        schema: dict[Any, Any] = {
+            vol.Required(F_FACTOR, default=partial.get(F_FACTOR, DEFAULT_FACTOR)): _number(
+                0.05, 4, 0.05, "×"
+            ),
+        }
+        schema.update(self._partial_schema(partial))
+        schema[vol.Optional(K_RESET, default=False)] = bool
+        return self.async_show_form(  # type: ignore[attr-defined]
+            step_id="ab_function",
+            data_schema=vol.Schema(schema),
+            errors=errors,
+            description_placeholders={"function": self._t(f"fn_{function}")},
+        )
+
+
+def _target_text(target: Any, effective: Any) -> str:
+    """Every step of the computation, for the light form."""
+    text = f"{target.curve:.0f} % × {target.factor:g} → {target.final} %"
+    if target.estimated_lumens is not None:
+        text += f" ≈ {target.estimated_lumens:g} lm"
+    if target.notes:
+        text += f" ({', '.join(target.notes)})"
+    return text + f" — limits {effective.min_brightness:g}–{effective.max_brightness:g} %"

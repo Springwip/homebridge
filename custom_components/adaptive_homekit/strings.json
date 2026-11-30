@@ -32,7 +32,8 @@
           "entities": "Select lights",
           "light": "Settings of one light",
           "settings": "Bridge settings",
-          "adaptive_brightness": "Adaptive Brightness"
+          "adaptive_brightness": "Adaptive Brightness",
+          "devices": "Device Intelligence (hardware)"
         }
       },
       "overview": {
@@ -88,7 +89,8 @@
           "ab_global": "Global profile and engine",
           "ab_curve": "Global curve",
           "ab_rooms": "Rooms",
-          "ab_lights": "Individual lights"
+          "ab_lights": "Individual lights",
+          "ab_functions": "Functions (ceiling light, reading lamp…)"
         }
       },
       "ab_overview": {
@@ -111,11 +113,14 @@
           "max_step": "Maximum change per evaluation (lights without native transitions)",
           "suspend_minutes": "Suspension after a manual change",
           "resume_on_turn_on": "Resume at the next turn on",
-          "automations": "Brightness set by automations, scripts or scenes"
+          "automations": "Brightness set by automations, scripts or scenes",
+          "calibration": "Lumen calibration",
+          "reference_lumens": "Reference flux (100 % of the curve)"
         },
         "data_description": {
           "min_brightness": "Profile preference, not a hardware limit. Adaptive Brightness never turns a light off.",
-          "suspend_minutes": "0 disables the suspension (not recommended)."
+          "suspend_minutes": "0 disables the suspension (not recommended).",
+          "calibration": "Read the curve as a share of the reference flux and convert it for each light from its documented lumens (approximation: linear dimming). Lights without lumen data are not calibrated."
         }
       },
       "ab_curve": {
@@ -149,7 +154,9 @@
           "custom_curve": "Use its own curve",
           "points": "Curve points (one 'HH:MM brightness' per line)",
           "preview": "Preview only (do not save)",
-          "reset": "Restore inheritance (delete these settings)"
+          "reset": "Restore inheritance (delete these settings)",
+          "calibration": "Lumen calibration",
+          "reference_lumens": "Reference flux"
         }
       },
       "ab_lights": {
@@ -176,7 +183,78 @@
           "preview": "Preview only (do not save)",
           "reset": "Restore inheritance (delete these settings)",
           "area_id": "Room (empty: automatic from Home Assistant)",
-          "factor": "Brightness factor"
+          "factor": "Brightness factor",
+          "function": "Function",
+          "calibration_factor": "Calibration factor (perceived output / documented)",
+          "calibration": "Lumen calibration",
+          "reference_lumens": "Reference flux"
+        }
+      },
+      "ab_functions": {
+        "title": "Functions",
+        "description": "Profiles by function of the light. A light uses: its own settings > its function > its room > global.\n\n{functions}",
+        "data": {
+          "function_profile": "Function to configure"
+        }
+      },
+      "ab_function": {
+        "title": "Function: {function}",
+        "description": "The factor multiplies the curve value for every light with this function (a light's own factor replaces it). Empty fields and “inherit” use the room / global value.",
+        "data": {
+          "factor": "Brightness factor",
+          "enabled": "Adaptive Brightness",
+          "on_turn_on": "Brightness on turn on",
+          "continuous": "Continuous adjustment",
+          "calibration": "Lumen calibration",
+          "min_brightness": "Minimum brightness",
+          "max_brightness": "Maximum brightness",
+          "transition": "Transition of continuous adjustments",
+          "turn_on_transition": "Transition at turn on",
+          "suspend_minutes": "Suspension after a manual change",
+          "reference_lumens": "Reference flux",
+          "reset": "Restore inheritance (delete these settings)"
+        }
+      },
+      "devices": {
+        "title": "Device Intelligence",
+        "description": "Identification of each light from Home Assistant (device registry, integration, attributes) and its characteristics from the local model library, with the source and confidence of every value.",
+        "menu_options": {
+          "device_list": "Lights and their characteristics",
+          "device_settings": "Model library"
+        }
+      },
+      "device_list": {
+        "title": "Lights",
+        "description": "✅ identified · 🟡 probable · ❓ ambiguous (choose) · ⚠️ not identified · ✏️ chosen by you · ✔︎ validated\n\n{devices}",
+        "data": {
+          "device": "Light to review"
+        }
+      },
+      "device": {
+        "title": "{light}",
+        "description": "**Identification:** {status}\n\n{image}\n\n{details}\n\nCorrections apply to this light only and never change your brightness preferences. Fields left empty keep the detected value.",
+        "data": {
+          "lumens": "Luminous flux",
+          "watts": "Power",
+          "ct_min_k": "Warmest white",
+          "ct_max_k": "Coolest white",
+          "min_brightness_pct": "Minimum brightness",
+          "length_m": "Length",
+          "kind": "Type",
+          "led_type": "LED type",
+          "model": "Model",
+          "validated": "Characteristics validated",
+          "mark_unknown": "Mark as unknown",
+          "clear_corrections": "Remove all my corrections",
+          "search_again": "Search again (download the latest library)"
+        }
+      },
+      "device_settings": {
+        "title": "Model library",
+        "description": "Library bundled with the integration: version {bundled}. Downloaded: version {downloaded} ({fetched}). Models known: {models}.\n\nThe download only fetches a static file from the project repository: no model, identifier, serial number or configuration is sent, and models are matched locally. It happens only when a light is not identified (at most once a week) or when you ask for it.",
+        "data": {
+          "online": "Allow downloading the latest library",
+          "refresh_now": "Download now"
         }
       }
     },
@@ -292,6 +370,16 @@
       "options": {
         "suspend": "Respect them: suspend automatic control",
         "ignore": "Keep control (they are overridden at the next adjustment)"
+      }
+    },
+    "function": {
+      "options": {
+        "none": "None",
+        "ceiling": "Ceiling light",
+        "ambient": "Ambient lamp",
+        "reading": "Reading lamp",
+        "led_strip": "LED strip",
+        "indirect": "Indirect lighting"
       }
     }
   }

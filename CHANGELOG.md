@@ -6,6 +6,26 @@ Versions are numbered `x.y`:
 - `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## 0.6
+
+- **Device Intelligence**: lights are identified from Home Assistant's registries, whatever the
+  integration (Hue, ZHA, Zigbee2MQTT, Matter, deCONZ, Govee, WiZ, LIFX, Tapo…). The result is
+  exact, probable, ambiguous (candidates proposed, never chosen arbitrarily) or unknown.
+- Local model library (67 models: Philips Hue, IKEA TRÅDFRI / KAJPLATS / FLOALT, Govee, WiZ,
+  Nanoleaf, LIFX, Yeelight, TP-Link Tapo, Ledvance / OSRAM), each value with its source URL,
+  quote and confidence level; missing values are never estimated.
+- Reported and documented values are merged (user > reported > documentation) and conflicts are
+  shown with both sources.
+- Screens to review lights, choose a model, validate, correct, mark a value as unknown, and
+  search again. Optional privacy-safe download of the latest library (a static file; nothing is
+  sent).
+- Optional lumen calibration (a share of a reference flux converted with documented lumens;
+  approximation clearly labelled), with a per-light calibration factor.
+- Functional profiles (ceiling, ambient, reading, LED strip, indirect): light > function > room >
+  global.
+- Hardware information in the target-brightness sensors and in the diagnostics (no serial
+  numbers).
+
 ## 0.5
 
 - Rooms (completing the room-profile specification):

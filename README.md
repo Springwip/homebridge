@@ -11,8 +11,18 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 * 100 % local: HAP (HomeKit Accessory Protocol) on your network, no Hue or Govee cloud.
 * No additional dependency: uses HAP-python, already used by the built-in HomeKit integration.
 * Driven by Home Assistant events (push), no polling.
+* **Device Intelligence**: only the models in the library are recognised automatically (67 at
+  release); others are described by what Home Assistant reports and can be completed by hand.
+  Some integrations report identifiers that do not name a commercial product (WiZ module names,
+  Yeelight `color4`, LIFX product names shared by several bulbs): the model must then be chosen
+  manually. The library contains no product images (none could be sourced reliably), so the
+  image area is usually empty.
 * **Adaptive Brightness**: brightness that follows a 24 h curve, with profiles per room (Home
   Assistant areas) and per light. Independent from Adaptive Lighting, and coordinated with it.
+* **Device Intelligence**: lights are identified from Home Assistant's registries (manufacturer,
+  model, model ID, firmware, integration). Their documented characteristics (lumens, watts,
+  colour temperature range, LED type…) come from a local, sourced model library. The brightness
+  can then be calibrated on the real light output.
 * User interface available in English and French.
 
 > **What has and has not been verified**: see [Verification status](#verification-status).
@@ -148,9 +158,11 @@ The default curve is 00:00 5 %, 02:00 5 %, 05:00 10 %, 06:00 30 %, 08:00 75 %, 1
 How the target is computed, in this order, applying each step once:
 
 1. value of the effective curve at the current local time;
-2. × the light's factor (e.g. 0.5 for an LED strip, 1.25 for a reading lamp);
-3. limited to the effective profile's minimum and maximum;
-4. limited to what the device accepts (1–100 %).
+2. × the brightness factor (light, otherwise function; e.g. 0.5 for an LED strip, 1.25 for a
+   reading lamp);
+3. limited to the effective profile's minimum and maximum (preferences);
+4. optional lumen calibration (see Device Intelligence);
+5. limited to what the device accepts: its documented minimum, 1–100 %.
 
 A factor above 1.0 makes a light brighter than its room, but never above the effective
 maximum. For example, with a living-room curve at 40 % and a room maximum of 45 %, a reading lamp
@@ -183,6 +195,98 @@ Adaptive Brightness, and brightness changes do not turn Adaptive Lighting off.
 
 The colour temperature depends on brightness in Apple's protocol itself (brighter means cooler).
 That link comes from Adaptive Lighting, not from this integration.
+
+## Device Intelligence (hardware characteristics)
+
+**Configure → Device Intelligence** shows, for every light:
+- what Home Assistant reports: manufacturer, model, model ID, hardware and firmware versions,
+  integration, technology, colour modes, colour temperature range, transitions and effects;
+- the model identified in the **local library** and its documented characteristics: luminous
+  flux, power, efficacy, LED type, kind, base, length for strips, minimum brightness;
+- for **every value**, its source (a link to the manufacturer page or data sheet) and its
+  confidence level.
+
+### Identification
+
+Identification works the same way whatever the integration (Hue, ZHA, Zigbee2MQTT, Matter,
+deCONZ, Govee, WiZ, LIFX, Tapo…). It uses the manufacturer, model and model ID from the device
+registry, never the entity or device name you chose. Each exact reference is a separate model:
+two TRÅDFRI bulbs of the same range never share characteristics unless each is documented.
+
+| Status | Meaning |
+|---|---|
+| ✅ identified | an exact identifier matched a single model |
+| 🟡 probable | a reference was found inside the model string, or the manufacturer was not confirmed |
+| ❓ ambiguous | several models match (e.g. a Hue integration that only reports "Hue color lamp"): **you choose**, nothing is picked arbitrarily |
+| ⚠️ not identified | not in the library: the values reported by Home Assistant are still shown, and you can enter the documented characteristics yourself |
+
+You can choose or change the model, validate the characteristics, correct a value, mark a value
+as **unknown**, or start a new search.
+
+### The model library
+
+The library ships with the integration (`device_library.json`, **67 models**):
+
+| Manufacturer | Models |
+|---|---|
+| Philips Hue / Signify | 17 (E26/E27 bulbs including 2024 generations, GU10, E14 candles, filament, Lightstrip Plus, Gradient, Go, Play) |
+| IKEA | 22 (TRÅDFRI E27/E14/GU10, KAJPLATS Matter-over-Thread, FLOALT panels) |
+| Govee | 10 (bulbs, BR30, floor lamp, Glide Hexa, RGBIC strips, neon rope) |
+| WiZ | 4 · Nanoleaf: 3 · LIFX: 3 · Yeelight: 2 · TP-Link Tapo: 3 · Ledvance / OSRAM: 3 |
+
+- **Every value carries the URL and a verbatim quote of its source.** Manufacturer pages, data
+  sheets and the EU EPREL database (registered by the manufacturer) count as official;
+  retailers and community databases such as zigbee2mqtt.io are labelled as such.
+- **Missing values stay empty.** Nothing is estimated or copied from another model. For example,
+  the FLOALT 60×60 has no lumen value, because it is not documented and the 30×30 figure is not
+  reused. The KAJPLATS GU10 reports "575lm" in its name but is officially rated 470 lm; names
+  are never used as specifications.
+- When Home Assistant and the documentation disagree (e.g. on the colour temperature range),
+  the value Home Assistant reports is used for control, and the conflict is shown with both
+  sources.
+
+**Privacy:** identification is always local. If you allow it (Device Intelligence → Model
+library), the integration can download the latest version of the library from this repository.
+That download is a single request for a static file: no model, identifier, serial number or
+configuration is sent. It happens only when a light is not identified (at most once a week) or
+when you ask for it. Offline, the bundled library is used. Hardware decisions are stored
+separately from your brightness preferences: changing a room or a profile never changes them.
+
+> **Why not search the web from Home Assistant?** Manufacturers publish no API for their data
+> sheets. Reading their web pages automatically would be fragile (pages generated by JavaScript,
+> frequent redesigns) and could attach a value to the wrong product. The research is therefore
+> done when the library is built, with sources and quotes, and the library is updated through the
+> repository.
+
+### Lumen calibration (optional)
+
+The same percentage does not produce the same light on every bulb: 50 % of a 1600 lm bulb is
+about the light of a 800 lm bulb at 100 %. With **lumen calibration** (global, room, function or
+light level), the curve is read as a share of a **reference flux** (800 lm by default) and
+converted for each light from its documented lumens.
+
+For example, with a reference of 806 lm and a curve at 50 %:
+- an 806 lm TRÅDFRI is set to 50 %;
+- a 1055 lm TRÅDFRI is set to 38 %;
+- both give about 403 lm.
+
+- It is an **approximation**, always labelled as such. Light output is assumed proportional to
+  the brightness level (linear dimming), because real dimming curves are not published. Rated
+  lumens are measured in white (usually 2700 K or 4000 K).
+- It is not applied in colour modes, or without lumen data. A light that cannot reach the
+  requested flux is set to 100 % and flagged.
+- For strips and panels, the documented flux is for the documented length or number of panels.
+  Correct it in Device Intelligence if yours differs.
+- An individual **calibration factor** adjusts a light whose perceived output differs from its
+  rating.
+- The estimated flux is shown as "≈ … lm (estimate)", never as a measurement.
+
+### Functions
+
+Configure → Adaptive Brightness → **Functions**: profiles for ceiling lights, ambient lamps,
+reading lamps, LED strips and indirect lighting (brightness factor, limits, transitions…). The
+order of precedence is **light > function > room > global**. A light's own factor replaces the
+function factor; it never multiplies it.
 
 ## Hardware compatibility
 
@@ -321,6 +425,11 @@ custom_components/adaptive_homekit/
   adaptive_brightness.py  per light Adaptive Brightness controller (modes, suspension)
   brightness_flow.py    Adaptive Brightness configuration screens
   curve_svg.py          curve chart (SVG)
+  hardware.py           hardware values with source and confidence, merge rules
+  catalog.py            model library and identification (exact / probable / ambiguous)
+  device_library.py     identification from HA registries, local store, optional download
+  device_library.json   sourced model library (67 models)
+  device_flow.py        Device Intelligence screens
   tlv.py                TLV8 with list support
   accessory.py          Lightbulb accessory ⇄ light entity, adaptive loop, manual change detection
   bridge.py             HAP server, pairing, Home Assistant events

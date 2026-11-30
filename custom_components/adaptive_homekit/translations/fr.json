@@ -32,7 +32,8 @@
           "entities": "Choisir les éclairages",
           "light": "Réglages d'un éclairage",
           "settings": "Réglages du pont",
-          "adaptive_brightness": "Adaptive Brightness"
+          "adaptive_brightness": "Adaptive Brightness",
+          "devices": "Device Intelligence (matériel)"
         }
       },
       "overview": {
@@ -88,7 +89,8 @@
           "ab_global": "Profil global et moteur",
           "ab_curve": "Courbe globale",
           "ab_rooms": "Pièces",
-          "ab_lights": "Ampoules individuelles"
+          "ab_lights": "Ampoules individuelles",
+          "ab_functions": "Fonctions (plafonnier, lampe de lecture…)"
         }
       },
       "ab_overview": {
@@ -111,11 +113,14 @@
           "max_step": "Variation maximale par évaluation (ampoules sans transition native)",
           "suspend_minutes": "Suspension après une modification manuelle",
           "resume_on_turn_on": "Reprendre au prochain allumage",
-          "automations": "Luminosité fixée par une automatisation, un script ou une scène"
+          "automations": "Luminosité fixée par une automatisation, un script ou une scène",
+          "calibration": "Calibration en lumens",
+          "reference_lumens": "Flux de référence (100 % de la courbe)"
         },
         "data_description": {
           "min_brightness": "Préférence du profil, pas une limite matérielle. Adaptive Brightness n'éteint jamais une ampoule.",
-          "suspend_minutes": "0 désactive la suspension (déconseillé)."
+          "suspend_minutes": "0 désactive la suspension (déconseillé).",
+          "calibration": "La courbe est lue comme une part du flux de référence puis convertie pour chaque ampoule d'après ses lumens documentés (approximation : gradation linéaire). Les ampoules sans donnée de lumens ne sont pas calibrées."
         }
       },
       "ab_curve": {
@@ -149,7 +154,9 @@
           "custom_curve": "Utiliser sa propre courbe",
           "points": "Points de la courbe (un « HH:MM luminosité » par ligne)",
           "preview": "Aperçu seulement (ne pas enregistrer)",
-          "reset": "Rétablir l'héritage (supprimer ces réglages)"
+          "reset": "Rétablir l'héritage (supprimer ces réglages)",
+          "calibration": "Calibration en lumens",
+          "reference_lumens": "Flux de référence"
         }
       },
       "ab_lights": {
@@ -176,7 +183,78 @@
           "preview": "Aperçu seulement (ne pas enregistrer)",
           "reset": "Rétablir l'héritage (supprimer ces réglages)",
           "area_id": "Pièce (vide : automatique depuis Home Assistant)",
-          "factor": "Facteur de luminosité"
+          "factor": "Facteur de luminosité",
+          "function": "Fonction",
+          "calibration_factor": "Facteur de calibration (rendu perçu / documenté)",
+          "calibration": "Calibration en lumens",
+          "reference_lumens": "Flux de référence"
+        }
+      },
+      "ab_functions": {
+        "title": "Fonctions",
+        "description": "Profils selon la fonction de l'éclairage. Une ampoule utilise : ses réglages > sa fonction > sa pièce > le global.\n\n{functions}",
+        "data": {
+          "function_profile": "Fonction à configurer"
+        }
+      },
+      "ab_function": {
+        "title": "Fonction : {function}",
+        "description": "Le facteur multiplie la valeur de la courbe pour toutes les ampoules de cette fonction (le facteur propre d'une ampoule le remplace). Les champs vides et « hériter » utilisent la valeur de la pièce / du global.",
+        "data": {
+          "factor": "Facteur de luminosité",
+          "enabled": "Adaptive Brightness",
+          "on_turn_on": "Luminosité à l'allumage",
+          "continuous": "Ajustement continu",
+          "calibration": "Calibration en lumens",
+          "min_brightness": "Luminosité minimale",
+          "max_brightness": "Luminosité maximale",
+          "transition": "Transition des ajustements continus",
+          "turn_on_transition": "Transition à l'allumage",
+          "suspend_minutes": "Suspension après une modification manuelle",
+          "reference_lumens": "Flux de référence",
+          "reset": "Rétablir l'héritage (supprimer ces réglages)"
+        }
+      },
+      "devices": {
+        "title": "Device Intelligence",
+        "description": "Identification de chaque éclairage à partir de Home Assistant (registre des appareils, intégration, attributs) et caractéristiques issues de la bibliothèque locale de modèles, avec la source et le niveau de confiance de chaque valeur.",
+        "menu_options": {
+          "device_list": "Éclairages et caractéristiques",
+          "device_settings": "Bibliothèque de modèles"
+        }
+      },
+      "device_list": {
+        "title": "Éclairages",
+        "description": "✅ identifié · 🟡 probable · ❓ ambigu (à choisir) · ⚠️ non identifié · ✏️ choisi par vous · ✔︎ validé\n\n{devices}",
+        "data": {
+          "device": "Éclairage à examiner"
+        }
+      },
+      "device": {
+        "title": "{light}",
+        "description": "**Identification :** {status}\n\n{image}\n\n{details}\n\nLes corrections ne concernent que cet éclairage et ne modifient jamais vos préférences de luminosité. Un champ laissé vide conserve la valeur détectée.",
+        "data": {
+          "lumens": "Flux lumineux",
+          "watts": "Puissance",
+          "ct_min_k": "Blanc le plus chaud",
+          "ct_max_k": "Blanc le plus froid",
+          "min_brightness_pct": "Luminosité minimale",
+          "length_m": "Longueur",
+          "kind": "Type",
+          "led_type": "Type de LED",
+          "model": "Modèle",
+          "validated": "Caractéristiques validées",
+          "mark_unknown": "Marquer comme inconnu",
+          "clear_corrections": "Supprimer toutes mes corrections",
+          "search_again": "Nouvelle recherche (télécharger la dernière bibliothèque)"
+        }
+      },
+      "device_settings": {
+        "title": "Bibliothèque de modèles",
+        "description": "Bibliothèque fournie avec l'intégration : version {bundled}. Téléchargée : version {downloaded} ({fetched}). Modèles connus : {models}.\n\nLe téléchargement récupère seulement un fichier statique du dépôt du projet : aucun modèle, identifiant, numéro de série ni aucune configuration n'est envoyé, et la recherche des modèles est faite localement. Il n'a lieu que si un éclairage n'est pas identifié (au plus une fois par semaine) ou à votre demande.",
+        "data": {
+          "online": "Autoriser le téléchargement de la dernière bibliothèque",
+          "refresh_now": "Télécharger maintenant"
         }
       }
     },
@@ -292,6 +370,16 @@
       "options": {
         "suspend": "Les respecter : suspendre le contrôle automatique",
         "ignore": "Garder le contrôle (elles sont corrigées au prochain ajustement)"
+      }
+    },
+    "function": {
+      "options": {
+        "none": "Aucune",
+        "ceiling": "Plafonnier",
+        "ambient": "Lampe d'ambiance",
+        "reading": "Lampe de lecture",
+        "led_strip": "Ruban LED",
+        "indirect": "Éclairage indirect"
       }
     }
   }

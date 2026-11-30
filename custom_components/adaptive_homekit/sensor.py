@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import slugify
 
 from . import AdaptiveHomeKitConfigEntry
+from .device_library import get_library
 from .entity import AdaptiveHomeKitEntity
 
 SCAN_INTERVAL = timedelta(seconds=60)
@@ -169,4 +170,18 @@ class AdaptiveBrightnessSensor(AdaptiveHomeKitEntity, SensorEntity):
             return {"light": self.light_entity_id}
         status = controller.status()
         status.pop("curve", None)
-        return {"light": self.light_entity_id, **status}
+        attrs = {"light": self.light_entity_id, **status}
+        library = get_library(self.hass)
+        if library is not None:
+            info = library.hardware(self.light_entity_id)
+            attrs["hardware"] = {
+                "manufacturer": info.identity.manufacturer,
+                "model": info.model.name if info.model else None,
+                "identification": info.match.status.value,
+                "model_choice": info.model_source,
+                "validated": info.validated,
+                "lumens": info.profile.lumens,
+                "lumens_confidence": info.profile.confidence("lumens").value,
+                "watts": info.profile.get("watts"),
+            }
+        return attrs

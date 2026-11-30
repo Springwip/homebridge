@@ -172,3 +172,83 @@ def test_room_suggestions() -> None:
         "Garage": None,
     }
     assert {name: suggested_minimum(name) for name in expected} == expected
+
+
+# ------------------------------------------------- functions & calibration
+
+from custom_components.adaptive_homekit.brightness_profiles import (  # noqa: E402
+    LEVEL_FUNCTION,
+    NOTE_COLOUR,
+    NOTE_LINEAR,
+    NOTE_NO_LUMENS,
+    NOTE_TOO_WEAK,
+    HardwareLimits,
+)
+
+
+def test_function_profile_between_room_and_light() -> None:
+    cfg = config(
+        rooms={"living": {"curve": FLAT_40, "transition": 60}},
+        functions={"led_strip": {"factor": 0.5, "min_brightness": 10, "transition": 20}},
+        lights={
+            "light.strip": {"function": "led_strip"},
+            "light.strip2": {"function": "led_strip", "factor": 0.8},
+        },
+    )
+    strip = resolve_profile(cfg, "light.strip", "living")
+    assert strip.level == LEVEL_FUNCTION
+    assert strip.sources["transition"] == LEVEL_FUNCTION  # function beats room
+    assert strip.sources["curve"] == LEVEL_ROOM  # room curve still used
+    assert strip.target(AT_22).final == 20  # 40 % × 0.5
+    strip2 = resolve_profile(cfg, "light.strip2", "living")
+    assert strip2.level == LEVEL_LIGHT and strip2.sources["factor"] == LEVEL_LIGHT
+    assert strip2.target(AT_22).final == 32  # light factor replaces (never multiplies)
+
+
+def test_assigning_a_function_alone_is_not_a_customisation() -> None:
+    cfg = config(lights={"light.x": {"function": "reading", "area_id": "a"}})
+    assert resolve_profile(cfg, "light.x", None).level == LEVEL_GLOBAL
+
+
+def test_calibration_matches_light_output() -> None:
+    """Same curve, different bulbs: the same flux, not the same percentage."""
+    cfg = config(**{"global": {"curve": FLAT_40, "calibration": True, "reference_lumens": 800}})
+    profile = resolve_profile(cfg, "light.x", None)
+    small = profile.target(AT_22, HardwareLimits(max_lumens=800))
+    big = profile.target(AT_22, HardwareLimits(max_lumens=1600))
+    assert (small.final, big.final) == (40, 20)  # both ≈ 320 lm
+    assert small.estimated_lumens == big.estimated_lumens == 320
+    assert NOTE_LINEAR in small.notes  # always flagged as an approximation
+
+
+def test_calibration_order_and_limits_applied_once() -> None:
+    cfg = config(
+        **{"global": {"curve": FLAT_40, "calibration": True, "reference_lumens": 800}},
+        lights={"light.x": {"factor": 0.5, "min_brightness": 25, "calibration_factor": 0.8}},
+    )
+    target = resolve_profile(cfg, "light.x", None).target(
+        AT_22, HardwareLimits(max_lumens=1000, min_brightness_pct=3)
+    )
+    # curve 40 → ×0.5 = 20 → min 25 → 25 % of 800 lm = 200 lm / (1000 × 0.8) = 25 %
+    assert (target.factored, target.limited, target.calibrated, target.final) == (20, 25, 25, 25)
+
+
+def test_calibration_weak_light_and_missing_data() -> None:
+    cfg = config(
+        **{"global": {"curve": [["00:00", 100]], "calibration": True, "reference_lumens": 1600}}
+    )
+    profile = resolve_profile(cfg, "light.x", None)
+    weak = profile.target(AT_22, HardwareLimits(max_lumens=400))
+    assert weak.final == 100 and NOTE_TOO_WEAK in weak.notes
+    unknown = profile.target(AT_22, HardwareLimits(max_lumens=None))
+    assert unknown.final == 100 and NOTE_NO_LUMENS in unknown.notes
+    assert unknown.estimated_lumens is None  # never presented as a measurement
+    colour = profile.target(AT_22, HardwareLimits(max_lumens=800), white_mode=False)
+    assert colour.calibrated is None and NOTE_COLOUR in colour.notes
+
+
+def test_hardware_minimum_and_calibration_off_by_default() -> None:
+    cfg = config(**{"global": {"curve": [["00:00", 1]]}})
+    profile = resolve_profile(cfg, "light.x", None)
+    assert profile.target(AT_22, HardwareLimits(max_lumens=800)).calibrated is None
+    assert profile.target(AT_22, HardwareLimits(min_brightness_pct=5)).final == 5

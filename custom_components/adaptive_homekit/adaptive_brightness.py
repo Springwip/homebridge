@@ -56,7 +56,9 @@ from .brightness_profiles import (
     F_TURN_ON_TRANSITION,
     BrightnessTarget,
     EffectiveProfile,
+    HardwareLimits,
 )
+from .device_library import get_library
 
 if TYPE_CHECKING:
     from .accessory import LightAccessory
@@ -165,9 +167,17 @@ class LightBrightnessController:
         """Active and not suspended."""
         return self.active and not self.suspended
 
+    def _hardware(self) -> tuple[HardwareLimits | None, bool]:
+        """Hardware limits (device library) and whether the light is in white."""
+        library = get_library(self.hass)
+        if library is None:
+            return None, True
+        return library.limits(self.entity_id), library.white_mode(self.entity_id)
+
     def compute_target(self, now: datetime | None = None) -> BrightnessTarget:
         """Target brightness for the current local time."""
-        return self.profile.target(dt_util.as_local(now or dt_util.now()))
+        hardware, white = self._hardware()
+        return self.profile.target(dt_util.as_local(now or dt_util.now()), hardware, white)
 
     def target_pct(self, now: datetime | None = None) -> int:
         """Final target brightness (%)."""
@@ -370,7 +380,8 @@ class LightBrightnessController:
         current = state_brightness_pct(state)
         if current is None:
             return  # off or unavailable: nothing to do
-        target = profile.target(dt_util.now()).final
+        hardware, white = self._hardware()
+        target = profile.target(dt_util.as_local(dt_util.now()), hardware, white).final
         if self.in_transition() and self.transition_target() == target and not force:
             return  # already fading there
         if abs(target - current) < self._threshold():
@@ -389,7 +400,8 @@ class LightBrightnessController:
     def status(self) -> dict[str, Any]:
         """State for entities / diagnostics."""
         profile = self.profile
-        target = profile.target(dt_util.as_local(dt_util.now()))
+        hardware, white = self._hardware()
+        target = profile.target(dt_util.as_local(dt_util.now()), hardware, white)
         return {
             "active": self.active,
             "controlling": self.controlling,
@@ -406,6 +418,11 @@ class LightBrightnessController:
             "max_brightness": profile.max_brightness,
             "factor": profile.factor,
             "curve_value": round(target.curve, 1),
+            "function": profile.function,
+            "calibration": profile.values["calibration"],
+            "calibrated": target.calibrated,
+            "estimated_lumens": target.estimated_lumens,
+            "calibration_notes": target.notes,
             "target": target.final,
             "current": state_brightness_pct(self.hass.states.get(self.entity_id)),
             "curve": profile.curve.to_config(),

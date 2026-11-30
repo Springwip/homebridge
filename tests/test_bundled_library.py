@@ -1,0 +1,138 @@
+"""The bundled model library: sources, integrity and real identifiers."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from custom_components.adaptive_homekit.catalog import (
+    MANUFACTURERS,
+    Catalog,
+    DeviceIdentity,
+    MatchStatus,
+    normalise,
+)
+from custom_components.adaptive_homekit.hardware import Confidence
+
+PATH = Path(__file__).parents[1] / "custom_components/adaptive_homekit/device_library.json"
+RAW = json.loads(PATH.read_text())
+CATALOG = Catalog.from_dict(RAW)
+SOURCED = ("lumens", "watts", "ct_min_k", "ct_max_k", "dimmable", "min_brightness_pct", "length_m")
+
+
+def test_every_value_has_a_source_and_a_quote() -> None:
+    for maker in RAW["manufacturers"]:
+        for model in maker["models"]:
+            for name in SOURCED:
+                value = model.get(name)
+                if value is None:
+                    continue
+                assert isinstance(value, dict), (model["key"], name)
+                assert value["source"].startswith("https://"), (model["key"], name)
+                assert value.get("quote"), (model["key"], name)
+
+
+def test_library_covers_requested_manufacturers() -> None:
+    makers = {m.manufacturer_key for m in CATALOG.models.values()}
+    assert makers == {
+        "philips_hue",
+        "ikea",
+        "govee",
+        "wiz",
+        "nanoleaf",
+        "lifx",
+        "yeelight",
+        "tplink_tapo",
+        "ledvance",
+    }
+    ikea = {m.data.get("range") for m in CATALOG.for_manufacturer("ikea")}
+    assert {"TRÅDFRI", "KAJPLATS", "FLOALT"} <= ikea
+
+
+def test_manufacturer_names_are_not_identifiers() -> None:
+    """A bare brand ("IKEA of Sweden") would match every product of that brand."""
+    brands = {normalise(alias) for _name, aliases in MANUFACTURERS.values() for alias in aliases}
+    brands |= {"ikeaofsweden", "signifynetherlandsbv"}
+    for model in CATALOG.models.values():
+        for identifier in model.identifiers:
+            assert normalise(identifier) not in brands, (model.key, identifier)
+
+
+def test_confidence_levels() -> None:
+    lca022 = CATALOG.models["philips_hue_lca022"].fields()
+    assert lca022["lumens"].confidence is Confidence.OFFICIAL
+    eprel = CATALOG.models["ikea_led1924g9"].fields()
+    assert eprel["lumens"].confidence is Confidence.OFFICIAL  # EPREL (manufacturer filing)
+    assert eprel["ct_min_k"].confidence is Confidence.COMMUNITY  # zigbee2mqtt.io
+    retail = CATALOG.models["govee_h6009"].fields()
+    assert retail["watts"].confidence is Confidence.RETAILER
+
+
+@pytest.mark.parametrize(
+    ("identity", "expected"),
+    [
+        (
+            DeviceIdentity(
+                "Signify Netherlands B.V.", "Hue color lamp", "LCA006", integration="hue"
+            ),
+            "philips_hue_lca006",
+        ),
+        (
+            DeviceIdentity(
+                "Signify Netherlands B.V.", "Hue white lamp", "LWA011", integration="hue"
+            ),
+            "philips_hue_lwa011",
+        ),
+        (DeviceIdentity("Philips", "LTG002", integration="zha"), "philips_hue_ltg002"),
+        (
+            DeviceIdentity("IKEA of Sweden", "TRADFRI bulb E27 CWS 806lm", integration="zha"),
+            "ikea_led1924g9",
+        ),
+        (
+            DeviceIdentity(
+                "IKEA", "TRADFRI bulb E14 470 lm (LED2101G4)", "LED2101G4", integration="mqtt"
+            ),
+            "ikea_led2101g4",
+        ),
+        (
+            DeviceIdentity("IKEA of Sweden", "KAJPLATS GU10 CWS 575lm", integration="matter"),
+            "ikea_led2410r5",
+        ),
+        (
+            DeviceIdentity("IKEA of Sweden", "FLOALT panel WS 30x30", integration="zha"),
+            "ikea_l1527",
+        ),
+        (DeviceIdentity("Govee", "H6008", integration="govee_light_local"), "govee_h6008"),
+        (DeviceIdentity("TP-Link", "L530E", integration="tplink"), "tplink_tapo_l530e"),
+        (
+            DeviceIdentity("LEDVANCE", "A60S RGBW", integration="zha"),
+            "ledvance_smart_zb_classic_a60_rgbw_e27",
+        ),
+        (DeviceIdentity("LIFX", "LIFX Z", integration="lifx"), "lifx_supercolor_lightstrip_80"),
+    ],
+)
+def test_real_identifiers(identity: DeviceIdentity, expected: str) -> None:
+    result = CATALOG.match(identity)
+    assert result.status is MatchStatus.EXACT, result
+    assert result.best == expected
+
+
+def test_same_range_different_products() -> None:
+    gu10_ww = CATALOG.match(DeviceIdentity("IKEA of Sweden", "TRADFRI bulb GU10 WW 345lm")).best
+    gu10_cws = CATALOG.match(DeviceIdentity("IKEA of Sweden", "TRADFRI bulb GU10 CWS 345lm")).best
+    assert (gu10_ww, gu10_cws) == ("ikea_led2104r3", "ikea_led2110r3")
+    panel = CATALOG.models["ikea_l1529"].fields()  # 60x60: never copied from the 30x30
+    assert "lumens" not in panel
+
+
+def test_names_never_give_lumens() -> None:
+    """The Matter name says 575lm, the official rating is 470 lm."""
+    fields = CATALOG.models["ikea_led2410r5"].fields()
+    assert fields["lumens"].value == 470
+
+
+def test_models_without_ha_identifiers_need_a_manual_choice() -> None:
+    result = CATALOG.match(DeviceIdentity("Yeelight", "color4", integration="yeelight"))
+    assert result.status is MatchStatus.UNKNOWN

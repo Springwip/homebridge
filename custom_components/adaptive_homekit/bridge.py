@@ -75,6 +75,7 @@ from .const import (
     MAX_BRIDGED_ACCESSORIES,
     SIGNAL_STATE_UPDATED,
 )
+from .device_library import get_library
 from .helpers import homekit_safe_name
 from .storage import BridgeStorage, PersistentIIDManager
 
@@ -286,9 +287,22 @@ class AdaptiveHomeKitBridge:
         async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
 
     @callback
+    def _async_schedule_library_refresh(self) -> None:
+        """Download the model library only if some light is not identified."""
+        library = get_library(self.hass)
+        if library is None or not library.online_enabled or not library.is_stale():
+            return
+        if not library.needs_lookup(list(self.accessories)):
+            return
+        self.entry.async_create_background_task(
+            self.hass, library.async_refresh(), "adaptive_homekit library refresh"
+        )
+
+    @callback
     def async_brightness_config_changed(self) -> None:
         """Only Adaptive Brightness settings changed: apply them live."""
         self._async_start_brightness_engine()
+        self._async_schedule_library_refresh()
         if self.running and self.brightness_enabled:
             self._async_brightness_tick()
         async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
@@ -632,4 +646,9 @@ class AdaptiveHomeKitBridge:
                 "enabled": self.brightness_enabled,
                 "engine": self.brightness_engine,
             },
+            "hardware": (
+                {e: library.hardware(e).as_dict() for e in self.accessories}
+                if (library := get_library(self.hass))
+                else None
+            ),
         }

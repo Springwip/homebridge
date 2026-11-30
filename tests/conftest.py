@@ -34,3 +34,16 @@ def mock_port_check() -> Generator[None]:
     """The config flow probes the port; pretend it is free."""
     with patch("custom_components.adaptive_homekit.config_flow._port_available", return_value=True):
         yield
+
+
+@pytest.fixture(autouse=True)
+def mock_library_download(request) -> Generator[None]:
+    """No download of the model library unless a test asks for it."""
+    if "real_library_download" in request.keywords:
+        yield
+        return
+    with patch(
+        "custom_components.adaptive_homekit.device_library.DeviceLibrary.async_refresh",
+        AsyncMock(return_value="disabled"),
+    ):
+        yield
