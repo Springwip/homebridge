@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Library of light models and identification of a device against it.
 
 Independent from Home Assistant (unit tested in isolation).

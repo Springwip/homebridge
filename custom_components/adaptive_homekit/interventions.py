@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Our commands and manual changes, shared by both engines.
 
 Every command the bridge sends to a light goes through its accessory, which

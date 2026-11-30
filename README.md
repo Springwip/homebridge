@@ -558,7 +558,8 @@ tests/                  pytest + HAP-NodeJS parity + end to end
 ## License
 
 Adaptive HomeKit Bridge is free software, released under the
-[GNU General Public License version 3](LICENSE) (`GPL-3.0-only`). You may use, study, modify and
+[GNU General Public License version 3](LICENSE) or, at your option, any later version
+(`GPL-3.0-or-later`). You may use, study, modify and
 redistribute it; modified versions you distribute must remain under the same license, with their
 source code.
 

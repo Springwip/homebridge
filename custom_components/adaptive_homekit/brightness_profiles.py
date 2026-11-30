@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Adaptive Brightness: profile resolution and target computation (pure).
 
 This module is the single place where the target brightness of a light is

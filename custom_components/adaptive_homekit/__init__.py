@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Adaptive HomeKit Bridge.
 
 Exposes Home Assistant lights to Apple Home as HomeKit accessories with full

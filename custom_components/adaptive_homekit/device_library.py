@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Device Intelligence: identification and hardware characteristics of lights.
 
 One library per Home Assistant instance (shared by every bridge):

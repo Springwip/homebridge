@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Device Intelligence section of the options flow (hardware validation UI).
 
 Shows what is known about each light — identity, characteristics, source and

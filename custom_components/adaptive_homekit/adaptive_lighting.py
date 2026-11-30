@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Derived from HAP-NodeJS (Apache-2.0, see NOTICE and LICENSES/Apache-2.0.txt).
 """HomeKit Adaptive Lighting protocol (characteristic value transitions).
 

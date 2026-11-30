@@ -8,7 +8,7 @@ Versions are numbered `vX.y.z`:
 
 ## v0.10.0
 
-- **License: GNU GPL version 3** (`GPL-3.0-only`, see `LICENSE`). The Adaptive Lighting module
+- **License: GNU GPL version 3 or later** (`GPL-3.0-or-later`, see `LICENSE`). The Adaptive Lighting module
   derived from HAP-NodeJS keeps its Apache-2.0 attribution (`NOTICE`, `LICENSES/Apache-2.0.txt`).
 - **Requires Home Assistant 2026.10 or newer** (and Python 3.14, like Home Assistant itself).
   Check your version before updating; older versions are no longer supported.

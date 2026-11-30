@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Persistent storage: accessory ids, iids, capability cache, Adaptive Lighting.
 
 Stable aid/iid values are essential: if they change, the Home app treats the

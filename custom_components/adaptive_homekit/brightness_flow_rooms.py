@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Adaptive Brightness screens: rooms (Home Assistant areas)."""
 
 from __future__ import annotations

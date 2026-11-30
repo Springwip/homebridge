@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """HomeKit Lightbulb accessory bound to a Home Assistant light entity."""
 
 from __future__ import annotations

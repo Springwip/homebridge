@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Adaptive Brightness section of the options flow.
 
 The screens are split by subject; this class only assembles them:

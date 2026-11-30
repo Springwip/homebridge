@@ -2,8 +2,9 @@ Adaptive HomeKit Bridge
 Copyright (C) 2026 Springwip
 
 This program is free software: you can redistribute it and/or modify it under
-the terms of the GNU General Public License version 3 as published by the Free
-Software Foundation (see LICENSE).
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version (see LICENSE).
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
@@ -19,7 +20,7 @@ custom_components/adaptive_homekit/adaptive_lighting.py
     https://github.com/homebridge/HAP-NodeJS, by the HAP-NodeJS contributors,
     licensed under the Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt).
     The Apache License 2.0 is compatible with version 3 of the GNU GPL; the
-    combined work is distributed under the GNU GPL version 3.
+    combined work is distributed under the GNU GPL version 3 or later.
 
 Runtime dependencies (installed by Home Assistant, not included in this
 repository): HAP-python (Apache-2.0), astral (Apache-2.0), PyQRCode (BSD),

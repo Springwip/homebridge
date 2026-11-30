@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The HomeKit bridge: HAP server, accessories and Home Assistant wiring."""
 
 from __future__ import annotations
