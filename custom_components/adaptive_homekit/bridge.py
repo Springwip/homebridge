@@ -58,7 +58,6 @@ from .brightness_profiles import (
     resolve_profile,
 )
 from .capabilities import LightCapabilities, apply_settings, detect_capabilities
-from .compat import referenced_entities
 from .const import (
     CONF_ADVERTISE_IP,
     CONF_BRIDGE_ENABLED,
@@ -81,7 +80,7 @@ from .const import (
     SUMMARY_REFRESH_DELAY,
 )
 from .device_library import get_library
-from .helpers import homekit_safe_name
+from .helpers import homekit_safe_name, referenced_entities
 from .interventions import (
     BRIGHTNESS_SERVICE_KEYS,
     COLOR_SERVICE_KEYS,
@@ -310,7 +309,7 @@ class AdaptiveHomeKitBridge:
             if (cached := self.storage.get_capabilities(entity_id)) is not None:
                 try:
                     caps = LightCapabilities.from_dict(cached)
-                except (KeyError, TypeError, ValueError):
+                except KeyError, TypeError, ValueError:
                     _LOGGER.warning("%s: ignoring invalid stored capabilities", entity_id)
                 else:
                     apply_settings(caps, settings)

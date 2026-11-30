@@ -7,7 +7,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
-import voluptuous as vol
+import probatio
 
 from .brightness_flow_base import (
     FUNCTION_NONE,
@@ -78,9 +78,9 @@ class LightSteps(BrightnessFlowBase):
             )
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_lights",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(K_LIGHT): selector.EntitySelector(
+                    probatio.Required(K_LIGHT): selector.EntitySelector(
                         selector.EntitySelectorConfig(
                             domain="light", include_entities=self._ab_lights()
                         )
@@ -137,27 +137,27 @@ class LightSteps(BrightnessFlowBase):
         target = effective.target(conditions, hardware, white)
         points = (user_input.get(K_POINTS) if user_input else None) or effective.curve.format()
         schema: dict[Any, Any] = {
-            vol.Optional(F_AREA, description={"suggested_value": partial.get(F_AREA)}): (
+            probatio.Optional(F_AREA, description={"suggested_value": partial.get(F_AREA)}): (
                 selector.AreaSelector()
             ),
-            vol.Required(F_FUNCTION, default=partial.get(F_FUNCTION, FUNCTION_NONE)): (
+            probatio.Required(F_FUNCTION, default=partial.get(F_FUNCTION, FUNCTION_NONE)): (
                 self._function_selector(with_none=True)
             ),
-            vol.Required(F_FACTOR, default=partial.get(F_FACTOR, DEFAULT_FACTOR)): number_selector(
-                0.05, 4, 0.05, "×"
-            ),
-            vol.Required(
+            probatio.Required(
+                F_FACTOR, default=partial.get(F_FACTOR, DEFAULT_FACTOR)
+            ): number_selector(0.05, 4, 0.05, "×"),
+            probatio.Required(
                 F_CALIBRATION_FACTOR, default=partial.get(F_CALIBRATION_FACTOR, DEFAULT_FACTOR)
             ): number_selector(0.1, 4, 0.05, "×"),
         }
         schema.update(self._partial_schema(partial, LEVEL_LIGHT_UI))
-        schema[vol.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
-        schema[vol.Optional(K_POINTS, default=points)] = POINTS
-        schema[vol.Optional(K_PREVIEW, default=False)] = bool
-        schema[vol.Optional(K_RESET, default=False)] = bool
+        schema[probatio.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
+        schema[probatio.Optional(K_POINTS, default=points)] = POINTS
+        schema[probatio.Optional(K_PREVIEW, default=False)] = bool
+        schema[probatio.Optional(K_RESET, default=False)] = bool
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_light",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders={
                 "light": self._light_name(entity_id),
@@ -220,7 +220,7 @@ class LightSteps(BrightnessFlowBase):
             )
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_functions",
-            data_schema=vol.Schema({vol.Required(K_FUNCTION): self._function_selector()}),
+            data_schema=probatio.Schema({probatio.Required(K_FUNCTION): self._function_selector()}),
             description_placeholders={"functions": "\n".join(lines)},
         )
 
@@ -254,14 +254,14 @@ class LightSteps(BrightnessFlowBase):
                 return self._ab_save(config)
         factor = partial.get(F_FACTOR, builtin.get(F_FACTOR, DEFAULT_FACTOR))
         schema: dict[Any, Any] = {
-            vol.Required(F_FACTOR, default=factor): number_selector(0.05, 4, 0.05, "×"),
+            probatio.Required(F_FACTOR, default=factor): number_selector(0.05, 4, 0.05, "×"),
         }
         schema.update(self._partial_schema(partial, LEVEL_FUNCTION_UI))
-        schema[vol.Optional(K_RESET, default=False)] = bool
+        schema[probatio.Optional(K_RESET, default=False)] = bool
         shown = {**PROFILE_DEFAULTS, **builtin}
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_function",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders={
                 "function": self._t(f"fn_{function}"),

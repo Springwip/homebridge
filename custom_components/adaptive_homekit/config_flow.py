@@ -14,7 +14,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
-import voluptuous as vol
+import probatio
 
 from .brightness_flow import BrightnessOptionsMixin
 from .brightness_profiles import default_config
@@ -105,11 +105,11 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_entities()
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(CONF_BRIDGE_NAME, default=DEFAULT_BRIDGE_NAME): str,
-                    vol.Required(CONF_PORT, default=default_port): vol.All(
-                        vol.Coerce(int), vol.Range(min=1024, max=65535)
+                    probatio.Required(CONF_BRIDGE_NAME, default=DEFAULT_BRIDGE_NAME): str,
+                    probatio.Required(CONF_PORT, default=default_port): probatio.All(
+                        probatio.Coerce(int), probatio.Range(min=1024, max=65535)
                     ),
                 }
             ),
@@ -140,7 +140,9 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="entities",
-            data_schema=vol.Schema({vol.Required(CONF_ENTITIES, default=[]): LIGHT_SELECTOR}),
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_ENTITIES, default=[]): LIGHT_SELECTOR}
+            ),
             errors=errors,
         )
 
@@ -193,7 +195,7 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
             active = sum(1 for acc in bridge.accessories.values() if acc.adaptive_active)
         return self.async_show_form(
             step_id="overview",
-            data_schema=vol.Schema({}),
+            data_schema=probatio.Schema({}),
             description_placeholders={
                 "status": status,
                 "paired": paired,
@@ -221,7 +223,9 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
         conflicts = native_homekit_conflicts(self.hass, current)
         return self.async_show_form(
             step_id="entities",
-            data_schema=vol.Schema({vol.Required(CONF_ENTITIES, default=current): LIGHT_SELECTOR}),
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_ENTITIES, default=current): LIGHT_SELECTOR}
+            ),
             errors=errors,
             description_placeholders={
                 "lights": capabilities_table(
@@ -242,12 +246,12 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
             return self._save(**changes)
         return self.async_show_form(
             step_id="settings",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(
+                    probatio.Required(
                         CONF_BRIDGE_ENABLED, default=options.get(CONF_BRIDGE_ENABLED, True)
                     ): bool,
-                    vol.Required(
+                    probatio.Required(
                         CONF_TRANSITION,
                         default=options.get(CONF_TRANSITION, DEFAULT_TRANSITION),
                     ): selector.NumberSelector(
@@ -259,7 +263,7 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
-                    vol.Required(
+                    probatio.Required(
                         CONF_MIN_MIRED_DELTA,
                         default=options.get(CONF_MIN_MIRED_DELTA, DEFAULT_MIN_MIRED_DELTA),
                     ): selector.NumberSelector(
@@ -271,13 +275,13 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
-                    vol.Required(
+                    probatio.Required(
                         CONF_DETECT_EXTERNAL_CHANGES,
                         default=options.get(
                             CONF_DETECT_EXTERNAL_CHANGES, DEFAULT_DETECT_EXTERNAL_CHANGES
                         ),
                     ): bool,
-                    vol.Optional(
+                    probatio.Optional(
                         CONF_ADVERTISE_IP,
                         description={"suggested_value": options.get(CONF_ADVERTISE_IP, "")},
                     ): str,
@@ -293,9 +297,9 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
             return await self.async_step_light_settings()
         return self.async_show_form(
             step_id="light",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(CONF_LIGHT): selector.EntitySelector(
+                    probatio.Required(CONF_LIGHT): selector.EntitySelector(
                         selector.EntitySelectorConfig(
                             domain=LIGHT_DOMAIN, include_entities=entities
                         )
@@ -340,25 +344,25 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
         )
         return self.async_show_form(
             step_id="light_settings",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(
+                    probatio.Required(
                         CONF_ADAPTIVE_LIGHTING,
                         default=settings.get(CONF_ADAPTIVE_LIGHTING, True),
                     ): bool,
-                    vol.Required(
+                    probatio.Required(
                         CONF_EMULATE_COLOR_TEMP,
                         default=settings.get(CONF_EMULATE_COLOR_TEMP, False),
                     ): bool,
-                    vol.Optional(
+                    probatio.Optional(
                         CONF_MIN_KELVIN,
                         description={"suggested_value": settings.get(CONF_MIN_KELVIN)},
                     ): kelvin,
-                    vol.Optional(
+                    probatio.Optional(
                         CONF_MAX_KELVIN,
                         description={"suggested_value": settings.get(CONF_MAX_KELVIN)},
                     ): kelvin,
-                    vol.Optional(
+                    probatio.Optional(
                         CONF_TEMPERATURE_OFFSET,
                         default=settings.get(CONF_TEMPERATURE_OFFSET, 0),
                     ): selector.NumberSelector(

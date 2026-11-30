@@ -15,7 +15,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers import selector
-import voluptuous as vol
+import probatio
 
 from .brightness_labels import label, language
 from .catalog import MANUFACTURERS, MatchStatus
@@ -154,9 +154,9 @@ class DeviceOptionsMixin:
             lines.append(self._summary_line(entity_id, info))
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="device_list",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(K_DEVICE): selector.EntitySelector(
+                    probatio.Required(K_DEVICE): selector.EntitySelector(
                         selector.EntitySelectorConfig(
                             domain="light", include_entities=self._exposed()
                         )
@@ -263,16 +263,16 @@ class DeviceOptionsMixin:
             (decision.get("model_key") or MODEL_NONE) if decision.get("model_set") else MODEL_AUTO
         )
         schema: dict[Any, Any] = {
-            vol.Required(K_MODEL, default=current_model): selector.SelectSelector(
+            probatio.Required(K_MODEL, default=current_model): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=self._model_options(info), mode=selector.SelectSelectorMode.DROPDOWN
                 )
             ),
-            vol.Required(K_VALIDATED, default=info.validated): bool,
+            probatio.Required(K_VALIDATED, default=info.validated): bool,
         }
         for name, (low, high, step, unit) in NUMERIC_FIELDS.items():
             value = info.profile.get(name)
-            schema[vol.Optional(name, description={"suggested_value": value})] = (
+            schema[probatio.Optional(name, description={"suggested_value": value})] = (
                 selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=low,
@@ -284,20 +284,22 @@ class DeviceOptionsMixin:
                 )
             )
         for name, choices in (("kind", KINDS), ("led_type", LED_TYPES)):
-            schema[vol.Optional(name, description={"suggested_value": info.profile.get(name)})] = (
-                selector.SelectSelector(selector.SelectSelectorConfig(options=list(choices)))
-            )
+            schema[
+                probatio.Optional(name, description={"suggested_value": info.profile.get(name)})
+            ] = selector.SelectSelector(selector.SelectSelectorConfig(options=list(choices)))
         schema[
-            vol.Optional(K_UNKNOWN, default=[k for k, v in overrides.items() if v == UNKNOWN_MARK])
+            probatio.Optional(
+                K_UNKNOWN, default=[k for k, v in overrides.items() if v == UNKNOWN_MARK]
+            )
         ] = selector.SelectSelector(
             selector.SelectSelectorConfig(options=list(EDITABLE_FIELDS), multiple=True)
         )
-        schema[vol.Optional(K_CLEAR, default=False)] = bool
-        schema[vol.Optional(K_SEARCH, default=False)] = bool
+        schema[probatio.Optional(K_CLEAR, default=False)] = bool
+        schema[probatio.Optional(K_SEARCH, default=False)] = bool
         image = info.model.data.get("image") if info.model else None
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="device",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             description_placeholders={
                 "light": self._name(entity_id),
                 "status": self._summary_line(entity_id, info).split("→", 1)[-1].strip(),
@@ -358,10 +360,10 @@ class DeviceOptionsMixin:
         remote = library.data.get("remote") or {}
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="device_settings",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(K_ONLINE, default=library.online_enabled): bool,
-                    vol.Optional(K_REFRESH, default=False): bool,
+                    probatio.Required(K_ONLINE, default=library.online_enabled): bool,
+                    probatio.Optional(K_REFRESH, default=False): bool,
                 }
             ),
             description_placeholders={

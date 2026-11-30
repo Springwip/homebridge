@@ -6,6 +6,19 @@ Versions are numbered `vX.y.z`:
 - `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## v0.10.0
+
+- **Requires Home Assistant 2026.10 or newer** (and Python 3.14, like Home Assistant itself).
+  Check your version before updating; older versions are no longer supported.
+- Forms and service schemas use **probatio**, the validation library Home Assistant has used
+  since 2026.9, instead of voluptuous, which Home Assistant no longer uses itself.
+- Compatibility code for older Home Assistant versions removed; `compat.py` is replaced by
+  typed helpers in `helpers.py` (service targets, child devices).
+- New test: every configuration form (18 screens) is serialised exactly as the Home Assistant
+  frontend does.
+- Tested on Home Assistant 2026.10.4 (unit tests) and 2026.11.3 (real end-to-end test with a
+  HomeKit controller).
+
 ## v0.9.0
 
 Technical audit and refactor: same features, same entities and identifiers, lighter at runtime.

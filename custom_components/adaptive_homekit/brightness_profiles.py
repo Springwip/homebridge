@@ -360,7 +360,7 @@ def night_weight(local_time: datetime, start: str, end: str, ramp_minutes: float
     """
     try:
         start_m, end_m = parse_time(start), parse_time(end)
-    except (CurveError, TypeError):
+    except CurveError, TypeError:
         return 0.0
     if start_m == end_m:
         return 0.0

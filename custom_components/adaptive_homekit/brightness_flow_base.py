@@ -15,7 +15,7 @@ from urllib.parse import quote
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers import area_registry as ar, selector
 from homeassistant.util import dt as dt_util
-import voluptuous as vol
+import probatio
 
 from .brightness_curve import BrightnessCurve, CurveError
 from .brightness_labels import label, language
@@ -293,15 +293,15 @@ class BrightnessFlowBase:
         schema: dict[Any, Any] = {}
         for key in fields["select"]:
             default = partial.get(key) or SELECT_OPTIONS[key][1]
-            schema[vol.Required(key, default=default)] = select_selector(key)
+            schema[probatio.Required(key, default=default)] = select_selector(key)
         for key in fields["tristate"]:
-            schema[vol.Required(key, default=_to_tristate(partial.get(key)))] = TRISTATE
+            schema[probatio.Required(key, default=_to_tristate(partial.get(key)))] = TRISTATE
         for key in fields["number"]:
-            schema[vol.Optional(key, description={"suggested_value": partial.get(key)})] = (
+            schema[probatio.Optional(key, description={"suggested_value": partial.get(key)})] = (
                 NUMBER_SELECTORS[key]
             )
         for key in fields["time"]:
-            schema[vol.Optional(key, description={"suggested_value": partial.get(key)})] = TIME
+            schema[probatio.Optional(key, description={"suggested_value": partial.get(key)})] = TIME
         return schema
 
     # -------------------------------------------------------------- solar texts

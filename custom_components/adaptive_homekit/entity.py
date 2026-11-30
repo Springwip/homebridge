@@ -17,7 +17,7 @@ their entity ids, history, statistics and automations are preserved.
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any
 
 from homeassistant.helpers import (
     area_registry as ar,
@@ -51,10 +51,8 @@ def bridge_device_info(bridge: AdaptiveHomeKitBridge) -> DeviceInfo:
 
 
 def _via_bridge(bridge: AdaptiveHomeKitBridge) -> DeviceInfo:
-    """Link to the bridge device (``via_device_id`` on HA >= 2026.10)."""
-    if "via_device_id" in DeviceInfo.__annotations__:
-        return cast(DeviceInfo, {"via_device_id": bridge.device_id} if bridge.device_id else {})
-    return cast(DeviceInfo, {"via_device": (DOMAIN, bridge.entry_id)})  # HA < 2026.10
+    """Link to the bridge device (registered before the platforms)."""
+    return DeviceInfo(via_device_id=bridge.device_id) if bridge.device_id else DeviceInfo()
 
 
 def room_device_info(bridge: AdaptiveHomeKitBridge, area_id: str) -> DeviceInfo:
@@ -72,7 +70,7 @@ def room_device_info(bridge: AdaptiveHomeKitBridge, area_id: str) -> DeviceInfo:
     )
 
 
-def light_source_device(bridge: AdaptiveHomeKitBridge, entity_id: str) -> Any | None:
+def light_source_device(bridge: AdaptiveHomeKitBridge, entity_id: str) -> dr.AnyDeviceEntry | None:
     """The device the light already belongs to (Hue, ZHA, Govee…, or a child device)."""
     hass = bridge.hass
     entry = er.async_get(hass).async_get(entity_id)

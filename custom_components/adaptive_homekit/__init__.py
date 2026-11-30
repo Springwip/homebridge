@@ -21,7 +21,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
-import voluptuous as vol
+import probatio
 
 from .bridge import AdaptiveHomeKitBridge, persist_file_path
 from .brightness_curve import BrightnessCurve, CurveError
@@ -187,16 +187,18 @@ def _async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_RESUME_ADAPTIVE_BRIGHTNESS,
         _resume_brightness,
-        schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_ids}),
+        schema=probatio.Schema({probatio.Required(ATTR_ENTITY_ID): cv.entity_ids}),
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_SUSPEND_ADAPTIVE_BRIGHTNESS,
         _suspend_brightness,
-        schema=vol.Schema(
+        schema=probatio.Schema(
             {
-                vol.Required(ATTR_ENTITY_ID): cv.entity_ids,
-                vol.Optional(ATTR_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=1440)),
+                probatio.Required(ATTR_ENTITY_ID): cv.entity_ids,
+                probatio.Optional(ATTR_MINUTES): probatio.All(
+                    probatio.Coerce(float), probatio.Range(min=1, max=1440)
+                ),
             }
         ),
     )
@@ -204,13 +206,13 @@ def _async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_RESET_PAIRING,
         _reset_pairing,
-        schema=vol.Schema({vol.Required(ATTR_ENTRY_ID): cv.string}),
+        schema=probatio.Schema({probatio.Required(ATTR_ENTRY_ID): cv.string}),
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_DISABLE_ADAPTIVE_LIGHTING,
         _disable_adaptive,
-        schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_ids}),
+        schema=probatio.Schema({probatio.Required(ATTR_ENTITY_ID): cv.entity_ids}),
     )
 
 

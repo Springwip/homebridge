@@ -271,7 +271,7 @@ class AdaptiveLightingController:
         """Restore a persisted transition. Returns False if expired/invalid."""
         try:
             transition = ActiveTransition.from_dict(data)
-        except (TypeError, KeyError, ValueError):
+        except TypeError, KeyError, ValueError:
             _LOGGER.warning("Ignoring invalid persisted adaptive lighting state")
             return False
         self.transition = transition

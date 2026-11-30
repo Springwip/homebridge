@@ -35,7 +35,7 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 
 | | |
 |---|---|
-| Home Assistant | 2026.2 or newer (tested on **2026.2.3**, **2026.10.4** and **2026.11.3**) |
+| Home Assistant | **2026.10 or newer** (tested on **2026.10.4** and **2026.11.3**). Since v0.10.0 the integration uses `probatio`, Home Assistant's validation library since 2026.9 |
 | Apple | iOS / iPadOS 14 or newer |
 | **Home hub** | **HomePod, HomePod mini or Apple TV**, required for Adaptive Lighting (an Apple requirement that also applies to native bulbs) |
 | Network | Home Assistant and the Apple devices on the same local network, mDNS (Bonjour) allowed |
@@ -491,9 +491,9 @@ Verified automatically (see `tests/`):
 |---|---|
 | Byte-for-byte parity with **HAP-NodeJS 0.14.3** (write responses, read responses, supported configuration, temperatures over 22 h × 6 brightness levels) | ✅ identical |
 | 95 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
-| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 and 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
+| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
 | mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
-| Scaling and robustness (0.9): one Adaptive Brightness cycle with 50 lights resolves each profile once and stays under 0.1 s CPU; shared classification of manual changes; concurrent Adaptive Lighting + Adaptive Brightness commands; failing light (one warning, recovery); damaged storage; migration chain 1.1 → 1.4; setup code never in the logs (end to end); mypy clean on HA 2026.2 and 2026.10 | ✅ |
+| Scaling and robustness (0.9): one Adaptive Brightness cycle with 50 lights resolves each profile once and stays under 0.1 s CPU; shared classification of manual changes; concurrent Adaptive Lighting + Adaptive Brightness commands; failing light (one warning, recovery); damaged storage; migration chain 1.1 → 1.4; setup code never in the logs (end to end); mypy clean; every configuration form serialised like the Home Assistant frontend does (probatio) | ✅ |
 | Adaptive Brightness: 93 tests (solar engine: summer and winter, short and long days, sunrise, sunset, twilight, night hours, DST, polar night, elevations, room orientations and exposure, the eight functions, main and ambient lights in the same room, function floors vs room limits, Sun integration priority and fallback to the hourly curve, both modes, manual changes; hourly curve, midnight, profiles, rooms from areas and devices, factors, limits applied once, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI and charts); end to end on HA 2026.11.3 (turn on from HomeKit applies the target) | ✅ |
 
 **Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
@@ -545,6 +545,7 @@ custom_components/adaptive_homekit/
   tlv.py                TLV8 with list support
   accessory.py          Lightbulb accessory ⇄ light entity, single command channel, AL loop
   bridge.py             HAP server, pairing, Home Assistant events, caches
+  helpers.py            Home Assistant helpers (service targets, child devices, names)
   capabilities.py       capability detection
   storage.py            stable aid/iid, schedules, cache (repaired if damaged)
   config_flow.py        configuration UI

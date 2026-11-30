@@ -1,10 +1,9 @@
-"""Robustness: damaged storage, full migration chain, child devices (HA 2026.10+)."""
+"""Robustness: damaged storage, full migration chain, child devices."""
 
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.adaptive_homekit.const import DOMAIN
@@ -96,8 +95,6 @@ async def test_migration_chain_from_0_5_configuration(hass: HomeAssistant) -> No
 
 async def test_light_on_a_child_device_is_identified_by_its_parent(hass: HomeAssistant) -> None:
     registry = dr.async_get(hass)
-    if not hasattr(registry, "async_get_or_create_child"):
-        pytest.skip("child devices exist since Home Assistant 2026.10")
     from custom_components.adaptive_homekit.device_library import get_library
 
     hue = MockConfigEntry(domain="hue")

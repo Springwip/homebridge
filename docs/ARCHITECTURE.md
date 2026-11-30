@@ -318,7 +318,7 @@ changes except quieter logs.
 | State shown to users | `status.py`, `entity.py`, `sensor.py`, `binary_sensor.py`, `switch.py`, `button.py`, `diagnostics.py` | aggregates computed once; entities on bridge / room / light devices |
 | Configuration | `options.py`, `config_flow.py`, `brightness_flow*.py`, `device_flow.py` | layout of the options and migrations; configuration screens |
 | Persistence | `storage.py` | aids / iids, AL schedules, capabilities, suspensions; repaired (valid ids kept) if damaged |
-| Compatibility | `compat.py` | Home Assistant 2026.2 → current (service targets, child devices) |
+| Home Assistant helpers | `helpers.py` | service targets, device of an entity (child devices), names accepted by iOS |
 
 There are no circular imports: the pure modules import nothing from Home
 Assistant, and `bridge` → `accessory` → controllers → `interventions` go one way.
@@ -367,10 +367,10 @@ Adaptive Brightness changes are applied live. Migrations run in sequence
 
 ### Remaining limits
 
-* Home Assistant 2026.10 types schemas as `probatio` (its new validation
-  library) while still accepting voluptuous ones. The integration keeps
-  voluptuous to support 2026.2; mypy ignores those signature mismatches in the
-  four modules that build forms or service schemas.
+* Home Assistant 2026.10 or newer is required. Forms and service schemas use
+  `probatio`, Home Assistant's validation library since 2026.9 (voluptuous is no
+  longer used by Home Assistant itself); a test serialises every form exactly as
+  the frontend does.
 * `adaptive_lighting._parse_update` stays long (complexity D) on purpose: it
   mirrors HAP-NodeJS for parity.
 

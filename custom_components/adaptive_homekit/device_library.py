@@ -46,7 +46,6 @@ from homeassistant.util import dt as dt_util
 
 from .brightness_profiles import HardwareLimits
 from .catalog import Catalog, CatalogModel, DeviceIdentity, MatchResult, MatchStatus
-from .compat import main_device
 from .const import DOMAIN
 from .hardware import (
     EDITABLE_FIELDS,
@@ -55,6 +54,7 @@ from .hardware import (
     HardwareValue,
     merge_hardware,
 )
+from .helpers import main_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -193,7 +193,7 @@ class DeviceLibrary:
         if remote.get("data") and int(remote.get("version", 0)) > self.bundled.version:
             try:
                 catalog = Catalog.from_dict(remote["data"])
-            except (KeyError, TypeError, ValueError):
+            except KeyError, TypeError, ValueError:
                 _LOGGER.warning("Ignoring an invalid downloaded model library")
         user = Catalog.from_dict(self.data["user_models"], origin="user")
         self.catalog = catalog.merged_with(user)
@@ -218,7 +218,7 @@ class DeviceLibrary:
         return DeviceIdentity(
             manufacturer=device.manufacturer if device else None,
             model=device.model if device else None,
-            model_id=getattr(device, "model_id", None) if device else None,
+            model_id=device.model_id if device else None,
             hw_version=device.hw_version if device else None,
             sw_version=device.sw_version if device else None,
             integration=entry.platform if entry else None,
@@ -420,7 +420,7 @@ class DeviceLibrary:
 def _read_json(path: Path) -> dict[str, Any] | None:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         _LOGGER.warning("Cannot read the bundled model library %s", path)
         return None
 

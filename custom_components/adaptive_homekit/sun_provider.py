@@ -65,7 +65,7 @@ class SunProvider:
         try:
             elevation = float(state.attributes["elevation"])
             azimuth = float(state.attributes["azimuth"])
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             return None
         rising = state.attributes.get("rising")
         return SunPosition(

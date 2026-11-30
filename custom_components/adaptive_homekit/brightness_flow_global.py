@@ -7,7 +7,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
-import voluptuous as vol
+import probatio
 
 from .brightness_curve import BrightnessCurve
 from .brightness_flow_base import (
@@ -115,7 +115,7 @@ class GlobalSteps(BrightnessFlowBase):
         summary = summarize(bridge) if bridge else LightsSummary([], [], [], [], [], [])
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_overview",
-            data_schema=vol.Schema({}),
+            data_schema=probatio.Schema({}),
             description_placeholders={
                 "status": self._t("enabled" if config.get(C_ENABLED) else "disabled"),
                 "engine": self._t(
@@ -162,45 +162,51 @@ class GlobalSteps(BrightnessFlowBase):
             selector.SelectSelectorConfig(options=list(SUN_SOURCES), translation_key="sun_source")
         )
         schema = {
-            vol.Required(C_ENABLED, default=bool(config.get(C_ENABLED))): bool,
-            vol.Required(F_MODE, default=current[F_MODE]): select_selector(
+            probatio.Required(C_ENABLED, default=bool(config.get(C_ENABLED))): bool,
+            probatio.Required(F_MODE, default=current[F_MODE]): select_selector(
                 F_MODE, with_unset=False
             ),
-            vol.Required(E_SUN_SOURCE, default=current[E_SUN_SOURCE]): sun_sources,
-            vol.Required(F_EVENING, default=current[F_EVENING]): PERCENT,
-            vol.Required(F_DAY, default=current[F_DAY]): PERCENT,
-            vol.Required(F_NIGHT, default=current[F_NIGHT]): PERCENT,
-            vol.Required(F_NIGHT_START, default=current[F_NIGHT_START]): TIME,
-            vol.Required(F_NIGHT_END, default=current[F_NIGHT_END]): TIME,
-            vol.Required(F_NIGHT_RAMP, default=current[F_NIGHT_RAMP]): (
+            probatio.Required(E_SUN_SOURCE, default=current[E_SUN_SOURCE]): sun_sources,
+            probatio.Required(F_EVENING, default=current[F_EVENING]): PERCENT,
+            probatio.Required(F_DAY, default=current[F_DAY]): PERCENT,
+            probatio.Required(F_NIGHT, default=current[F_NIGHT]): PERCENT,
+            probatio.Required(F_NIGHT_START, default=current[F_NIGHT_START]): TIME,
+            probatio.Required(F_NIGHT_END, default=current[F_NIGHT_END]): TIME,
+            probatio.Required(F_NIGHT_RAMP, default=current[F_NIGHT_RAMP]): (
                 NUMBER_SELECTORS[F_NIGHT_RAMP]
             ),
-            vol.Required(F_DAYLIGHT_SENSITIVITY, default=current[F_DAYLIGHT_SENSITIVITY]): SHARE,
-            vol.Required(E_FULL_ELEVATION, default=current[E_FULL_ELEVATION]): number_selector(
+            probatio.Required(
+                F_DAYLIGHT_SENSITIVITY, default=current[F_DAYLIGHT_SENSITIVITY]
+            ): SHARE,
+            probatio.Required(E_FULL_ELEVATION, default=current[E_FULL_ELEVATION]): number_selector(
                 5, 70, 1, "°"
             ),
-            vol.Required(F_ON_TURN_ON, default=current[F_ON_TURN_ON]): bool,
-            vol.Required(F_CONTINUOUS, default=current[F_CONTINUOUS]): bool,
-            vol.Required(F_MIN, default=current[F_MIN]): PERCENT,
-            vol.Required(F_MAX, default=current[F_MAX]): PERCENT,
-            vol.Required(F_TRANSITION, default=current[F_TRANSITION]): SECONDS,
-            vol.Required(F_TURN_ON_TRANSITION, default=current[F_TURN_ON_TRANSITION]): SECONDS,
-            vol.Required(E_INTERVAL, default=current[E_INTERVAL]): number_selector(
+            probatio.Required(F_ON_TURN_ON, default=current[F_ON_TURN_ON]): bool,
+            probatio.Required(F_CONTINUOUS, default=current[F_CONTINUOUS]): bool,
+            probatio.Required(F_MIN, default=current[F_MIN]): PERCENT,
+            probatio.Required(F_MAX, default=current[F_MAX]): PERCENT,
+            probatio.Required(F_TRANSITION, default=current[F_TRANSITION]): SECONDS,
+            probatio.Required(F_TURN_ON_TRANSITION, default=current[F_TURN_ON_TRANSITION]): SECONDS,
+            probatio.Required(E_INTERVAL, default=current[E_INTERVAL]): number_selector(
                 10, 3600, 10, "s"
             ),
-            vol.Required(E_THRESHOLD, default=current[E_THRESHOLD]): number_selector(1, 50, 1, "%"),
-            vol.Required(E_MAX_STEP, default=current[E_MAX_STEP]): number_selector(1, 100, 1, "%"),
-            vol.Required(F_SUSPEND_MINUTES, default=current[F_SUSPEND_MINUTES]): MINUTES,
-            vol.Required(F_RESUME_ON_TURN_ON, default=current[F_RESUME_ON_TURN_ON]): bool,
-            vol.Required(F_CALIBRATION, default=current[F_CALIBRATION]): bool,
-            vol.Required(F_REFERENCE_LUMENS, default=current[F_REFERENCE_LUMENS]): (
+            probatio.Required(E_THRESHOLD, default=current[E_THRESHOLD]): number_selector(
+                1, 50, 1, "%"
+            ),
+            probatio.Required(E_MAX_STEP, default=current[E_MAX_STEP]): number_selector(
+                1, 100, 1, "%"
+            ),
+            probatio.Required(F_SUSPEND_MINUTES, default=current[F_SUSPEND_MINUTES]): MINUTES,
+            probatio.Required(F_RESUME_ON_TURN_ON, default=current[F_RESUME_ON_TURN_ON]): bool,
+            probatio.Required(F_CALIBRATION, default=current[F_CALIBRATION]): bool,
+            probatio.Required(F_REFERENCE_LUMENS, default=current[F_REFERENCE_LUMENS]): (
                 NUMBER_SELECTORS[F_REFERENCE_LUMENS]
             ),
-            vol.Required(E_AUTOMATIONS, default=current[E_AUTOMATIONS]): automations,
+            probatio.Required(E_AUTOMATIONS, default=current[E_AUTOMATIONS]): automations,
         }
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_global",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders={"sun": self._sun_text()},
         )
@@ -227,11 +233,11 @@ class GlobalSteps(BrightnessFlowBase):
         shown = self._safe_curve(text, stored)
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_curve",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(K_POINTS, default=text): POINTS,
-                    vol.Optional(K_PREVIEW, default=False): bool,
-                    vol.Optional(K_RESET, default=False): bool,
+                    probatio.Required(K_POINTS, default=text): POINTS,
+                    probatio.Optional(K_PREVIEW, default=False): bool,
+                    probatio.Optional(K_RESET, default=False): bool,
                 }
             ),
             errors=errors,

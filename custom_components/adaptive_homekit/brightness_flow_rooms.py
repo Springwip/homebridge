@@ -6,7 +6,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers import area_registry as ar, selector
-import voluptuous as vol
+import probatio
 
 from .brightness_flow_base import (
     K_CUSTOM_CURVE,
@@ -70,7 +70,7 @@ class RoomSteps(BrightnessFlowBase):
             lines.append(self._t("no_room", lights=", ".join(by_area[None])))
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_rooms",
-            data_schema=vol.Schema({vol.Required(K_ROOM): selector.AreaSelector()}),
+            data_schema=probatio.Schema({probatio.Required(K_ROOM): selector.AreaSelector()}),
             description_placeholders={"rooms": "\n".join(lines) or "—"},
         )
 
@@ -100,13 +100,13 @@ class RoomSteps(BrightnessFlowBase):
         effective = resolve_profile(config, "", self._ab_room)
         points = (user_input.get(K_POINTS) if user_input else None) or effective.curve.format()
         schema = self._partial_schema(partial, LEVEL_ROOM_UI)
-        schema[vol.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
-        schema[vol.Optional(K_POINTS, default=points)] = POINTS
-        schema[vol.Optional(K_PREVIEW, default=False)] = bool
-        schema[vol.Optional(K_RESET, default=False)] = bool
+        schema[probatio.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
+        schema[probatio.Optional(K_POINTS, default=points)] = POINTS
+        schema[probatio.Optional(K_PREVIEW, default=False)] = bool
+        schema[probatio.Optional(K_RESET, default=False)] = bool
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_room",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders={
                 "room": self._area_name(self._ab_room),

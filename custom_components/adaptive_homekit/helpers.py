@@ -1,4 +1,4 @@
-"""Helpers shared by the config flow and the entities."""
+"""Home Assistant helpers shared by the bridge, the device library and the config flow."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from typing import Any
 
 from homeassistant.components.light import DOMAIN as LIGHT_DOMAIN
 from homeassistant.core import HomeAssistant, split_entity_id
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 
 from .capabilities import LightCapabilities, detect_capabilities
 
@@ -86,3 +88,26 @@ def homekit_safe_name(name: str, fallback: str = "Light") -> str:
     cleaned = _INVALID_NAME_CHARS.sub(" ", name)
     cleaned = _EDGE.sub("", re.sub(r"\s+", " ", cleaned)).strip()
     return cleaned[:64] or fallback
+
+
+def referenced_entities(hass: HomeAssistant, data: dict[str, Any]) -> set[str]:
+    """Entities targeted by service data (entity, device, area, floor, label)."""
+    selected = async_extract_referenced_entity_ids(hass, TargetSelection(data))
+    return selected.referenced | selected.indirectly_referenced
+
+
+def main_device(hass: HomeAssistant, device_id: str | None) -> dr.DeviceEntry | None:
+    """The device that describes the hardware of an entity.
+
+    An entity can belong to a *child device* (a logical part of a device),
+    which has no manufacturer / model of its own: those are read from its
+    parent device.
+    """
+    if not device_id:
+        return None
+    registry = dr.async_get(hass)
+    device = registry.async_get(device_id)
+    if isinstance(device, dr.ChildDeviceEntry):
+        parent = registry.async_get(device.parent_device_id, include_child_devices=False)
+        return parent if isinstance(parent, dr.DeviceEntry) else None
+    return device

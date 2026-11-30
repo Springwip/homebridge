@@ -1,12 +1,12 @@
 [project]
 name = "adaptive-homekit-bridge"
-version = "0.9.0"
+version = "0.10.0"
 description = "Home Assistant custom integration: HomeKit bridge with Apple Adaptive Lighting"
-requires-python = ">=3.13"
+requires-python = ">=3.14.2"
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PL"]
@@ -21,20 +21,7 @@ known-first-party = ["custom_components"]
 combine-as-imports = true
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 ignore_missing_imports = true
 warn_unused_ignores = false
 check_untyped_defs = true
-
-[[tool.mypy.overrides]]
-# Home Assistant 2026.10 types form and service schemas as `probatio.Schema`
-# while still accepting voluptuous schemas at runtime (needed for 2026.2 too).
-module = [
-    "adaptive_homekit",  # service schemas
-    "adaptive_homekit.config_flow",
-    "adaptive_homekit.brightness_flow_global",
-    "adaptive_homekit.brightness_flow_rooms",
-    "adaptive_homekit.brightness_flow_lights",
-    "adaptive_homekit.device_flow",
-]
-disable_error_code = ["arg-type"]
