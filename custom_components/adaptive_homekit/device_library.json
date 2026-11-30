@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "generated": "2026-11-30",
  "policy": "Every value comes from a fetched source (URL + quote). Missing values are null: nothing is estimated or copied between models. Confidence: manufacturer pages, data sheets and EPREL = official; retailers = retailer; zigbee2mqtt.io and similar = community.",
  "manufacturers": [
@@ -778,6 +778,47 @@
       "https://www.zigbee2mqtt.io/devices/915005733701.html"
      ],
      "notes": "490 lm at 2700 K. LCT024 identifier probable (Z2M lists it under another 12NC of the same product)."
+    },
+    {
+     "key": "philips_hue_llc014",
+     "name": "Philips LivingColors Aura (Friends of Hue, LLC014)",
+     "model_numbers": [
+      "7099860PH",
+      "70998/60/PH",
+      "709986048"
+     ],
+     "ha_identifiers": [
+      "LLC014"
+     ],
+     "technology": "zigbee",
+     "kind": "lamp",
+     "led_type": "rgb",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 120,
+      "source": "https://cdn.haitex.it/IT02435300591/img/512362.pdf",
+      "quote": "Lampada da tavolo 7099860PH ... Intensità luminosa pari a 120 lumen",
+      "confidence": "official"
+     },
+     "watts": {
+      "value": 8,
+      "source": "https://cdn.haitex.it/IT02435300591/img/512362.pdf",
+      "quote": "Watt lampadina inclusa: 8 W",
+      "confidence": "official"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": {
+      "value": true,
+      "source": "https://www.manualsdir.com/manuals/538370/philips-709986048.html?page=2",
+      "quote": "Dimmable with remote control"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/philips.ts"
+     ],
+     "notes": "Colour only (no colour temperature): zigbee-herdsman-converters maps zigbee model LLC014 to 7099860PH 'LivingColors Aura'. Lumens and watts from a Philips leaflet (2015) hosted by a retailer."
     }
    ]
   },
@@ -1763,6 +1804,56 @@
       "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/ikea.ts"
      ],
      "notes": "Identification only: no official page could be read, and values are never copied from the 30x30 panel."
+    },
+    {
+     "key": "ikea_pilskott",
+     "name": "PILSKOTT smart LED pendant lamp, warm white, black, 97 cm",
+     "range": "PILSKOTT",
+     "model_numbers": [
+      "304.778.78"
+     ],
+     "ha_identifiers": [
+      "Pendant lamp WW",
+      "T2030"
+     ],
+     "technology": "zigbee",
+     "kind": "pendant",
+     "led_type": "ww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1100,
+      "source": "https://www.ikea.com/ch/fr/p/pilskott-suspension-led-connecte-noir-30477878/",
+      "quote": "Flux lumineux1100 lm"
+     },
+     "watts": {
+      "value": 16.5,
+      "source": "https://www.ikea.com/ch/fr/p/pilskott-suspension-led-connecte-noir-30477878/",
+      "quote": "Puissance16.5 W"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://www.islas.ikea.es/ibiza/en/pd/pilskott-led-pendant-lamp-art-30477878",
+      "quote": "Smart LED pendant lamp 1000 lm 2700K, black, 97 cm",
+      "confidence": "official"
+     },
+     "ct_max_k": {
+      "value": 2700,
+      "source": "https://www.islas.ikea.es/ibiza/en/pd/pilskott-led-pendant-lamp-art-30477878",
+      "quote": "Smart LED pendant lamp 1000 lm 2700K, black, 97 cm",
+      "confidence": "official"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.ikea.com/ch/fr/p/pilskott-suspension-led-connecte-noir-30477878/",
+      "quote": "Compléter avec un variateur d'intensité sans fil pour régler la luminosité."
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://raw.githubusercontent.com/Koenkk/zigbee-herdsman-converters/master/src/devices/ikea.ts",
+      "https://www.zigbee2mqtt.io/devices/T2030.html"
+     ],
+     "notes": "Fixed warm white (2700 K). IKEA Switzerland and Iceland give 1100 lm, an IKEA franchise page 1000 lm: the IKEA Switzerland value is used. Integrated LED, not for wired dimmers. T2030 is the zigbee2mqtt model name."
     }
    ]
   },
@@ -2036,16 +2127,26 @@
       "source": "https://community.govee.com/support/faqs/specs",
       "quote": "H619A | one roll of 5m"
      },
-     "lumens": null,
-     "watts": null,
+     "lumens": {
+      "value": 650,
+      "source": "https://eu.govee.com/products/govee-rgbic-wi-fi-bluetooth-led-strip-lights-with-protective-coating",
+      "quote": "Model: H619A ... Length: 5m ... Lumen: 130lm/m",
+      "confidence": "computed"
+     },
+     "watts": {
+      "value": 24,
+      "source": "https://eu.govee.com/products/govee-rgbic-wi-fi-bluetooth-led-strip-lights-with-protective-coating",
+      "quote": "| Model | H619A | ... | Wattage | 24 watts |"
+     },
      "ct_min_k": null,
      "ct_max_k": null,
      "dimmable": null,
      "min_brightness_pct": null,
      "identifier_sources": [
-      "https://community.govee.com/support/faqs/specs"
+      "https://community.govee.com/support/faqs/specs",
+      "https://eu.govee.com/products/govee-rgbic-wi-fi-bluetooth-led-strip-lights-with-protective-coating"
      ],
-     "notes": "Govee spec table: 24V/1A adapter, 120 LEDs. No lumen figure published; adapter rating is not the strip power."
+     "notes": "Govee spec table: 24V/1A adapter, 120 LEDs. No lumen figure published; adapter rating is not the strip power. Govee EU gives 130 lm per metre: 650 lm is computed for the 5 m roll (130 × 5), marked as computed."
     },
     {
      "key": "govee_h619c",
@@ -2133,6 +2234,130 @@
       "https://ca.govee.com/products/refurbished-govee-neon-led-strip-light"
      ],
      "notes": "Identification only. Sibling references H61A1 (2 m) and H61A2 (5 m) are different products."
+    },
+    {
+     "key": "govee_h600d",
+     "name": "Govee Smart Light Bulb GU10 RGBWW (H600D)",
+     "model_numbers": [
+      "H600D"
+     ],
+     "ha_identifiers": [
+      "H600D"
+     ],
+     "technology": "wifi",
+     "kind": "bulb",
+     "led_type": "rgbww",
+     "base": "GU10",
+     "length_m": null,
+     "lumens": {
+      "value": 443,
+      "source": "https://eprel.ec.europa.eu/fiches/lightsources/Fiche_1959940_EN.pdf",
+      "quote": "Model identifier: H600D ... Useful luminous flux (ɸuse) ... 443 in Sphere (360°)"
+     },
+     "watts": {
+      "value": 4.6,
+      "source": "https://eprel.ec.europa.eu/fiches/lightsources/Fiche_1959940_EN.pdf",
+      "quote": "On-mode power (Pon), expressed in W 4,6"
+     },
+     "ct_min_k": {
+      "value": 2700,
+      "source": "https://uk.govee.com/products/govee-rgbww-smart-light-bulbs",
+      "quote": "Adjustable 2700k to 6500k White Light"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://uk.govee.com/products/govee-rgbww-smart-light-bulbs",
+      "quote": "Adjustable 2700k to 6500k White Light"
+     },
+     "dimmable": {
+      "value": true,
+      "source": "https://www.lambda-tek.com/govee-B600D3C1-sh/B51201858",
+      "quote": "adjust light intensity",
+      "confidence": "retailer"
+     },
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://uk.govee.com/products/govee-rgbww-smart-light-bulbs",
+      "https://eprel.ec.europa.eu/fiches/lightsources/Fiche_1959940_EN.pdf"
+     ],
+     "notes": "EU energy label (EPREL 1959940) measured 443 lm and 4.6 W; Govee markets it as 400 lm. Wi-Fi 2.4 GHz + Bluetooth, Matter compatible (Govee UK). Sold in 2 and 4 packs."
+    },
+    {
+     "key": "govee_h6072",
+     "name": "Govee Lyra RGBICWW Corner Floor Lamp (H6072)",
+     "model_numbers": [
+      "H6072",
+      "H6072381"
+     ],
+     "ha_identifiers": [
+      "H6072"
+     ],
+     "technology": "wifi",
+     "kind": "lamp",
+     "led_type": "rgbicww",
+     "base": null,
+     "length_m": null,
+     "lumens": {
+      "value": 1500,
+      "source": "https://www.wasserman.eu/en/p/govee-lyra-rgbicww-corner-floor-lamp-smart-floor-lighting-white-wi-fi-796446",
+      "quote": "Luminous flux: 1500 lm",
+      "confidence": "retailer"
+     },
+     "watts": null,
+     "ct_min_k": {
+      "value": 2200,
+      "source": "https://www.wasserman.eu/en/p/govee-lyra-rgbicww-corner-floor-lamp-smart-floor-lighting-white-wi-fi-796446",
+      "quote": "Colour temperature (min): 2200 K",
+      "confidence": "retailer"
+     },
+     "ct_max_k": {
+      "value": 6500,
+      "source": "https://www.wasserman.eu/en/p/govee-lyra-rgbicww-corner-floor-lamp-smart-floor-lighting-white-wi-fi-796446",
+      "quote": "Colour temperature (max): 6500 K",
+      "confidence": "retailer"
+     },
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://www.wasserman.eu/en/p/govee-lyra-rgbicww-corner-floor-lamp-smart-floor-lighting-white-wi-fi-796446",
+      "https://www.target.com/p/govee-rgbic-floor-lamp/-/A-91150246"
+     ],
+     "notes": "No Govee spec page available any more (the US Lyra page redirects). A power of 36 W appears only in a customer Q&A answer, which is not used."
+    },
+    {
+     "key": "govee_h61a2",
+     "name": "Govee Neon Rope Light RGBIC 5 m (H61A2)",
+     "model_numbers": [
+      "H61A2"
+     ],
+     "ha_identifiers": [
+      "H61A2"
+     ],
+     "technology": "wifi",
+     "kind": "strip",
+     "led_type": "rgbic",
+     "base": null,
+     "length_m": {
+      "value": 5,
+      "source": "https://ca.govee.com/products/refurbished-govee-neon-led-strip-light",
+      "quote": "H61A2(16.4FT/5M)"
+     },
+     "lumens": null,
+     "watts": {
+      "value": 48,
+      "source": "https://www.961souq.com/products/govee-neon-rope-light-h61a2",
+      "quote": "Power: 48W",
+      "confidence": "retailer"
+     },
+     "ct_min_k": null,
+     "ct_max_k": null,
+     "dimmable": null,
+     "min_brightness_pct": null,
+     "identifier_sources": [
+      "https://ca.govee.com/products/refurbished-govee-neon-led-strip-light",
+      "https://www.961souq.com/products/govee-neon-rope-light-h61a2"
+     ],
+     "notes": "Length variants of the same neon rope: H61A1 (2 m), H61A0 (3 m), H61A2 (5 m). No lumen figure published; RGBIC only (no white channel stated)."
     }
    ]
   },

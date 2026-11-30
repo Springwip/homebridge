@@ -136,3 +136,27 @@ def test_names_never_give_lumens() -> None:
 def test_models_without_ha_identifiers_need_a_manual_choice() -> None:
     result = CATALOG.match(DeviceIdentity("Yeelight", "color4", integration="yeelight"))
     assert result.status is MatchStatus.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "model", "key", "lumens"),
+    [
+        # As reported by Home Assistant on a real installation (Govee, Hue, ZHA).
+        ("Govee", "H600D", "govee_h600d", 443),
+        ("Govee", "H6072", "govee_h6072", 1500),
+        ("Govee", "H61A2", "govee_h61a2", None),
+        ("Govee", "H619A", "govee_h619a", 650),
+        ("Signify Netherlands B.V.", "LLC014", "philips_hue_llc014", 120),
+        ("IKEA of Sweden", "Pendant lamp WW", "ikea_pilskott", 1100),
+    ],
+)
+def test_real_installation_identifiers(manufacturer, model, key, lumens) -> None:
+    result = CATALOG.match(DeviceIdentity(manufacturer=manufacturer, model=model))
+    assert result.status is MatchStatus.EXACT and result.best == key
+    fields = CATALOG.models[key].fields()
+    assert (fields["lumens"].value if "lumens" in fields else None) == lumens
+
+
+def test_strip_lumens_per_metre_are_marked_computed() -> None:
+    lumens = CATALOG.models["govee_h619a"].fields()["lumens"]
+    assert lumens.confidence is Confidence.COMPUTED and "130lm/m" in lumens.quote

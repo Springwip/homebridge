@@ -13,7 +13,7 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 * 100 % local: HAP (HomeKit Accessory Protocol) on your network, no Hue or Govee cloud.
 * No additional dependency: uses HAP-python, already used by the built-in HomeKit integration.
 * Driven by Home Assistant events (push), no polling.
-* **Device Intelligence**: only the models in the library are recognised automatically (67 at
+* **Device Intelligence**: only the models in the library are recognised automatically (72 at
   release); others are described by what Home Assistant reports and can be completed by hand.
   Some integrations report identifiers that do not name a commercial product (WiZ module names,
   Yeelight `color4`, LIFX product names shared by several bulbs): the model must then be chosen
@@ -334,13 +334,13 @@ as **unknown**, or start a new search.
 
 ### The model library
 
-The library ships with the integration (`device_library.json`, **67 models**):
+The library ships with the integration (`device_library.json`, **72 models**):
 
 | Manufacturer | Models |
 |---|---|
-| Philips Hue / Signify | 17 (E26/E27 bulbs including 2024 generations, GU10, E14 candles, filament, Lightstrip Plus, Gradient, Go, Play) |
-| IKEA | 22 (TRÅDFRI E27/E14/GU10, KAJPLATS Matter-over-Thread, FLOALT panels) |
-| Govee | 10 (bulbs, BR30, floor lamp, Glide Hexa, RGBIC strips, neon rope) |
+| Philips Hue / Signify | 18 (E26/E27 bulbs including 2024 generations, GU10, E14 candles, filament, Lightstrip Plus, Gradient, Go, Play, LivingColors Aura) |
+| IKEA | 23 (TRÅDFRI E27/E14/GU10, KAJPLATS Matter-over-Thread, FLOALT panels, PILSKOTT pendant) |
+| Govee | 13 (E26 and GU10 bulbs, BR30, floor lamps, Glide Hexa, RGBIC strips, neon ropes) |
 | WiZ | 4 · Nanoleaf: 3 · LIFX: 3 · Yeelight: 2 · TP-Link Tapo: 3 · Ledvance / OSRAM: 3 |
 
 - **Every value carries the URL and a verbatim quote of its source.** Manufacturer pages, data
@@ -350,6 +350,8 @@ The library ships with the integration (`device_library.json`, **67 models**):
   the FLOALT 60×60 has no lumen value, because it is not documented and the 30×30 figure is not
   reused. The KAJPLATS GU10 reports "575lm" in its name but is officially rated 470 lm; names
   are never used as specifications.
+- **Computed values say so.** When a manufacturer gives a value per metre (strips), the total
+  for the documented length is computed and labelled *computed*, never presented as published.
 - When Home Assistant and the documentation disagree (e.g. on the colour temperature range),
   the value Home Assistant reports is used for control, and the conflict is shown with both
   sources.
@@ -542,7 +544,7 @@ custom_components/adaptive_homekit/
   hardware.py           hardware values with source and confidence, merge rules
   catalog.py            model library and identification (exact / probable / ambiguous)
   device_library.py     identification from HA registries, local store, optional download
-  device_library.json   sourced model library (67 models)
+  device_library.json   sourced model library (72 models)
   device_flow.py        Device Intelligence screens
   tlv.py                TLV8 with list support
   accessory.py          Lightbulb accessory ⇄ light entity, single command channel, AL loop
