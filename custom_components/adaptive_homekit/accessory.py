@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime
 import logging
-import time
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.light import (
@@ -40,23 +38,26 @@ from pyhap.accessory import Accessory
 from pyhap.characteristic import Characteristic
 from pyhap.const import CATEGORY_LIGHTBULB
 
-from .adaptive_brightness import LightBrightnessController, state_brightness_pct
+from .adaptive_brightness import LightBrightnessController
 from .adaptive_lighting import (
     AdaptiveLightingController,
     InvalidTransitionRequest,
     MalformedTransitionRequest,
 )
-from .capabilities import COLOR_MODES_WITH_HS, LightCapabilities
-from .const import (
-    HUE_TOLERANCE,
-    KELVIN_TOLERANCE_RATIO,
-    MANUFACTURER,
-    MIRED_TOLERANCE,
-    OWN_COMMAND_GRACE_SECONDS,
-    SATURATION_TOLERANCE,
-    SIGNAL_LIGHT_UPDATED,
-)
+from .capabilities import LightCapabilities
+from .const import MANUFACTURER, SIGNAL_LIGHT_UPDATED
 from .helpers import homekit_safe_name
+from .interventions import (
+    KIND_BRIGHTNESS,
+    KIND_COLOUR,
+    CommandTracker,
+    ManualChange,
+    external_brightness_change,
+    external_colour_change,
+    from_homekit,
+    hue_distance,
+    state_brightness_pct,
+)
 
 if TYPE_CHECKING:
     from .bridge import AdaptiveHomeKitBridge
@@ -75,21 +76,6 @@ CHAR_SUPPORTED_TRANSITION = "SupportedTransitionConfiguration"
 # Delay before re-applying Adaptive Lighting after a brightness change
 # coming from outside HomeKit (coalesces dimmer bursts).
 BRIGHTNESS_REAPPLY_DELAY = 0.4
-
-
-@dataclass(slots=True)
-class ExpectedState:
-    """What we asked the light to do (to recognise our own state updates)."""
-
-    kelvin: int | None
-    hs: tuple[float, float] | None
-    sent_at: float  # monotonic
-    duration: float = 0.0  # transition length of the command (seconds)
-
-
-def _hue_distance(first: float, second: float) -> float:
-    diff = abs(first - second) % 360
-    return min(diff, 360 - diff)
 
 
 class LightAccessory(Accessory):
@@ -111,13 +97,13 @@ class LightAccessory(Accessory):
         self.bridge = bridge
         self.caps = caps
         self.entity_id = caps.entity_id
-        self._expected: ExpectedState | None = None
+        # Commands sent to the light (shared by both engines, see interventions.py).
+        self.commands = CommandTracker(bridge.is_own_context)
         self._update_unsub: CALLBACK_TYPE | None = None
         self._brightness_unsub: CALLBACK_TYPE | None = None
         self._last_state: State | None = None
         self._stopped = False
         self._started = False
-        self.last_applied_kelvin: int | None = None
         self.last_disable_reason: str | None = None
         # Diagnostics: last command sent and last error (never the entity id).
         self.last_command: dict[str, Any] | None = None
@@ -225,7 +211,7 @@ class LightAccessory(Accessory):
     def _current_brightness_pct(self) -> int:
         if self.char_brightness is None:
             return 100
-        if self.brightness is not None and (fading_to := self.brightness.transition_target()):
+        if fading_to := self.commands.brightness_target:
             # Adaptive Lighting follows the brightness the light is fading to.
             return fading_to
         return int(self.char_brightness.value or 0)
@@ -234,13 +220,26 @@ class LightAccessory(Accessory):
         state = self.hass.states.get(self.entity_id)
         return state is not None and state.state == STATE_ON
 
-    def _color_params_for_mired(self, mired: int) -> tuple[dict[str, Any], ExpectedState]:
+    def _color_params_for_mired(self, mired: int) -> dict[str, Any]:
+        """Service data for a colour temperature (emulated with hue/saturation if needed)."""
         kelvin = self._mired_to_kelvin(mired)
         if self.caps.supports_color_temp:
-            return {ATTR_COLOR_TEMP_KELVIN: kelvin}, ExpectedState(kelvin, None, time.monotonic())
+            return {ATTR_COLOR_TEMP_KELVIN: kelvin}
         hue, sat = color_temperature_to_hs(kelvin)
-        hs = (round(hue, 2), round(sat, 2))
-        return {ATTR_HS_COLOR: hs}, ExpectedState(None, hs, time.monotonic())
+        return {ATTR_HS_COLOR: (round(hue, 2), round(sat, 2))}
+
+    def _record_colour(self, params: dict[str, Any], duration: float = 0.0) -> None:
+        self.commands.record_colour(
+            params.get(ATTR_COLOR_TEMP_KELVIN), params.get(ATTR_HS_COLOR), duration
+        )
+
+    def apply_manual_changes(self, changes: list[ManualChange]) -> None:
+        """React to manual changes: AL turns off (colour), AB suspends (brightness)."""
+        for change in changes:
+            if change.kind == KIND_COLOUR:
+                self.disable_adaptive_lighting(change.reason)
+            elif change.kind == KIND_BRIGHTNESS and self.brightness is not None:
+                self.brightness.manual_change(change)
 
     def _call_light(self, service: str, data: dict[str, Any]) -> None:
         """Call a light service with a context identifying us."""
@@ -360,21 +359,19 @@ class LightAccessory(Accessory):
         if all(v is None for v in (on, brightness, mired, hue, saturation)):
             return  # only the Adaptive Lighting control point was written
 
-        if (mired is not None or hue is not None or saturation is not None) and (
-            self.adaptive_active
-        ):
-            # Exactly like a native bulb: a manual colour write ends AL.
-            self.disable_adaptive_lighting("colour changed in HomeKit")
+        colour_written = mired is not None or hue is not None or saturation is not None
+        # Exactly like a native bulb: a manual colour write ends AL.
+        self.apply_manual_changes(from_homekit(colour_written and self.adaptive_active, False))
 
         if on is False or (brightness == 0 and on is not True):
-            self._expected = None
+            self.commands.colour = None
             self._call_light(SERVICE_TURN_OFF, {})
             return
 
         params: dict[str, Any] = {}
-        if brightness and self.brightness is not None:
-            self.brightness.homekit_brightness_written()
-        elif on and self.brightness is not None and not self._light_is_on():
+        # A manual brightness suspends Adaptive Brightness.
+        self.apply_manual_changes(from_homekit(False, bool(brightness)))
+        if not brightness and on and self.brightness is not None and not self._light_is_on():
             # Turned on from HomeKit: Adaptive Brightness in the same command.
             self.brightness.light_turning_on()
             if (target := self.brightness.turn_on_brightness()) is not None:
@@ -385,15 +382,15 @@ class LightAccessory(Accessory):
         if brightness:
             params[ATTR_BRIGHTNESS_PCT] = brightness
         if mired is not None:
-            color, self._expected = self._color_params_for_mired(int(mired))
-            params.update(color)
+            params.update(self._color_params_for_mired(int(mired)))
+            self._record_colour(params)
         elif hue is not None or saturation is not None:
             hs = (
                 float(hue if hue is not None else self.char_hue.value or 0),
                 float(saturation if saturation is not None else self.char_saturation.value or 0),
             )
             params[ATTR_HS_COLOR] = hs
-            self._expected = ExpectedState(None, hs, time.monotonic())
+            self.commands.record_colour(None, hs)
         elif self.adaptive_active:
             # Turning on or dimming: send the adaptive temperature for the new
             # brightness in the same command (no flash of the old colour).
@@ -401,10 +398,9 @@ class LightAccessory(Accessory):
                 brightness if brightness else self._current_brightness_pct()
             )
             if target is not None:
-                color, self._expected = self._color_params_for_mired(target)
-                params.update(color)
+                params.update(self._color_params_for_mired(target))
+                self._record_colour(params)
                 self._update_color_characteristics(target, notify=False)
-                self.last_applied_kelvin = params.get(ATTR_COLOR_TEMP_KELVIN)
         self._call_light(SERVICE_TURN_ON, params)
 
     # ----------------------------------------------------- HA -> HomeKit
@@ -424,13 +420,10 @@ class LightAccessory(Accessory):
         was_on = previous is not None and previous.state == STATE_ON
         is_on = new_state.state == STATE_ON
 
-        if self.adaptive_active and is_on and was_on:
-            self._detect_external_change(previous, new_state)
-        if self.brightness is not None:
-            if was_on and not is_on:
-                self.brightness.turned_off()
-            elif was_on and is_on:
-                self.brightness.state_changed_while_on(previous, new_state)
+        if was_on and is_on:
+            self.apply_manual_changes(self._reported_changes(previous, new_state))
+        elif was_on and self.brightness is not None:
+            self.brightness.turned_off()
 
         self._sync_characteristics(new_state)
 
@@ -486,68 +479,23 @@ class LightAccessory(Accessory):
 
     # -------------------------------------------- manual change detection
 
-    def _is_own_update(self, state: State) -> bool:
-        if self.bridge.is_own_context(state.context):
-            return True
-        expected = self._expected
-        if expected is None:
-            return False
-        attrs = state.attributes
-        if expected.kelvin is not None and (kelvin := attrs.get(ATTR_COLOR_TEMP_KELVIN)):
-            tolerance = max(KELVIN_TOLERANCE_RATIO * expected.kelvin, 30)
-            if abs(kelvin - expected.kelvin) <= tolerance:
-                return True
-            mired_delta = abs(
-                color_temperature_kelvin_to_mired(kelvin)
-                - color_temperature_kelvin_to_mired(expected.kelvin)
-            )
-            if mired_delta <= MIRED_TOLERANCE:
-                return True
-        if expected.hs is not None and (hs := attrs.get(ATTR_HS_COLOR)):
-            if (
-                _hue_distance(hs[0], expected.hs[0]) <= HUE_TOLERANCE
-                and abs(hs[1] - expected.hs[1]) <= SATURATION_TOLERANCE
-            ):
-                return True
-        return False
-
-    def _detect_external_change(self, old: State, new: State) -> None:
-        """Disable AL when the colour was changed outside HomeKit.
+    def _reported_changes(self, old: State, new: State) -> list[ManualChange]:
+        """Changes reported by the light while it stayed on, not made by us.
 
         Changes made through Home Assistant services are caught earlier and
-        more precisely by :meth:`AdaptiveHomeKitBridge._async_service_called`;
-        this is the fallback for changes made with the manufacturer app or a
-        physical remote, as reported by the integration of the light.
+        more precisely when the service is called (see the bridge).
         """
         if not self.bridge.detect_external_changes:
-            return
-        old_attrs, new_attrs = old.attributes, new.attributes
-        old_mode, new_mode = old_attrs.get(ATTR_COLOR_MODE), new_attrs.get(ATTR_COLOR_MODE)
-        if self.caps.supports_color_temp:
-            if new_mode in COLOR_MODES_WITH_HS and old_mode == ColorMode.COLOR_TEMP:
-                if not self._is_own_update(new):
-                    self.disable_adaptive_lighting("colour selected outside HomeKit")
-                return
-            if new_mode != ColorMode.COLOR_TEMP:
-                return
-            if old_attrs.get(ATTR_COLOR_TEMP_KELVIN) == new_attrs.get(ATTR_COLOR_TEMP_KELVIN):
-                return
-        else:  # emulated
-            if new_mode == ColorMode.COLOR_TEMP and old_mode != ColorMode.COLOR_TEMP:
-                if not self._is_own_update(new):
-                    self.disable_adaptive_lighting("white mode selected outside HomeKit")
-                return
-            if old_attrs.get(ATTR_HS_COLOR) == new_attrs.get(ATTR_HS_COLOR):
-                return
-        if self._is_own_update(new):
-            return
-        expected = self._expected
-        if expected and (
-            time.monotonic() - expected.sent_at < OWN_COMMAND_GRACE_SECONDS + expected.duration
+            return []
+        changes = []
+        if self.adaptive_active and (
+            change := external_colour_change(old, new, self.caps, self.commands)
         ):
-            # The light may report intermediate values during a transition.
-            return
-        self.disable_adaptive_lighting("colour changed outside HomeKit")
+            changes.append(change)
+        if self.brightness is not None and self.brightness.controlling:
+            if change := external_brightness_change(old, new, self.commands):
+                changes.append(change)
+        return changes
 
     # ------------------------------------------------ adaptive lighting loop
 
@@ -572,7 +520,7 @@ class LightAccessory(Accessory):
             if self._update_unsub:
                 self._update_unsub()
                 self._update_unsub = None
-            self._expected = None
+            self.commands.colour = None
         self._dispatch()
 
     def _schedule_adaptive_update(self, delay: float) -> None:
@@ -633,27 +581,25 @@ class LightAccessory(Accessory):
         state = self.hass.states.get(self.entity_id)
         if state is None or state.state != STATE_ON:
             return  # applied as soon as the light turns on
-        params, expected = self._color_params_for_mired(target)
-        fading_to = self.brightness.transition_target() if self.brightness is not None else None
+        params = self._color_params_for_mired(target)
+        duration = 0.0
+        fading_to = self.commands.brightness_target
         if fading_to is not None:
             # An Adaptive Brightness fade is running: never interrupt it. Skip
             # if this temperature was already sent with it, otherwise send the
             # temperature together with the brightness target and the time
             # left, so both engines end up in one coherent command.
-            if self._expected is not None and (
-                self._expected.kelvin == params.get(ATTR_COLOR_TEMP_KELVIN)
-                and self._expected.hs == params.get(ATTR_HS_COLOR)
+            if self.commands.same_colour(
+                params.get(ATTR_COLOR_TEMP_KELVIN), params.get(ATTR_HS_COLOR)
             ):
                 return
-            remaining = self.brightness.expected.remaining()
+            duration = self.commands.brightness_remaining()
             params[ATTR_BRIGHTNESS_PCT] = fading_to
             if self.caps.supports_transition:
-                params[ATTR_TRANSITION] = round(remaining, 1)
-            expected.duration = remaining
+                params[ATTR_TRANSITION] = round(duration, 1)
         elif self._already_at(state, params):
             return
-        self._expected = expected
-        self.last_applied_kelvin = params.get(ATTR_COLOR_TEMP_KELVIN)
+        self._record_colour(params, duration)
         _LOGGER.debug("%s: adaptive update (%s) -> %s", self.entity_id, reason, params)
         self._call_light(SERVICE_TURN_ON, params)
         self._dispatch()
@@ -670,11 +616,8 @@ class LightAccessory(Accessory):
         if self.adaptive_active and (mired := self.adaptive.compute_temperature(pct)) is not None:
             # One command for both engines: the temperature Apple's curve gives
             # for the new brightness, faded over the same transition.
-            color, expected = self._color_params_for_mired(mired)
-            expected.duration = duration
-            params.update(color)
-            self._expected = expected
-            self.last_applied_kelvin = params.get(ATTR_COLOR_TEMP_KELVIN)
+            params.update(self._color_params_for_mired(mired))
+            self._record_colour(params, duration)
             self._update_color_characteristics(mired, notify=False)
         _LOGGER.debug("%s: adaptive brightness -> %s", self.entity_id, params)
         self._call_light(SERVICE_TURN_ON, params)
@@ -698,7 +641,7 @@ class LightAccessory(Accessory):
             current_hs = attrs.get(ATTR_HS_COLOR)
             if not current_hs:
                 return False
-            return _hue_distance(current_hs[0], hs[0]) < 1 and abs(current_hs[1] - hs[1]) < 1
+            return hue_distance(current_hs[0], hs[0]) < 1 and abs(current_hs[1] - hs[1]) < 1
         return False
 
     # ------------------------------------------------------------- reporting
@@ -726,11 +669,7 @@ class LightAccessory(Accessory):
             return "off"
         if self.brightness is not None and self.brightness.active and self.brightness.suspended:
             return "suspended"
-        if self.brightness is not None and self.brightness.in_transition():
-            return "adjusting"
-        if self._expected is not None and (
-            time.monotonic() - self._expected.sent_at < self._expected.duration
-        ):
+        if self.commands.brightness_target is not None or self.commands.colour_adjusting():
             return "adjusting"
         return "in_sync"
 

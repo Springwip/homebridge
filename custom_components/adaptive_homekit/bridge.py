@@ -29,6 +29,7 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
@@ -42,10 +43,11 @@ from pyhap.accessory_driver import AccessoryDriver
 from pyhap.loader import get_loader
 
 from .accessory import LightAccessory
-from .adaptive_brightness import BRIGHTNESS_SERVICE_KEYS
 from .brightness_profiles import (
+    AUTOMATIONS_IGNORE,
     C_ENABLED,
     C_LIGHTS,
+    E_AUTOMATIONS,
     E_FULL_ELEVATION,
     E_INTERVAL,
     E_SUN_SOURCE,
@@ -83,6 +85,11 @@ from .const import (
 )
 from .device_library import get_library
 from .helpers import homekit_safe_name
+from .interventions import (
+    BRIGHTNESS_SERVICE_KEYS,
+    COLOR_SERVICE_KEYS,
+    from_service_call,
+)
 from .storage import BridgeStorage, PersistentIIDManager
 from .sun_provider import SunProvider
 
@@ -92,25 +99,6 @@ BRIDGE_AID = 1
 RESTORE_STAGGER_SECONDS = 0.5
 # Adaptive Brightness commands of different lights are spread over time.
 BRIGHTNESS_STAGGER_SECONDS = 0.25
-
-# Service data keys that change the colour of a light: a call carrying one of
-# them is a manual colour change and must end Adaptive Lighting.
-COLOR_SERVICE_KEYS = frozenset(
-    {
-        "color_temp",
-        "color_temp_kelvin",
-        "kelvin",
-        "hs_color",
-        "rgb_color",
-        "rgbw_color",
-        "rgbww_color",
-        "xy_color",
-        "color_name",
-        "white",
-        "effect",
-        "profile",
-    }
-)
 
 
 def _continuous_update_job(controller: Any) -> Any:
@@ -644,21 +632,19 @@ class AdaptiveHomeKitBridge:
         if self.is_own_context(event.context):
             return
         service_data = event.data.get("service_data") or {}
-        color = bool(COLOR_SERVICE_KEYS.intersection(service_data))
-        brightness = bool(BRIGHTNESS_SERVICE_KEYS.intersection(service_data))
-        if not color and not brightness:
+        if not (COLOR_SERVICE_KEYS | BRIGHTNESS_SERVICE_KEYS).intersection(service_data):
             return
         try:
             targets = referenced_entities(self.hass, dict(service_data))
-        except Exception:
-            _LOGGER.debug("Could not resolve service targets", exc_info=True)
+        except (HomeAssistantError, KeyError, TypeError, ValueError) as err:
+            _LOGGER.debug("Could not resolve the targets of %s: %s", service_data, err)
             return
+        keep_control = self.brightness_engine[E_AUTOMATIONS] == AUTOMATIONS_IGNORE
         for entity_id in targets & self.accessories.keys():
             accessory = self.accessories[entity_id]
-            if color:
-                accessory.disable_adaptive_lighting("colour changed from Home Assistant")
-            if brightness and accessory.brightness is not None:
-                accessory.brightness.service_called(event.context)
+            accessory.apply_manual_changes(
+                from_service_call(service_data, event.context, accessory.commands, keep_control)
+            )
 
     # --------------------------------------------------------------- pairing
 

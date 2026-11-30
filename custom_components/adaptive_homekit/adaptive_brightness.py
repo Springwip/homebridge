@@ -29,22 +29,16 @@ integration without any service call               app, wall dimmer, remote)
 
 from __future__ import annotations
 
-from collections import deque
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 import time
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.light import ATTR_BRIGHTNESS
-from homeassistant.const import STATE_ON
-from homeassistant.core import CALLBACK_TYPE, Context, State, callback
+from homeassistant.core import CALLBACK_TYPE, State, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .brightness_profiles import (
-    AUTOMATIONS_IGNORE,
-    E_AUTOMATIONS,
     E_MAX_STEP,
     E_THRESHOLD,
     F_CONTINUOUS,
@@ -63,68 +57,16 @@ from .brightness_profiles import (
     profile_layers,
 )
 from .device_library import get_library
+from .interventions import ManualChange, state_brightness_pct
 
 if TYPE_CHECKING:
     from .accessory import LightAccessory
 
 _LOGGER = logging.getLogger(__name__)
 
-# A reported brightness within this many % of what we asked for is ours.
-BRIGHTNESS_TOLERANCE = 3
-# Extra time after a transition during which late reports are still ours.
-TRANSITION_GRACE_SECONDS = 15.0
 # A suspension younger than this when a light turns on was caused by that very
 # turn on (e.g. ``light.turn_on`` with ``brightness_pct``): it is kept.
 TURN_ON_MANUAL_WINDOW = 2.0
-
-BRIGHTNESS_SERVICE_KEYS = frozenset(
-    {"brightness", "brightness_pct", "brightness_step", "brightness_step_pct", "profile"}
-)
-
-SOURCE_HOMEKIT = "homekit"
-SOURCE_USER = "home_assistant_user"
-SOURCE_AUTOMATION = "home_assistant_automation"
-SOURCE_EXTERNAL = "external"
-SOURCE_SERVICE = "service"
-
-
-def state_brightness_pct(state: State | None) -> int | None:
-    """Brightness of a state in percent (None when off / unknown)."""
-    if state is None or state.state != STATE_ON:
-        return None
-    value = state.attributes.get(ATTR_BRIGHTNESS)
-    if value is None:
-        return None
-    return max(1, round(value / 255 * 100))
-
-
-@dataclass(slots=True)
-class ExpectedBrightness:
-    """A brightness command we sent (start and end of its transition)."""
-
-    start_pct: int
-    target_pct: int
-    sent_at: float  # monotonic
-    duration: float
-
-    def remaining(self, now: float | None = None) -> float:
-        """Seconds left in the transition."""
-        now = time.monotonic() if now is None else now
-        return max(0.0, self.sent_at + self.duration - now)
-
-    def in_transition(self, now: float | None = None) -> bool:
-        """The light is (probably) still fading to the target."""
-        return self.duration > 0 and self.remaining(now) > 0
-
-    def matches(self, pct: int, now: float | None = None) -> bool:
-        """``pct`` is a value this command can produce (incl. intermediate)."""
-        now = time.monotonic() if now is None else now
-        if abs(pct - self.target_pct) <= BRIGHTNESS_TOLERANCE:
-            return True
-        if now > self.sent_at + self.duration + TRANSITION_GRACE_SECONDS:
-            return False
-        low, high = sorted((self.start_pct, self.target_pct))
-        return low - BRIGHTNESS_TOLERANCE <= pct <= high + BRIGHTNESS_TOLERANCE
 
 
 class LightBrightnessController:
@@ -135,14 +77,13 @@ class LightBrightnessController:
         self.hass = accessory.hass
         self.bridge = accessory.bridge
         self.entity_id = accessory.entity_id
-        self.expected: ExpectedBrightness | None = None
+        self.commands = accessory.commands  # shared with Adaptive Lighting
         self.suspended_until: datetime | None = None
         self.suspend_reason: str | None = None
         self.suspend_source: str | None = None
         self.last_command_at: datetime | None = None
         self._suspended_at = 0.0  # monotonic; 0 for a suspension restored from disk
         self._resume_unsub: CALLBACK_TYPE | None = None
-        self._accepted_contexts: deque[str] = deque(maxlen=32)
         self._restore_suspension()
 
     # ---------------------------------------------------------------- config
@@ -197,30 +138,16 @@ class LightBrightnessController:
 
     def in_transition(self) -> bool:
         """One of our brightness transitions is running."""
-        return self.expected is not None and self.expected.in_transition()
+        return self.commands.brightness_target is not None
 
     def transition_target(self) -> int | None:
         """Brightness we are fading to, if a transition is running."""
-        return self.expected.target_pct if self.in_transition() else None
+        return self.commands.brightness_target
 
     def record_command(self, start_pct: int | None, target_pct: int, duration: float) -> None:
         """Remember a brightness command (sent by the accessory)."""
-        self.expected = ExpectedBrightness(
-            start_pct if start_pct is not None else target_pct,
-            target_pct,
-            time.monotonic(),
-            duration,
-        )
+        self.commands.record_brightness(start_pct, target_pct, duration)
         self.last_command_at = dt_util.utcnow()
-
-    def is_own_state(self, state: State) -> bool:
-        """The brightness reported in ``state`` comes from our commands."""
-        if self.bridge.is_own_context(state.context):
-            return True
-        if state.context is not None and state.context.id in self._accepted_contexts:
-            return True
-        pct = state_brightness_pct(state)
-        return pct is not None and self.expected is not None and self.expected.matches(pct)
 
     # -------------------------------------------------------------- suspension
 
@@ -234,7 +161,7 @@ class LightBrightnessController:
         self.suspended_until = dt_util.utcnow() + timedelta(minutes=minutes)
         self._suspended_at = time.monotonic()
         self.suspend_reason, self.suspend_source = reason, source
-        self.expected = None
+        self.commands.brightness = None
         self._schedule_resume()
         self._persist()
         _LOGGER.info(
@@ -302,10 +229,10 @@ class LightBrightnessController:
 
     # ------------------------------------------------------- events: HomeKit
 
-    def homekit_brightness_written(self) -> None:
-        """The Home app / Siri / a HomeKit scene set the brightness."""
+    def manual_change(self, change: ManualChange) -> None:
+        """A manual brightness change (classified in interventions.py): suspend."""
         if self.active:
-            self.suspend("brightness changed in HomeKit", SOURCE_HOMEKIT)
+            self.suspend(change.reason, change.source)
 
     def turn_on_brightness(self) -> int | None:
         """Brightness to send with a turn-on command, if any."""
@@ -315,21 +242,9 @@ class LightBrightnessController:
 
     # ---------------------------------------------- events: Home Assistant
 
-    def service_called(self, context: Context) -> None:
-        """``light.turn_on`` with brightness data, not sent by us."""
-        if not self.active:
-            return
-        if context.user_id is not None:
-            self.suspend("brightness changed from Home Assistant", SOURCE_USER)
-        elif self.bridge.brightness_engine[E_AUTOMATIONS] == AUTOMATIONS_IGNORE:
-            # Keep control; the resulting state change is not a manual change.
-            self._accepted_contexts.append(context.id)
-        else:
-            self.suspend("brightness set by an automation", SOURCE_AUTOMATION)
-
     def turned_off(self) -> None:
         """The light went OFF."""
-        self.expected = None
+        self.commands.brightness = None
 
     def light_turning_on(self) -> None:
         """The light is being turned on: end a suspension (if configured).
@@ -346,15 +261,6 @@ class LightBrightnessController:
             and time.monotonic() - self._suspended_at > TURN_ON_MANUAL_WINDOW
         ):
             self.resume("light turned on", apply=False)
-
-    def state_changed_while_on(self, old: State, new: State) -> None:
-        """Brightness changed while the light stayed on: ours or manual?"""
-        if not self.active or self.suspended or not self.bridge.detect_external_changes:
-            return
-        old_pct, new_pct = state_brightness_pct(old), state_brightness_pct(new)
-        if new_pct is None or old_pct == new_pct or self.is_own_state(new):
-            return
-        self.suspend("brightness changed outside Home Assistant", SOURCE_EXTERNAL)
 
     def turned_on_target(self, state: State) -> int | None:
         """The light went OFF → ON: brightness to apply (None: nothing)."""

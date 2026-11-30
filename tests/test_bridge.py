@@ -486,7 +486,7 @@ async def test_own_updates_with_device_rounding_are_not_manual(
 ) -> None:
     """Hue reports a slightly different kelvin (mired rounding), late."""
     _, acc = await _al_light(hass, lights)
-    target = acc.last_applied_kelvin
+    target = acc.commands.colour.kelvin
     await advance(hass, freezer, 3)
     lights.report("light.bed", color_temp_kelvin=target + 12)  # no context
     await hass.async_block_till_done()

@@ -23,7 +23,6 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 import voluptuous as vol
 
-from .adaptive_brightness import SOURCE_SERVICE
 from .bridge import AdaptiveHomeKitBridge, persist_file_path
 from .brightness_curve import BrightnessCurve, CurveError
 from .brightness_profiles import default_config, migrate_config
@@ -40,6 +39,7 @@ from .const import (
 from .curve_svg import render_curve_svg
 from .device_library import DeviceLibrary
 from .entity import bridge_device_info
+from .interventions import SOURCE_SERVICE
 from .storage import BridgeStorage
 
 _LOGGER = logging.getLogger(__name__)
