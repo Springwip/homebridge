@@ -192,14 +192,15 @@
       },
       "ab_lights": {
         "title": "Individual lights",
-        "description": "{lights}",
+        "description": "{lights}\n\nFunctions marked “suggested” come from the light's name, its form in the model library or its room: nothing is applied until you accept them below.",
         "data": {
-          "light": "Light to customise"
+          "light": "Light to customise",
+          "accept_suggestions": "Accept the suggested functions"
         }
       },
       "ab_light": {
         "title": "{light}",
-        "description": "**Profile used:** {level} · **function:** {function} · **room:** {room} · **individual settings:** {custom}\n{sun}\n**Now:** {target}\n\n{chart}\n\nEmpty fields and “inherit” use the value of the parent level (function, room, global).\n\nHourly curve ({curve_source}):\n\n{curve_chart}\n\n{error}",
+        "description": "**Profile used:** {level} · **function:** {function} · **room:** {room} · **individual settings:** {custom}\n{suggestion}\n{sun}\n**Now:** {target}\n\n{chart}\n\nEmpty fields and “inherit” use the value of the parent level (function, room, global).\n\nHourly curve ({curve_source}):\n\n{curve_chart}\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness for this level",
           "on_turn_on": "Brightness on turn on",
@@ -311,7 +312,8 @@
       "too_many_entities": "A HomeKit bridge supports at most 149 accessories.",
       "invalid_kelvin_range": "The warmest value must be lower than the coolest value.",
       "invalid_curve": "Invalid curve (expected one 'HH:MM brightness' per line, brightness 1–100, unique times).",
-      "invalid_range": "The minimum must not be greater than the maximum."
+      "invalid_range": "The minimum must not be greater than the maximum.",
+      "choose_light": "Choose a light, or accept at least one suggestion."
     }
   },
   "entity": {

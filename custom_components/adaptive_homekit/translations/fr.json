@@ -192,14 +192,15 @@
       },
       "ab_lights": {
         "title": "Ampoules individuelles",
-        "description": "{lights}",
+        "description": "{lights}\n\nLes fonctions *suggérées* après un éclairage viennent de son nom, de sa forme connue par la bibliothèque ou de sa pièce : rien n'est appliqué tant que vous ne les acceptez pas ci-dessous.",
         "data": {
-          "light": "Ampoule à personnaliser"
+          "light": "Ampoule à personnaliser",
+          "accept_suggestions": "Accepter les fonctions suggérées"
         }
       },
       "ab_light": {
         "title": "{light}",
-        "description": "**Profil utilisé :** {level} · **fonction :** {function} · **pièce :** {room} · **réglages individuels :** {custom}\n{sun}\n**Maintenant :** {target}\n\n{chart}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent (fonction, pièce, global).\n\nCourbe horaire ({curve_source}) :\n\n{curve_chart}\n\n{error}",
+        "description": "**Profil utilisé :** {level} · **fonction :** {function} · **pièce :** {room} · **réglages individuels :** {custom}\n{suggestion}\n{sun}\n**Maintenant :** {target}\n\n{chart}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent (fonction, pièce, global).\n\nCourbe horaire ({curve_source}) :\n\n{curve_chart}\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness pour ce niveau",
           "on_turn_on": "Luminosité à l'allumage",
@@ -311,7 +312,8 @@
       "too_many_entities": "Un pont HomeKit accepte au maximum 149 accessoires.",
       "invalid_kelvin_range": "La valeur la plus chaude doit être inférieure à la plus froide.",
       "invalid_curve": "Courbe invalide (un « HH:MM luminosité » par ligne, luminosité 1–100, heures uniques).",
-      "invalid_range": "Le minimum ne doit pas dépasser le maximum."
+      "invalid_range": "Le minimum ne doit pas dépasser le maximum.",
+      "choose_light": "Choisissez une ampoule, ou acceptez au moins une suggestion."
     }
   },
   "entity": {

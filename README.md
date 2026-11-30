@@ -223,6 +223,12 @@ Each light can have a **function**, independent of the room and of the manufactu
 | Work lighting | ×1.0 | 60–100 % | 40 % | keeps the evening level |
 
 These are starting points, not measurements: every value can be changed in **Functions**.
+
+**Suggestions.** Configure → Adaptive Brightness → **Individual lights** suggests a function for
+each light that has none, from its name ("Plafonnier", "Lampe de lecture", "Néon"…), its form
+in the model library (strip, neon, pendant, floor lamp…) or, failing that, its room. The reason is
+shown next to each suggestion; nothing is applied until you accept it, and a function you chose
+yourself is never changed.
 A function's minimum is a floor that wins over the room's maximum, so a reading lamp stays
 readable in a dim bedroom. Its maximum is a cap, so a decorative light stays discreet. The
 room's levels, night hours and daylight remain the room's.

@@ -12,6 +12,7 @@ import probatio
 
 from .brightness_flow_base import (
     FUNCTION_NONE,
+    K_ACCEPT,
     K_CUSTOM_CURVE,
     K_FUNCTION,
     K_LIGHT,
@@ -49,6 +50,7 @@ from .brightness_profiles import (
     resolve_profile,
 )
 from .device_library import get_library
+from .function_hints import FunctionHint, suggest_function
 
 
 class LightSteps(BrightnessFlowBase):
@@ -56,38 +58,85 @@ class LightSteps(BrightnessFlowBase):
 
     # ------------------------------------------------------------------- lights
 
+    def _function_hint(self, entity_id: str, area_id: str | None) -> FunctionHint | None:
+        """Suggested function of a light (name, form from the library, room)."""
+        library = get_library(self.hass)  # type: ignore[attr-defined]
+        kind = library.hardware(entity_id).profile.get("kind") if library else None
+        room = self._area_name(area_id) if area_id else None
+        return suggest_function(self._light_name(entity_id), kind, room)
+
+    def _hint_text(self, hint: FunctionHint) -> str:
+        detail = hint.detail
+        if hint.clue == "kind" and (kind := self._t(f"kind_{detail}")) != f"kind_{detail}":
+            detail = kind
+        why = self._t(f"why_{hint.clue}", detail=detail)
+        return self._t("suggestion_line", function=self._t(f"fn_{hint.function}"), why=why)
+
     async def async_step_ab_lights(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose a light to customise."""
-        if user_input is not None:
-            self._ab_light = user_input[K_LIGHT]
-            return await self.async_step_ab_light()
+        """Choose a light to customise, or accept suggested functions."""
         config = self._ab_config()
+        hints: dict[str, FunctionHint] = {}
+        for entity_id in self._ab_lights():
+            partial = config[C_LIGHTS].get(entity_id) or {}
+            if partial.get(F_FUNCTION):
+                continue  # a function chosen by the user is never second-guessed
+            area_id, _source = self._area_of(entity_id, config)
+            if hint := self._function_hint(entity_id, area_id):
+                hints[entity_id] = hint
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            accepted = [e for e in user_input.get(K_ACCEPT) or [] if e in hints]
+            if accepted:
+                for entity_id in accepted:
+                    partial = dict(config[C_LIGHTS].get(entity_id) or {})
+                    partial[F_FUNCTION] = hints[entity_id].function
+                    config[C_LIGHTS][entity_id] = partial
+                return self._ab_save(config)
+            if user_input.get(K_LIGHT):
+                self._ab_light = user_input[K_LIGHT]
+                return await self.async_step_ab_light()
+            errors["base"] = "choose_light"
         lines = []
         for entity_id in self._ab_lights():
             area_id, source = self._area_of(entity_id, config)
             profile = resolve_profile(config, entity_id, area_id)
-            lines.append(
-                self._t(
-                    "lights_line",
-                    name=self._light_name(entity_id),
-                    level=self._t(profile.level),
-                    room=self._area_name(area_id)
-                    + (self._t("manual") if source == "manual" else ""),
+            line = self._t(
+                "lights_line",
+                name=self._light_name(entity_id),
+                level=self._t(profile.level),
+                room=self._area_name(area_id) + (self._t("manual") if source == "manual" else ""),
+            )
+            if profile.function:
+                line += f" · {self._t('fn_' + profile.function)}"
+            elif entity_id in hints:
+                line += f" · {self._hint_text(hints[entity_id])}"
+            lines.append(line)
+        schema: dict[Any, Any] = {
+            probatio.Optional(K_LIGHT): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="light", include_entities=self._ab_lights())
+            )
+        }
+        if hints:
+            schema[probatio.Optional(K_ACCEPT, default=[])] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        selector.SelectOptionDict(
+                            value=entity_id,
+                            label=f"{self._light_name(entity_id)} → "
+                            f"{self._t('fn_' + hint.function)}",
+                        )
+                        for entity_id, hint in hints.items()
+                    ],
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.LIST,
                 )
             )
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_lights",
-            data_schema=probatio.Schema(
-                {
-                    probatio.Required(K_LIGHT): selector.EntitySelector(
-                        selector.EntitySelectorConfig(
-                            domain="light", include_entities=self._ab_lights()
-                        )
-                    )
-                }
-            ),
+            data_schema=probatio.Schema(schema),
+            errors=errors,
             description_placeholders={"lights": "\n".join(lines) or "—"},
         )
 
@@ -168,6 +217,11 @@ class LightSteps(BrightnessFlowBase):
                 "custom": self._t("yes" if has_custom_settings(partial, light=True) else "no"),
                 "curve_source": self._t(effective.sources[F_CURVE]),
                 "function": self._t(f"fn_{effective.function or 'none'}"),
+                "suggestion": (
+                    self._hint_text(hint)
+                    if not effective.function and (hint := self._function_hint(entity_id, area_id))
+                    else ""
+                ),
                 "sun": self._sun_text(),
                 "target": self._trace(target),
                 "chart": self._day_chart(effective, entity_id),
