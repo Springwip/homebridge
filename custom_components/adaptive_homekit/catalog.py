@@ -35,7 +35,10 @@ MANUFACTURERS: dict[str, tuple[str, tuple[str, ...]]] = {
     "aqara": ("Aqara", ("aqara", "lumi")),
     "paulmann": ("Paulmann", ("paulmann",)),
     # tint Zigbee devices report "MLI".
-    "mueller_licht": ("Müller-Licht (tint)", ("müller-licht", "mueller-licht", "muller-licht", "mli", "tint")),
+    "mueller_licht": (
+        "Müller-Licht (tint)",
+        ("müller-licht", "mueller-licht", "muller-licht", "mli", "tint"),
+    ),
     "shelly": ("Shelly", ("shelly", "allterco")),
 }
 
