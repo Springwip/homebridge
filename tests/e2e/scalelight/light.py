@@ -106,7 +106,6 @@ async def _rounds(hass, lights, reset):
 
 class ScaleLight(LightEntity):
     _attr_should_poll = False
-    _attr_supported_color_modes = {ColorMode.COLOR_TEMP}
     _attr_color_mode = ColorMode.COLOR_TEMP
     _attr_min_color_temp_kelvin = 2202
     _attr_max_color_temp_kelvin = 6535
@@ -116,6 +115,7 @@ class ScaleLight(LightEntity):
     def __init__(self, index, latency):
         self._attr_unique_id = f"scale_{index}"
         self._attr_name = f"Scale {index}"
+        self._attr_supported_color_modes = {ColorMode.COLOR_TEMP}
         self._latency = latency
         self._attr_is_on = True
         self._attr_brightness = 51
