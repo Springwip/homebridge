@@ -299,7 +299,7 @@
       },
       "device_settings": {
         "title": "Model library",
-        "description": "Library bundled with the integration: version {bundled}. Downloaded: version {downloaded} ({fetched}). Models known: {models}.\n\nThe download only fetches a static file from the project repository: no model, identifier, serial number or configuration is sent, and models are matched locally. It happens only when a light is not identified (at most once a week) or when you ask for it.",
+        "description": "{result}\n\nLibrary bundled with the integration: version {bundled}. Downloaded: version {downloaded} ({fetched}). Models known: {models}.\n\nThe download only fetches a static file from the project repository: no model, identifier, serial number or configuration is sent, and models are matched locally. It happens only when a light is not identified (at most once a week) or when you ask for it.",
         "data": {
           "online": "Allow downloading the latest library",
           "refresh_now": "Download now"

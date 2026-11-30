@@ -317,3 +317,59 @@ async def test_light_group_identified_from_its_members(hass, lights) -> None:
     # The user can still choose the group's model directly.
     library.set_model("light.kitchen", "hue_lca001")
     assert library.hardware("light.kitchen").model_source == "user"
+
+
+class _ChunkedResponse:
+    """A response delivered in small pieces, like a real network (gzip, chunked)."""
+
+    status = 200
+
+    def __init__(self, body: bytes) -> None:
+        self._body = body
+        self.content = self
+
+    async def iter_chunked(self, _size: int):
+        for start in range(0, len(self._body), 1000):
+            yield self._body[start : start + 1000]
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_exc) -> None:
+        return None
+
+
+@pytest.mark.real_library_download
+async def test_download_reads_the_whole_file_in_pieces(hass, lights) -> None:
+    body = json.dumps({**LIBRARY, "version": 77}).encode()
+    assert len(body) > 2000  # three pieces of 1000 bytes
+    session = type("S", (), {"get": lambda self, *a, **k: _ChunkedResponse(body)})()
+    await _bridge(hass, lights, "light.a")
+    library = get_library(hass)
+    with patch.object(dl, "async_get_clientsession", return_value=session):
+        assert await library.async_refresh(force=True) == "updated"
+    assert library.data["remote"]["version"] == 77 and library.last_refresh == ("updated", None)
+
+
+@pytest.mark.real_library_download
+async def test_requested_download_reports_its_result(hass, lights, aioclient_mock, caplog) -> None:
+    aioclient_mock.get(LIBRARY_URL, status=404)
+    entry = await _bridge(hass, lights, "light.a")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    for step in ("devices", "device_settings"):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": step}
+        )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"online": True, "refresh_now": True}
+    )
+    assert result["step_id"] == "device_settings"  # stays open with the result
+    assert "HTTP 404" in result["description_placeholders"]["result"]
+    assert any(r.levelname == "WARNING" and "HTTP 404" in r.message for r in caplog.records)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(LIBRARY_URL, json={**LIBRARY, "version": 5})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"online": True, "refresh_now": True}
+    )
+    assert "✅" in result["description_placeholders"]["result"]
+    assert "5" in result["description_placeholders"]["downloaded"]

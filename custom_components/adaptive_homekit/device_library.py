@@ -155,6 +155,8 @@ class DeviceLibrary:
         self.bundled = Catalog()
         self.catalog = Catalog()
         self._refreshing = False
+        # Result of the last download attempt: (status, reason), shown in the UI.
+        self.last_refresh: tuple[str, str | None] | None = None
         # entity_id → (signature of what the result depends on, result)
         self._cache: dict[str, tuple[tuple[Any, ...], HardwareInfo]] = {}
 
@@ -416,24 +418,17 @@ class DeviceLibrary:
         if not force and not self.is_stale():
             return "fresh"
         if self._refreshing:
-            return "unchanged"
+            return "busy"
         self._refreshing = True
         try:
-            session = async_get_clientsession(self.hass)
-            async with session.get(
-                LIBRARY_URL,
-                timeout=aiohttp.ClientTimeout(total=FETCH_TIMEOUT),
-                headers={"User-Agent": "adaptive-homekit-library"},
-            ) as response:
-                if response.status != 200:
-                    raise aiohttp.ClientError(f"HTTP {response.status}")
-                body = await response.content.read(MAX_LIBRARY_BYTES + 1)
-            if len(body) > MAX_LIBRARY_BYTES:
-                raise ValueError("library too large")
-            data = json.loads(body)
+            data = await self._download()
             Catalog.from_dict(data)  # validates the format
         except Exception as err:
-            _LOGGER.info("Model library not refreshed (offline?): %s", err)
+            reason = f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
+            self.last_refresh = ("failed", reason)
+            # Asked by the user: say it; automatic weekly attempt: stay quiet.
+            log = _LOGGER.warning if force else _LOGGER.info
+            log("Model library not downloaded from %s: %s", LIBRARY_URL, reason)
             return "failed"
         finally:
             self._refreshing = False
@@ -445,7 +440,30 @@ class DeviceLibrary:
         }
         self._rebuild_catalog()
         self._save()
-        return "updated" if previous != self.data["remote"]["version"] else "unchanged"
+        status = "updated" if previous != self.data["remote"]["version"] else "unchanged"
+        self.last_refresh = (status, None)
+        _LOGGER.info("Model library version %s downloaded (%s)", data.get("version"), status)
+        return status
+
+    async def _download(self) -> dict[str, Any]:
+        """The library file, read completely (in chunks) and size-limited."""
+        session = async_get_clientsession(self.hass)
+        async with session.get(
+            LIBRARY_URL,
+            timeout=aiohttp.ClientTimeout(total=FETCH_TIMEOUT),
+            headers={"User-Agent": "adaptive-homekit-library"},
+        ) as response:
+            if response.status != 200:
+                raise aiohttp.ClientError(f"HTTP {response.status}")
+            body = bytearray()
+            async for chunk in response.content.iter_chunked(64 * 1024):
+                body.extend(chunk)
+                if len(body) > MAX_LIBRARY_BYTES:
+                    raise ValueError("library too large")
+        data = json.loads(bytes(body))
+        if not isinstance(data, dict):
+            raise ValueError("not a model library")
+        return data
 
     def white_mode(self, entity_id: str) -> bool:
         """The light is in a white mode (lumens are rated in white)."""

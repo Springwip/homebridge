@@ -21,7 +21,7 @@ import probatio
 from .brightness_labels import label, language
 from .catalog import MANUFACTURERS, MatchStatus
 from .const import CONF_ENTITIES
-from .device_library import DeviceLibrary, HardwareInfo, get_library
+from .device_library import LIBRARY_URL, DeviceLibrary, HardwareInfo, get_library
 from .hardware import EDITABLE_FIELDS, UNKNOWN_MARK, Confidence
 
 K_DEVICE = "device"
@@ -371,11 +371,15 @@ class DeviceOptionsMixin:
     ) -> ConfigFlowResult:
         """Online library and status."""
         library = self._library()
+        result = ""
         if user_input is not None:
             library.set_online(user_input[K_ONLINE])
-            if user_input.get(K_REFRESH):
-                await library.async_refresh(force=True)
-            return self._done()
+            if not user_input.get(K_REFRESH):
+                return self._done()
+            # Stay on the screen and say what happened.
+            status = await library.async_refresh(force=True)
+            reason = library.last_refresh[1] if library.last_refresh else None
+            result = self._dt(f"lib_{status}", reason=reason or "—", url=LIBRARY_URL)
         remote = library.data.get("remote") or {}
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="device_settings",
@@ -390,5 +394,6 @@ class DeviceOptionsMixin:
                 "downloaded": str(remote.get("version", "—")),
                 "fetched": str(remote.get("fetched_at", "—"))[:16].replace("T", " "),
                 "models": str(len(library.catalog.models)),
+                "result": result,
             },
         )

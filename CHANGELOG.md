@@ -10,6 +10,9 @@ Versions are numbered `vX.y.z`:
 
 - **License: GNU GPL version 3 or later** (`GPL-3.0-or-later`, see `LICENSE`). The Adaptive Lighting module
   derived from HAP-NodeJS keeps its Apache-2.0 attribution (`NOTICE`, `LICENSES/Apache-2.0.txt`).
+- **Library download fixed and visible**: the file is read completely (in pieces) instead of a
+  single network read; "Download now" stays on screen and shows the result, or the reason of a
+  failure, which is also logged as a warning (it was logged at info level, hidden by default).
 - Model library (version 3, 72 models): Govee H600D (GU10 bulb), H6072 (Lyra floor lamp), H61A2
   (neon rope 5 m), Philips LivingColors Aura (LLC014), IKEA PILSKOTT pendant; H619A strip lumens
   (130 lm/m × 5 m, marked as computed). Every value sourced, unpublished values left unknown.

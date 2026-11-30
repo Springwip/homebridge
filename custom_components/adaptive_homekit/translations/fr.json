@@ -299,7 +299,7 @@
       },
       "device_settings": {
         "title": "Bibliothèque de modèles",
-        "description": "Bibliothèque fournie avec l'intégration : version {bundled}. Téléchargée : version {downloaded} ({fetched}). Modèles connus : {models}.\n\nLe téléchargement récupère seulement un fichier statique du dépôt du projet : aucun modèle, identifiant, numéro de série ni aucune configuration n'est envoyé, et la recherche des modèles est faite localement. Il n'a lieu que si un éclairage n'est pas identifié (au plus une fois par semaine) ou à votre demande.",
+        "description": "{result}\n\nBibliothèque fournie avec l'intégration : version {bundled}. Téléchargée : version {downloaded} ({fetched}). Modèles connus : {models}.\n\nLe téléchargement récupère seulement un fichier statique du dépôt du projet : aucun modèle, identifiant, numéro de série ni aucune configuration n'est envoyé, et la recherche des modèles est faite localement. Il n'a lieu que si un éclairage n'est pas identifié (au plus une fois par semaine) ou à votre demande.",
         "data": {
           "online": "Autoriser le téléchargement de la dernière bibliothèque",
           "refresh_now": "Télécharger maintenant"
