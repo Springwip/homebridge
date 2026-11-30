@@ -48,7 +48,7 @@ cat > "$CONF/.storage/core.config_entries" <<JSON
 "data":{"bridge_name":"E2E Bridge","port":$PORT},
 "options":{"entities":["light.hue_ambiance","light.hue_color","light.govee_rgb"],"bridge_enabled":true,
 "transition":0,"min_mired_delta":2,"detect_external_changes":true,"light_settings":{},
-"adaptive_brightness":{"enabled":true,"global":{"curve":[["00:00",37]]},"rooms":{},"lights":{}}},
+"adaptive_brightness":{"enabled":true,"global":{"mode":"curve","curve":[["00:00",37]]},"rooms":{},"lights":{}}},
 "pref_disable_new_entities":false,"pref_disable_polling":false,"source":"user","unique_id":null,
 "disabled_by":null,"created_at":"$NOW","modified_at":"$NOW","discovery_keys":{},"subentries":[]}]}}
 JSON

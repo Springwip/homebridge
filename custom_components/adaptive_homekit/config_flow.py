@@ -75,7 +75,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create a bridge."""
 
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}

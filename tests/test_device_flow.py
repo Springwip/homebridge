@@ -121,9 +121,9 @@ async def test_library_settings(hass, entry) -> None:
 
 async def test_functions_and_calibration(hass, entry) -> None:
     result = await _menu(hass, entry, "adaptive_brightness", "ab_functions")
-    assert "LED strip" in result["description_placeholders"]["functions"]
+    assert "Decorative lighting" in result["description_placeholders"]["functions"]
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"function_profile": "led_strip"}
+        result["flow_id"], {"function_profile": "decorative"}
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -138,7 +138,7 @@ async def test_functions_and_calibration(hass, entry) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options["adaptive_brightness"]["functions"]["led_strip"] == {
+    assert entry.options["adaptive_brightness"]["functions"]["decorative"] == {
         "factor": 0.5,
         "min_brightness": 10,
     }
@@ -150,7 +150,7 @@ async def test_functions_and_calibration(hass, entry) -> None:
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
-            "function": "led_strip",
+            "function": "decorative",
             "factor": 1,
             "calibration_factor": 1,
             "enabled": "inherit",
@@ -163,9 +163,9 @@ async def test_functions_and_calibration(hass, entry) -> None:
     )
     await hass.async_block_till_done()
     light = entry.options["adaptive_brightness"]["lights"]["light.desk"]
-    assert light == {"function": "led_strip", "calibration": True, "reference_lumens": 806}
+    assert light == {"function": "decorative", "calibration": True, "reference_lumens": 806}
     status = entry.runtime_data.accessories["light.desk"].brightness.status()
-    assert status["function"] == "led_strip" and status["sources"]["factor"] == "function"
+    assert status["function"] == "decorative" and status["sources"]["factor"] == "function"
     assert status["target"] == 25  # 50 % × 0.5 = 25 % of 806 lm on a 806 lm bulb
     assert status["estimated_lumens"] == 202
     assert status["level"] == "light"

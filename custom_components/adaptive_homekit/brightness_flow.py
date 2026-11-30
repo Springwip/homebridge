@@ -23,6 +23,7 @@ from .brightness_labels import label, language, suggested_minimum
 from .brightness_profiles import (
     AUTOMATIONS_IGNORE,
     AUTOMATIONS_SUSPEND,
+    BASE_SOLAR,
     C_ENABLED,
     C_FUNCTIONS,
     C_GLOBAL,
@@ -30,8 +31,10 @@ from .brightness_profiles import (
     C_ROOMS,
     DEFAULT_FACTOR,
     E_AUTOMATIONS,
+    E_FULL_ELEVATION,
     E_INTERVAL,
     E_MAX_STEP,
+    E_SUN_SOURCE,
     E_THRESHOLD,
     ENGINE_DEFAULTS,
     F_AREA,
@@ -39,28 +42,50 @@ from .brightness_profiles import (
     F_CALIBRATION_FACTOR,
     F_CONTINUOUS,
     F_CURVE,
+    F_DAY,
+    F_DAYLIGHT_SENSITIVITY,
     F_ENABLED,
+    F_EVENING,
+    F_EXPOSURE,
     F_FACTOR,
     F_FUNCTION,
     F_MAX,
     F_MIN,
+    F_MODE,
+    F_NIGHT,
+    F_NIGHT_BEHAVIOUR,
+    F_NIGHT_END,
+    F_NIGHT_RAMP,
+    F_NIGHT_START,
     F_ON_TURN_ON,
+    F_ORIENTATION,
     F_REFERENCE_LUMENS,
     F_RESUME_ON_TURN_ON,
+    F_SOLAR_RESPONSE,
     F_SUSPEND_MINUTES,
     F_TRANSITION,
     F_TURN_ON_TRANSITION,
+    F_WINDOWS,
+    FUNCTION_DEFAULTS,
     FUNCTIONS,
+    LEVEL_BUILTIN,
     LEVEL_FUNCTION,
     LEVEL_GLOBAL,
+    MODES,
+    NIGHT_BEHAVIOURS,
     PROFILE_DEFAULTS,
+    SUN_SOURCES,
+    BrightnessTarget,
+    EffectiveProfile,
     default_config,
+    function_profile,
     has_custom_settings,
     overrides,
     resolve_profile,
 )
 from .const import CONF_ADAPTIVE_BRIGHTNESS, CONF_ENTITIES, DOMAIN
 from .device_library import get_library
+from .solar import EXPOSURES, ORIENTATIONS
 
 K_POINTS = "points"
 K_PREVIEW = "preview"
@@ -69,17 +94,10 @@ K_CUSTOM_CURVE = "custom_curve"
 K_ROOM = "room"
 K_LIGHT = "light"
 INHERIT, ON, OFF = "inherit", "on", "off"
-TRISTATE_FIELDS = (F_ENABLED, F_ON_TURN_ON, F_CONTINUOUS, F_CALIBRATION)
-OPTIONAL_NUMBERS = (
-    F_MIN,
-    F_MAX,
-    F_TRANSITION,
-    F_TURN_ON_TRANSITION,
-    F_SUSPEND_MINUTES,
-    F_REFERENCE_LUMENS,
-)
+UNKNOWN = "unknown"
 K_FUNCTION = "function_profile"
 FUNCTION_NONE = "none"
+LEVEL_ROOM_UI, LEVEL_FUNCTION_UI, LEVEL_LIGHT_UI = "room", "function", "light"
 
 TRISTATE = selector.SelectSelector(
     selector.SelectSelectorConfig(
@@ -89,6 +107,47 @@ TRISTATE = selector.SelectSelector(
     )
 )
 POINTS = selector.TextSelector(selector.TextSelectorConfig(multiline=True))
+TIME = selector.TimeSelector()
+
+# Which settings each level offers (the resolution rules are in brightness_profiles).
+_TRISTATES = (F_ENABLED, F_ON_TURN_ON, F_CONTINUOUS, F_CALIBRATION)
+_ENGINE_NUMBERS = (F_TRANSITION, F_TURN_ON_TRANSITION, F_SUSPEND_MINUTES, F_REFERENCE_LUMENS)
+LEVEL_UI: dict[str, dict[str, tuple[str, ...]]] = {
+    LEVEL_ROOM_UI: {
+        "tristate": (*_TRISTATES, F_WINDOWS),
+        "select": (F_MODE, F_ORIENTATION, F_EXPOSURE),
+        "number": (
+            F_EVENING,
+            F_DAY,
+            F_NIGHT,
+            F_NIGHT_RAMP,
+            F_MIN,
+            F_MAX,
+            F_DAYLIGHT_SENSITIVITY,
+            *_ENGINE_NUMBERS,
+        ),
+        "time": (F_NIGHT_START, F_NIGHT_END),
+    },
+    LEVEL_FUNCTION_UI: {
+        "tristate": _TRISTATES,
+        "select": (F_MODE, F_NIGHT_BEHAVIOUR),
+        "number": (F_MIN, F_MAX, F_SOLAR_RESPONSE, *_ENGINE_NUMBERS),
+        "time": (),
+    },
+    LEVEL_LIGHT_UI: {
+        "tristate": _TRISTATES,
+        "select": (F_MODE, F_NIGHT_BEHAVIOUR),
+        "number": (F_EVENING, F_DAY, F_NIGHT, F_MIN, F_MAX, F_SOLAR_RESPONSE, *_ENGINE_NUMBERS),
+        "time": (),
+    },
+}
+# Select fields: options and the value meaning "not set here".
+SELECT_OPTIONS: dict[str, tuple[tuple[str, ...], str]] = {
+    F_MODE: (MODES, INHERIT),
+    F_NIGHT_BEHAVIOUR: (NIGHT_BEHAVIOURS, INHERIT),
+    F_EXPOSURE: (EXPOSURES, INHERIT),
+    F_ORIENTATION: (tuple(ORIENTATIONS), UNKNOWN),
+}
 
 
 def _number(minimum: float, maximum: float, step: float, unit: str) -> selector.NumberSelector:
@@ -104,6 +163,7 @@ def _number(minimum: float, maximum: float, step: float, unit: str) -> selector.
 
 
 PERCENT = _number(1, 100, 1, "%")
+SHARE = _number(0, 100, 5, "%")
 SECONDS = _number(0, 3600, 0.5, "s")
 MINUTES = _number(0, 1440, 1, "min")
 NUMBER_SELECTORS = {
@@ -113,7 +173,30 @@ NUMBER_SELECTORS = {
     F_TURN_ON_TRANSITION: SECONDS,
     F_SUSPEND_MINUTES: MINUTES,
     F_REFERENCE_LUMENS: _number(10, 20000, 10, "lm"),
+    F_EVENING: PERCENT,
+    F_DAY: PERCENT,
+    F_NIGHT: PERCENT,
+    F_NIGHT_RAMP: _number(0, 360, 5, "min"),
+    F_DAYLIGHT_SENSITIVITY: SHARE,
+    F_SOLAR_RESPONSE: SHARE,
 }
+
+
+def _select(field: str, with_unset: bool = True) -> selector.SelectSelector:
+    options, unset = SELECT_OPTIONS[field]
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=([unset] if with_unset else []) + list(options), translation_key=field
+        )
+    )
+
+
+def _hhmm(value: Any) -> str | None:
+    """'22:30:00' (time selector) → '22:30'."""
+    if value in (None, ""):
+        return None
+    parts = str(value).split(":")
+    return f"{int(parts[0]):02d}:{int(parts[1]):02d}" if len(parts) >= 2 else None
 
 
 def _to_tristate(value: Any) -> str:
@@ -130,7 +213,7 @@ class BrightnessOptionsMixin:
     _ab_room: str | None = None
     _ab_light: str | None = None
     _ab_draft: str | None = None
-    _ab_function: str = "ceiling"
+    _ab_function: str = "main"
 
     # ----------------------------------------------------------------- helpers
 
@@ -201,27 +284,128 @@ class BrightnessOptionsMixin:
             self._ab_curve_error = str(err)
             return None
 
-    def _apply_partial(self, partial: dict[str, Any], user_input: dict[str, Any]) -> None:
-        """Copy tri-states and optional numbers from a form into a partial profile."""
-        for key in TRISTATE_FIELDS:
+    def _apply_partial(
+        self, partial: dict[str, Any], user_input: dict[str, Any], level: str
+    ) -> None:
+        """Copy the fields of a level's form into its partial profile."""
+        fields = LEVEL_UI[level]
+        for key in fields["tristate"]:
             if key in user_input:
                 partial[key] = _from_tristate(user_input[key])
-        for key in OPTIONAL_NUMBERS:
+        for key in fields["select"]:
+            value = user_input.get(key)
+            partial[key] = None if value in (None, "", SELECT_OPTIONS[key][1]) else value
+        for key in fields["number"]:
             value = user_input.get(key)
             partial[key] = None if value in (None, "") else value
+        for key in fields["time"]:
+            partial[key] = _hhmm(user_input.get(key))
         for key in list(partial):
             if partial[key] is None:
                 del partial[key]
 
-    def _partial_schema(self, partial: dict[str, Any]) -> dict[Any, Any]:
+    def _partial_schema(self, partial: dict[str, Any], level: str) -> dict[Any, Any]:
+        fields = LEVEL_UI[level]
         schema: dict[Any, Any] = {}
-        for key in TRISTATE_FIELDS:
+        for key in fields["select"]:
+            default = partial.get(key) or SELECT_OPTIONS[key][1]
+            schema[vol.Required(key, default=default)] = _select(key)
+        for key in fields["tristate"]:
             schema[vol.Required(key, default=_to_tristate(partial.get(key)))] = TRISTATE
-        for key in OPTIONAL_NUMBERS:
+        for key in fields["number"]:
             schema[vol.Optional(key, description={"suggested_value": partial.get(key)})] = (
                 NUMBER_SELECTORS[key]
             )
+        for key in fields["time"]:
+            schema[vol.Optional(key, description={"suggested_value": partial.get(key)})] = TIME
         return schema
+
+    # -------------------------------------------------------------- solar texts
+
+    def _sun_text(self) -> str:
+        """Sun now and today's events (or why it is not used)."""
+        bridge = self._ab_bridge()
+        if bridge is None:
+            return ""
+        conditions = bridge.brightness_conditions()
+        sun = conditions.sun
+        if sun is None:
+            return self._t("sun_unavailable")
+        events = bridge.sun.events()
+
+        def hhmm(value: Any) -> str:
+            return f"{dt_util.as_local(value):%H:%M}" if value else "—"
+
+        return self._t(
+            "sun_now",
+            elevation=f"{sun.elevation:.1f}",
+            phase=self._t(f"phase_{sun.phase}"),
+            source=self._t(f"source_{sun.source}"),
+            dawn=hhmm(events.dawn if events else None),
+            sunrise=hhmm(events.sunrise if events else None),
+            sunset=hhmm(events.sunset if events else None),
+            dusk=hhmm(events.dusk if events else None),
+        )
+
+    def _trace(self, target: BrightnessTarget) -> str:
+        """How the target was computed, step by step."""
+        if target.source == BASE_SOLAR and target.sun is not None:
+            night = (
+                "—"
+                if target.night_level is None
+                else f"{target.night_weight:.0%} → {target.night_level:g} %"
+            )
+            text = self._t(
+                "trace_solar",
+                elevation=f"{target.sun.elevation:.1f}",
+                daylight=f"{target.daylight.value if target.daylight else 0:.2f}",
+                response=f"{target.solar_response:.2f}",
+                awake=f"{target.awake:.0f}",
+                night=night,
+                base=f"{target.base:.0f}",
+            )
+        else:
+            text = self._t(
+                "trace_curve", source=self._t(f"src_{target.source}"), base=f"{target.base:.0f}"
+            )
+        text += self._t(
+            "trace_rest",
+            factor=f"{target.factor:g}",
+            min=f"{target.minimum:g}",
+            max=f"{target.maximum:g}",
+            final=target.final,
+        )
+        if target.estimated_lumens is not None:
+            text += f" ≈ {target.estimated_lumens:g} lm"
+        if target.notes:
+            text += f" ({', '.join(target.notes)})"
+        return text
+
+    def _day_chart(self, profile: EffectiveProfile, entity_id: str | None = None) -> str:
+        """Target computed over today with the sun's elevation."""
+        bridge = self._ab_bridge()
+        if bridge is None:
+            return ""
+        hardware, white = None, True
+        library = get_library(self.hass)  # type: ignore[attr-defined]
+        if entity_id and library:
+            hardware, white = library.limits(entity_id), library.white_mode(entity_id)
+        points, sun = [], []
+        for minute, local in bridge.sun.day_samples(20):
+            conditions = bridge.brightness_conditions(local, forecast=True)
+            final = profile.target(conditions, hardware, white).final
+            points.append(f"{minute // 60:02d}:{minute % 60:02d} {final}")
+            if conditions.sun is not None:
+                sun.append(f"{minute}:{conditions.sun.elevation:.1f}")
+        now = dt_util.now()
+        url = (
+            f"/api/{DOMAIN}/curve?token={bridge.qr_token}&points={quote(';'.join(points))}"
+            f"&now={now.hour * 60 + now.minute}&smooth=1"
+            f"&min={profile.min_brightness:g}&max={profile.max_brightness:g}"
+        )
+        if sun:
+            url += f"&sun={quote(','.join(sun))}"
+        return f"![day]({url})\n\n{self._t('chart_legend')}"
 
     # ------------------------------------------------------------------- menu
 
@@ -300,11 +484,8 @@ class BrightnessOptionsMixin:
                 "compatible": str(compatible),
                 "controlled": str(controlled),
                 "suspended": str(suspended),
-                "chart": self._chart(
-                    global_profile.curve,
-                    global_profile.min_brightness,
-                    global_profile.max_brightness,
-                ),
+                "sun": self._sun_text(),
+                "chart": self._day_chart(global_profile),
                 "lights": "\n".join(lines) or "—",
             },
         )
@@ -328,6 +509,8 @@ class BrightnessOptionsMixin:
                 errors["base"] = "invalid_range"
             else:
                 config[C_ENABLED] = user_input.pop(C_ENABLED)
+                for key in (F_NIGHT_START, F_NIGHT_END):
+                    user_input[key] = _hhmm(user_input.get(key)) or PROFILE_DEFAULTS[key]
                 config[C_GLOBAL].update(user_input)
                 return self._ab_save(config)
         automations = selector.SelectSelector(
@@ -335,8 +518,25 @@ class BrightnessOptionsMixin:
                 options=[AUTOMATIONS_SUSPEND, AUTOMATIONS_IGNORE], translation_key="automations"
             )
         )
+        sun_sources = selector.SelectSelector(
+            selector.SelectSelectorConfig(options=list(SUN_SOURCES), translation_key="sun_source")
+        )
         schema = {
             vol.Required(C_ENABLED, default=bool(config.get(C_ENABLED))): bool,
+            vol.Required(F_MODE, default=current[F_MODE]): _select(F_MODE, with_unset=False),
+            vol.Required(E_SUN_SOURCE, default=current[E_SUN_SOURCE]): sun_sources,
+            vol.Required(F_EVENING, default=current[F_EVENING]): PERCENT,
+            vol.Required(F_DAY, default=current[F_DAY]): PERCENT,
+            vol.Required(F_NIGHT, default=current[F_NIGHT]): PERCENT,
+            vol.Required(F_NIGHT_START, default=current[F_NIGHT_START]): TIME,
+            vol.Required(F_NIGHT_END, default=current[F_NIGHT_END]): TIME,
+            vol.Required(F_NIGHT_RAMP, default=current[F_NIGHT_RAMP]): (
+                NUMBER_SELECTORS[F_NIGHT_RAMP]
+            ),
+            vol.Required(F_DAYLIGHT_SENSITIVITY, default=current[F_DAYLIGHT_SENSITIVITY]): SHARE,
+            vol.Required(E_FULL_ELEVATION, default=current[E_FULL_ELEVATION]): _number(
+                5, 70, 1, "°"
+            ),
             vol.Required(F_ON_TURN_ON, default=current[F_ON_TURN_ON]): bool,
             vol.Required(F_CONTINUOUS, default=current[F_CONTINUOUS]): bool,
             vol.Required(F_MIN, default=current[F_MIN]): PERCENT,
@@ -355,7 +555,10 @@ class BrightnessOptionsMixin:
             vol.Required(E_AUTOMATIONS, default=current[E_AUTOMATIONS]): automations,
         }
         return self.async_show_form(  # type: ignore[attr-defined]
-            step_id="ab_global", data_schema=vol.Schema(schema), errors=errors
+            step_id="ab_global",
+            data_schema=vol.Schema(schema),
+            errors=errors,
+            description_placeholders={"sun": self._sun_text()},
         )
 
     # ------------------------------------------------------------ global curve
@@ -433,11 +636,8 @@ class BrightnessOptionsMixin:
                     lights=", ".join(by_area.get(area.id, [])) or self._t("no_light"),
                 )
             )
-            if custom and F_CURVE in config[C_ROOMS][area.id]:
-                chart = self._chart(
-                    effective.curve, effective.min_brightness, effective.max_brightness
-                )
-                lines.append(f"\n{chart}\n")
+            if custom:
+                lines.append(f"\n{self._day_chart(effective)}\n")
         if by_area.get(None):
             lines.append(self._t("no_room", lights=", ".join(by_area[None])))
         return self.async_show_form(  # type: ignore[attr-defined]
@@ -458,7 +658,7 @@ class BrightnessOptionsMixin:
             if user_input.get(K_RESET):
                 config[C_ROOMS].pop(self._ab_room, None)
                 return self._ab_save(config)
-            self._apply_partial(partial, user_input)
+            self._apply_partial(partial, user_input, LEVEL_ROOM_UI)
             if user_input.get(K_CUSTOM_CURVE):
                 curve = self._parse_curve(user_input.get(K_POINTS, ""), errors)
                 if curve is not None:
@@ -476,7 +676,7 @@ class BrightnessOptionsMixin:
             config[C_ROOMS][self._ab_room] = partial  # preview only
         effective = resolve_profile(config, "", self._ab_room)
         points = (user_input.get(K_POINTS) if user_input else None) or effective.curve.format()
-        schema = self._partial_schema(partial)
+        schema = self._partial_schema(partial, LEVEL_ROOM_UI)
         schema[vol.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
         schema[vol.Optional(K_POINTS, default=points)] = POINTS
         schema[vol.Optional(K_PREVIEW, default=False)] = bool
@@ -493,7 +693,12 @@ class BrightnessOptionsMixin:
                     if (value := suggested_minimum(self._area_name(self._ab_room)))
                     else ""
                 ),
-                "chart": self._chart(
+                "sun": self._sun_text(),
+                "target": self._trace(effective.target(self._ab_bridge().brightness_conditions()))
+                if self._ab_bridge()
+                else "—",
+                "chart": self._day_chart(effective),
+                "curve_chart": self._chart(
                     self._safe_curve(points, effective.curve),
                     effective.min_brightness,
                     effective.max_brightness,
@@ -552,7 +757,7 @@ class BrightnessOptionsMixin:
             if user_input.get(K_RESET):
                 config[C_LIGHTS].pop(entity_id, None)
                 return self._ab_save(config)
-            self._apply_partial(partial, user_input)
+            self._apply_partial(partial, user_input, LEVEL_LIGHT_UI)
             area = user_input.get(F_AREA)
             if area:
                 partial[F_AREA] = area
@@ -593,7 +798,9 @@ class BrightnessOptionsMixin:
         library = get_library(self.hass)  # type: ignore[attr-defined]
         hardware = library.limits(entity_id) if library else None
         white = library.white_mode(entity_id) if library else True
-        target = effective.target(dt_util.as_local(dt_util.now()), hardware, white)
+        bridge = self._ab_bridge()
+        conditions = bridge.brightness_conditions() if bridge else dt_util.now()
+        target = effective.target(conditions, hardware, white)
         points = (user_input.get(K_POINTS) if user_input else None) or effective.curve.format()
         schema: dict[Any, Any] = {
             vol.Optional(F_AREA, description={"suggested_value": partial.get(F_AREA)}): (
@@ -609,7 +816,7 @@ class BrightnessOptionsMixin:
                 F_CALIBRATION_FACTOR, default=partial.get(F_CALIBRATION_FACTOR, DEFAULT_FACTOR)
             ): _number(0.1, 4, 0.05, "×"),
         }
-        schema.update(self._partial_schema(partial))
+        schema.update(self._partial_schema(partial, LEVEL_LIGHT_UI))
         schema[vol.Required(K_CUSTOM_CURVE, default=F_CURVE in partial)] = bool
         schema[vol.Optional(K_POINTS, default=points)] = POINTS
         schema[vol.Optional(K_PREVIEW, default=False)] = bool
@@ -625,8 +832,11 @@ class BrightnessOptionsMixin:
                 + (self._t("manual") if source == "manual" else ""),
                 "custom": self._t("yes" if has_custom_settings(partial, light=True) else "no"),
                 "curve_source": self._t(effective.sources[F_CURVE]),
-                "target": _target_text(target, effective),
-                "chart": self._chart(
+                "function": self._t(f"fn_{effective.function or 'none'}"),
+                "sun": self._sun_text(),
+                "target": self._trace(target),
+                "chart": self._day_chart(effective, entity_id),
+                "curve_chart": self._chart(
                     self._safe_curve(points, effective.curve),
                     effective.min_brightness,
                     effective.max_brightness,
@@ -659,13 +869,18 @@ class BrightnessOptionsMixin:
                 for entity_id in self._ab_lights()
                 if (config[C_LIGHTS].get(entity_id) or {}).get(F_FUNCTION) == function
             ]
-            partial = config[C_FUNCTIONS].get(function)
-            custom = bool(overrides(partial)) or (partial or {}).get(F_FACTOR) not in (None, 1)
+            custom = bool(overrides(config[C_FUNCTIONS].get(function)))
+            values = {**PROFILE_DEFAULTS, **function_profile(config, function)}
             lines.append(
                 self._t(
                     "function_line",
                     name=self._t(f"fn_{function}"),
-                    profile=self._t(LEVEL_FUNCTION if custom else "room_profile_global"),
+                    profile=self._t(LEVEL_FUNCTION if custom else LEVEL_BUILTIN),
+                    factor=f"{values[F_FACTOR]:g}",
+                    min=f"{values[F_MIN]:g}",
+                    max=f"{values[F_MAX]:g}",
+                    solar=f"{values[F_SOLAR_RESPONSE]:g}",
+                    night=self._t(f"night_{values[F_NIGHT_BEHAVIOUR]}"),
                     lights=", ".join(names) or self._t("no_light"),
                 )
             )
@@ -682,18 +897,20 @@ class BrightnessOptionsMixin:
         function = self._ab_function
         config = self._ab_config()
         partial = dict(config[C_FUNCTIONS].get(function) or {})
+        builtin = FUNCTION_DEFAULTS.get(function, {})
         errors: dict[str, str] = {}
         if user_input is not None:
             if user_input.get(K_RESET):
                 config[C_FUNCTIONS].pop(function, None)
                 return self._ab_save(config)
-            self._apply_partial(partial, user_input)
-            factor = user_input.get(F_FACTOR, DEFAULT_FACTOR)
-            if factor in (None, "") or float(factor) == DEFAULT_FACTOR:
+            self._apply_partial(partial, user_input, LEVEL_FUNCTION_UI)
+            factor = user_input.get(F_FACTOR)
+            if factor in (None, "") or float(factor) == builtin.get(F_FACTOR, DEFAULT_FACTOR):
                 partial.pop(F_FACTOR, None)
             else:
                 partial[F_FACTOR] = float(factor)
-            if partial.get(F_MIN, 0) > partial.get(F_MAX, 100):
+            values = {**builtin, **partial}
+            if values.get(F_MIN, 0) > values.get(F_MAX, 100):
                 errors["base"] = "invalid_range"
             else:
                 if partial:
@@ -701,26 +918,29 @@ class BrightnessOptionsMixin:
                 else:
                     config[C_FUNCTIONS].pop(function, None)
                 return self._ab_save(config)
+        factor = partial.get(F_FACTOR, builtin.get(F_FACTOR, DEFAULT_FACTOR))
         schema: dict[Any, Any] = {
-            vol.Required(F_FACTOR, default=partial.get(F_FACTOR, DEFAULT_FACTOR)): _number(
-                0.05, 4, 0.05, "×"
-            ),
+            vol.Required(F_FACTOR, default=factor): _number(0.05, 4, 0.05, "×"),
         }
-        schema.update(self._partial_schema(partial))
+        schema.update(self._partial_schema(partial, LEVEL_FUNCTION_UI))
         schema[vol.Optional(K_RESET, default=False)] = bool
+        shown = {**PROFILE_DEFAULTS, **builtin}
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="ab_function",
             data_schema=vol.Schema(schema),
             errors=errors,
-            description_placeholders={"function": self._t(f"fn_{function}")},
+            description_placeholders={
+                "function": self._t(f"fn_{function}"),
+                "builtin": self._t(
+                    "function_line",
+                    name=self._t(LEVEL_BUILTIN),
+                    profile=self._t(LEVEL_BUILTIN),
+                    factor=f"{shown[F_FACTOR]:g}",
+                    min=f"{shown[F_MIN]:g}",
+                    max=f"{shown[F_MAX]:g}",
+                    solar=f"{shown[F_SOLAR_RESPONSE]:g}",
+                    night=self._t(f"night_{shown[F_NIGHT_BEHAVIOUR]}"),
+                    lights="—",
+                ),
+            },
         )
-
-
-def _target_text(target: Any, effective: Any) -> str:
-    """Every step of the computation, for the light form."""
-    text = f"{target.curve:.0f} % × {target.factor:g} → {target.final} %"
-    if target.estimated_lumens is not None:
-        text += f" ≈ {target.estimated_lumens:g} lm"
-    if target.notes:
-        text += f" ({', '.join(target.notes)})"
-    return text + f" — limits {effective.min_brightness:g}–{effective.max_brightness:g} %"

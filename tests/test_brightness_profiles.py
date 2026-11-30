@@ -189,10 +189,10 @@ from custom_components.adaptive_homekit.brightness_profiles import (  # noqa: E4
 def test_function_profile_between_room_and_light() -> None:
     cfg = config(
         rooms={"living": {"curve": FLAT_40, "transition": 60}},
-        functions={"led_strip": {"factor": 0.5, "min_brightness": 10, "transition": 20}},
+        functions={"decorative": {"factor": 0.5, "min_brightness": 10, "transition": 20}},
         lights={
-            "light.strip": {"function": "led_strip"},
-            "light.strip2": {"function": "led_strip", "factor": 0.8},
+            "light.strip": {"function": "led_strip"},  # legacy name still understood
+            "light.strip2": {"function": "decorative", "factor": 0.8},
         },
     )
     strip = resolve_profile(cfg, "light.strip", "living")
@@ -200,14 +200,17 @@ def test_function_profile_between_room_and_light() -> None:
     assert strip.sources["transition"] == LEVEL_FUNCTION  # function beats room
     assert strip.sources["curve"] == LEVEL_ROOM  # room curve still used
     assert strip.target(AT_22).final == 20  # 40 % × 0.5
+    assert (strip.min_brightness, strip.max_brightness) == (10, 35)  # room 1–100 ∩ function
     strip2 = resolve_profile(cfg, "light.strip2", "living")
     assert strip2.level == LEVEL_LIGHT and strip2.sources["factor"] == LEVEL_LIGHT
     assert strip2.target(AT_22).final == 32  # light factor replaces (never multiplies)
 
 
-def test_assigning_a_function_alone_is_not_a_customisation() -> None:
+def test_assigning_a_function_uses_its_builtin_profile() -> None:
     cfg = config(lights={"light.x": {"function": "reading", "area_id": "a"}})
-    assert resolve_profile(cfg, "light.x", None).level == LEVEL_GLOBAL
+    profile = resolve_profile(cfg, "light.x", None)
+    assert profile.level == LEVEL_FUNCTION  # not an individual customisation
+    assert profile.sources["min_brightness"] == "builtin" and profile.min_brightness == 60
 
 
 def test_calibration_matches_light_output() -> None:

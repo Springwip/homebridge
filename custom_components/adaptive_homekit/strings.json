@@ -83,23 +83,23 @@
       },
       "adaptive_brightness": {
         "title": "Adaptive Brightness",
-        "description": "Automatic brightness of the lights according to the time of day, with profiles per room (Home Assistant areas) and per light.",
+        "description": "Automatic brightness of the lights following the real position of the sun, with profiles per room (Home Assistant areas), per function and per light.",
         "menu_options": {
           "ab_overview": "Overview",
-          "ab_global": "Global profile and engine",
-          "ab_curve": "Global curve",
+          "ab_global": "Global profile, sun and engine",
+          "ab_curve": "Hourly curve (fallback / curve mode)",
           "ab_rooms": "Rooms",
           "ab_lights": "Individual lights",
-          "ab_functions": "Functions (ceiling light, reading lamp…)"
+          "ab_functions": "Functions (main, ambient, reading…)"
         }
       },
       "ab_overview": {
         "title": "Adaptive Brightness — overview",
-        "description": "**Adaptive Brightness:** {status} — engine {engine}\n**Compatible lights:** {compatible} · **automatically controlled:** {controlled} · **suspended:** {suspended}\n\nGlobal curve (orange: now):\n\n{chart}\n\n{lights}"
+        "description": "**Adaptive Brightness:** {status} — engine {engine}\n**Compatible lights:** {compatible} · **automatically controlled:** {controlled} · **suspended:** {suspended}\n{sun}\n\nGlobal profile today:\n\n{chart}\n\n{lights}"
       },
       "ab_global": {
         "title": "Global profile",
-        "description": "Default settings for every light. Rooms and lights only store what they change, so editing these values never overwrites their customisations.",
+        "description": "{sun}\n\nDefault settings for every light. Rooms, functions and lights only store what they change, so editing these values never overwrites their customisations.\n\nDuring the day the level moves from the evening level towards the daytime level as the sun rises (progressively from civil twilight, −6°); around the night hours it moves to the night level.",
         "data": {
           "enabled": "Adaptive Brightness enabled (master switch)",
           "on_turn_on": "Brightness on turn on",
@@ -115,17 +115,31 @@
           "resume_on_turn_on": "Resume at the next turn on",
           "automations": "Brightness set by automations, scripts or scenes",
           "calibration": "Lumen calibration",
-          "reference_lumens": "Reference flux (100 % of the curve)"
+          "reference_lumens": "Reference flux (100 % of the curve)",
+          "mode": "Brightness source",
+          "sun_source": "Sun data source",
+          "evening_brightness": "Evening level (sun down)",
+          "day_brightness": "Daytime level (full daylight)",
+          "night_brightness": "Night level",
+          "night_start": "Night starts at",
+          "night_end": "Night ends at",
+          "night_ramp": "Night transition (gradual, before / after)",
+          "daylight_sensitivity": "Sensitivity to daylight",
+          "full_daylight_elevation": "Sun elevation for full daylight"
         },
         "data_description": {
           "min_brightness": "Profile preference, not a hardware limit. Adaptive Brightness never turns a light off.",
           "suspend_minutes": "0 disables the suspension (not recommended).",
-          "calibration": "Read the curve as a share of the reference flux and convert it for each light from its documented lumens (approximation: linear dimming). Lights without lumen data are not calibrated."
+          "calibration": "Read the curve as a share of the reference flux and convert it for each light from its documented lumens (approximation: linear dimming). Lights without lumen data are not calibrated.",
+          "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
+          "night_ramp": "Minutes over which the light moves to the night level before the night starts, and back after it ends.",
+          "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored).",
+          "full_daylight_elevation": "Above this elevation daylight counts fully. Winter suns stay low, so winter days keep more light."
         }
       },
       "ab_curve": {
-        "title": "Global brightness curve",
-        "description": "{chart}\n\nOne point per line: `HH:MM brightness` (1–100 %). Values are interpolated linearly, including across midnight, using the local time of Home Assistant. Tick *Preview* to see a change before saving it.\n\n{error}",
+        "title": "Hourly curve",
+        "description": "{chart}\n\nUsed by the levels in *hourly curve* mode, and automatically when sun data is unavailable.\n\nOne point per line: `HH:MM brightness` (1–100 %). Values are interpolated linearly, including across midnight, using the local time of Home Assistant. Tick *Preview* to see a change before saving it.\n\n{error}",
         "data": {
           "points": "Curve points",
           "preview": "Preview only (do not save)",
@@ -141,7 +155,7 @@
       },
       "ab_room": {
         "title": "Room: {room}",
-        "description": "Curve used: {curve_source}\n\n{chart}\n\n{suggestion}\n\nEmpty fields and “inherit” use the value of the parent level.\n\n{error}",
+        "description": "{sun}\n**Now:** {target}\n\n{chart}\n\n{suggestion}\n\nWindows, orientation and exposure are optional: they refine the daylight estimate (from the sun's position — not a measurement of the room). Empty fields and “inherit” use the global value.\n\nHourly curve used ({curve_source}):\n\n{curve_chart}\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness for this level",
           "on_turn_on": "Brightness on turn on",
@@ -156,7 +170,24 @@
           "preview": "Preview only (do not save)",
           "reset": "Restore inheritance (delete these settings)",
           "calibration": "Lumen calibration",
-          "reference_lumens": "Reference flux"
+          "reference_lumens": "Reference flux",
+          "mode": "Brightness source",
+          "windows": "Room has windows",
+          "orientation": "Windows facing",
+          "exposure": "Solar exposure",
+          "evening_brightness": "Evening level (sun down)",
+          "day_brightness": "Daytime level (full daylight)",
+          "night_brightness": "Night level",
+          "night_start": "Night starts at",
+          "night_end": "Night ends at",
+          "night_ramp": "Night transition (gradual, before / after)",
+          "daylight_sensitivity": "Sensitivity to daylight"
+        },
+        "data_description": {
+          "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
+          "orientation": "Optional. Used with the sun's azimuth to estimate direct sun on the windows (an estimate, not a measurement).",
+          "night_ramp": "Minutes over which the light moves to the night level before the night starts, and back after it ends.",
+          "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored)."
         }
       },
       "ab_lights": {
@@ -168,7 +199,7 @@
       },
       "ab_light": {
         "title": "{light}",
-        "description": "**Profile used:** {level} · **room:** {room} · **individual settings:** {custom}\n**Now:** {target}\nCurve used: {curve_source}\n\n{chart}\n\nThe factor multiplies the curve value (e.g. 0.5 for a LED strip, 1.25 for a reading lamp); the result is then limited to the minimum/maximum. Empty fields and “inherit” use the value of the parent level.\n\n{error}",
+        "description": "**Profile used:** {level} · **function:** {function} · **room:** {room} · **individual settings:** {custom}\n{sun}\n**Now:** {target}\n\n{chart}\n\nEmpty fields and “inherit” use the value of the parent level (function, room, global).\n\nHourly curve ({curve_source}):\n\n{curve_chart}\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness for this level",
           "on_turn_on": "Brightness on turn on",
@@ -187,19 +218,29 @@
           "function": "Function",
           "calibration_factor": "Calibration factor (perceived output / documented)",
           "calibration": "Lumen calibration",
-          "reference_lumens": "Reference flux"
+          "reference_lumens": "Reference flux",
+          "mode": "Brightness source",
+          "night_behaviour": "Night behaviour",
+          "solar_response": "Solar sensitivity",
+          "evening_brightness": "Evening level (sun down)",
+          "day_brightness": "Daytime level (full daylight)",
+          "night_brightness": "Night level"
+        },
+        "data_description": {
+          "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
+          "solar_response": "How much this kind of light reacts to daylight (100 %: fully, 0 %: not at all)."
         }
       },
       "ab_functions": {
         "title": "Functions",
-        "description": "Profiles by function of the light. A light uses: its own settings > its function > its room > global.\n\n{functions}",
+        "description": "Profiles by function of the light, independent of the room and of the manufacturer. The room sets the ambience (levels, night hours, daylight); the function adapts it to the use of the light; a light's own settings have the last word.\n\n{functions}",
         "data": {
           "function_profile": "Function to configure"
         }
       },
       "ab_function": {
         "title": "Function: {function}",
-        "description": "The factor multiplies the curve value for every light with this function (a light's own factor replaces it). Empty fields and “inherit” use the room / global value.",
+        "description": "{builtin}\n\nA function modulates the room's levels without replacing them: the factor scales them, its minimum is a floor that wins over the room's maximum (reading, work), its maximum is a cap (decorative, ambient). Empty fields and “inherit” use the built-in values above.",
         "data": {
           "factor": "Brightness factor",
           "enabled": "Adaptive Brightness",
@@ -212,7 +253,14 @@
           "turn_on_transition": "Transition at turn on",
           "suspend_minutes": "Suspension after a manual change",
           "reference_lumens": "Reference flux",
-          "reset": "Restore inheritance (delete these settings)"
+          "reset": "Restore inheritance (delete these settings)",
+          "mode": "Brightness source",
+          "night_behaviour": "Night behaviour",
+          "solar_response": "Solar sensitivity"
+        },
+        "data_description": {
+          "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
+          "solar_response": "How much this kind of light reacts to daylight (100 %: fully, 0 %: not at all)."
         }
       },
       "devices": {
@@ -411,11 +459,57 @@
     "function": {
       "options": {
         "none": "None",
-        "ceiling": "Ceiling light",
-        "ambient": "Ambient lamp",
-        "reading": "Reading lamp",
-        "led_strip": "LED strip",
-        "indirect": "Indirect lighting"
+        "main": "Main lighting",
+        "ambient": "Ambient lighting",
+        "decorative": "Decorative lighting",
+        "indirect": "Indirect lighting",
+        "functional": "Functional lighting",
+        "reading": "Reading light",
+        "circulation": "Circulation lighting (hallway, stairs)",
+        "work": "Work lighting"
+      }
+    },
+    "mode": {
+      "options": {
+        "inherit": "Inherit",
+        "solar": "Solar (sun position)",
+        "curve": "Hourly curve"
+      }
+    },
+    "sun_source": {
+      "options": {
+        "auto": "Sun integration, otherwise computed from Home Assistant's location",
+        "sun_entity": "Sun integration only (hourly curve when unavailable)",
+        "computed": "Computed from Home Assistant's location"
+      }
+    },
+    "night_behaviour": {
+      "options": {
+        "inherit": "Inherit",
+        "follow": "Dim with the room",
+        "keep": "Keep the evening level",
+        "minimum": "Go down to the minimum"
+      }
+    },
+    "exposure": {
+      "options": {
+        "inherit": "Inherit",
+        "shaded": "Shaded (trees, buildings, blinds)",
+        "normal": "Normal",
+        "sunny": "Very sunny"
+      }
+    },
+    "orientation": {
+      "options": {
+        "unknown": "Unknown / not used",
+        "n": "North",
+        "ne": "North-east",
+        "e": "East",
+        "se": "South-east",
+        "s": "South",
+        "sw": "South-west",
+        "w": "West",
+        "nw": "North-west"
       }
     }
   }

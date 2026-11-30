@@ -25,7 +25,7 @@ import voluptuous as vol
 
 from .bridge import AdaptiveHomeKitBridge, persist_file_path
 from .brightness_curve import BrightnessCurve, CurveError
-from .brightness_profiles import default_config
+from .brightness_profiles import default_config, migrate_config
 from .const import (
     ATTR_ENTRY_ID,
     ATTR_MINUTES,
@@ -72,6 +72,14 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         options.setdefault(CONF_ADAPTIVE_BRIGHTNESS, default_config())
         hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
         _LOGGER.info("Migrated %s to configuration 1.2 (Adaptive Brightness)", entry.title)
+    if entry.minor_version < 3:
+        # 0.8: solar engine, new functional profiles.
+        options = dict(entry.options)
+        options[CONF_ADAPTIVE_BRIGHTNESS] = migrate_config(
+            options.get(CONF_ADAPTIVE_BRIGHTNESS) or default_config()
+        )
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
+        _LOGGER.info("Migrated %s to configuration 1.3 (solar Adaptive Brightness)", entry.title)
     return True
 
 
@@ -263,10 +271,26 @@ class CurveView(HomeAssistantView):
             now_minute=int(marker) if marker and marker.isdigit() else None,
             minimum=_float(request.query.get("min")),
             maximum=_float(request.query.get("max")),
+            show_points=request.query.get("smooth") != "1",
+            sun=_sun_samples(request.query.get("sun")),
         )
         return web.Response(
             body=svg.encode(), content_type="image/svg+xml", headers={"Cache-Control": "no-store"}
         )
+
+
+def _sun_samples(value: str | None) -> list[tuple[int, float]] | None:
+    """``sun=0:-40.1,15:-39.8,…`` (local minute: elevation)."""
+    if not value:
+        return None
+    samples = []
+    for item in value.split(",")[:300]:
+        minute, _sep, elevation = item.partition(":")
+        try:
+            samples.append((int(minute) % 1440, float(elevation)))
+        except ValueError:
+            return None
+    return sorted(samples) or None
 
 
 def _float(value: str | None) -> float | None:

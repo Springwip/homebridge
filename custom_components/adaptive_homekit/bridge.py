@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 import os
 import secrets
@@ -35,7 +35,6 @@ from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
 )
-from homeassistant.util import dt as dt_util
 from pyhap import util as pyhap_util
 from pyhap.accessory import Bridge
 from pyhap.accessory_driver import AccessoryDriver
@@ -47,8 +46,11 @@ from .brightness_profiles import (
     C_ENABLED,
     C_LIGHTS,
     C_ROOMS,
+    E_FULL_ELEVATION,
     E_INTERVAL,
+    E_SUN_SOURCE,
     F_AREA,
+    Conditions,
     EffectiveProfile,
     default_config,
     engine_settings,
@@ -81,6 +83,7 @@ from .const import (
 from .device_library import get_library
 from .helpers import homekit_safe_name
 from .storage import BridgeStorage, PersistentIIDManager
+from .sun_provider import SunProvider
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -156,6 +159,7 @@ class AdaptiveHomeKitBridge:
         self.entry = entry
         self.entry_id = entry.entry_id
         self.device_id: str | None = None  # bridge device, set at setup
+        self.sun = SunProvider(hass)
         self.version = version
         self.storage = BridgeStorage(hass, entry.entry_id)
         self.driver: AdaptiveHomeDriver | None = None
@@ -236,6 +240,13 @@ class AdaptiveHomeKitBridge:
         """Global engine settings (interval, threshold, ...)."""
         return engine_settings(self.brightness_config)
 
+    def brightness_conditions(
+        self, when: datetime | None = None, forecast: bool = False
+    ) -> Conditions:
+        """Sun position and local time for the engine (now, or at ``when``)."""
+        engine = self.brightness_engine
+        return self.sun.conditions(engine[E_SUN_SOURCE], engine[E_FULL_ELEVATION], when, forecast)
+
     def light_area(self, entity_id: str) -> tuple[str | None, str]:
         """Room of a light: manual association > entity area > device area."""
         manual = ((self.brightness_config.get(C_LIGHTS) or {}).get(entity_id) or {}).get(F_AREA)
@@ -299,6 +310,7 @@ class AdaptiveHomeKitBridge:
         config = self.brightness_config
         profile = resolve_profile(config, "", area_id)
         custom = bool(overrides((config.get(C_ROOMS) or {}).get(area_id)))
+        target = profile.target(self.brightness_conditions())
         return {
             "state": state,
             "lights": lights,
@@ -307,9 +319,13 @@ class AdaptiveHomeKitBridge:
             "adaptive_brightness": ab_active,
             "suspended": suspended,
             "profile": "room" if custom else "global",
-            "target": profile.target(dt_util.as_local(dt_util.now())).final,
+            "target": target.final,
             "min_brightness": profile.min_brightness,
             "max_brightness": profile.max_brightness,
+            "source": target.source,
+            "sun_elevation": target.sun.elevation if target.sun else None,
+            "daylight": round(target.daylight.value, 3) if target.daylight else None,
+            "night_weight": round(target.night_weight, 3),
         }
 
     def brightness_profile(self, entity_id: str) -> EffectiveProfile:
@@ -710,6 +726,8 @@ class AdaptiveHomeKitBridge:
             "adaptive_brightness": {
                 "enabled": self.brightness_enabled,
                 "engine": self.brightness_engine,
+                # Elevation and phase only: no coordinates, no event times.
+                "sun": _sun_summary(self.brightness_conditions().sun),
             },
             "hardware": (
                 {e: library.hardware(e).as_dict() for e in self.accessories}
@@ -717,3 +735,9 @@ class AdaptiveHomeKitBridge:
                 else None
             ),
         }
+
+
+def _sun_summary(sun: Any) -> dict[str, Any] | None:
+    if sun is None:
+        return None
+    return {"elevation": round(sun.elevation, 1), "phase": sun.phase, "source": sun.source}

@@ -1,41 +1,61 @@
-"""Adaptive Brightness profiles: global → room → function → light resolution.
+"""Adaptive Brightness: profile resolution and target computation (pure).
 
-Configuration is stored as *partial* dictionaries. A key that is missing (or
-``None``) at one level is inherited from the level above:
+This module is the single place where the target brightness of a light is
+decided. It has no Home Assistant dependency.
 
-    light (individual) → function (ceiling, ambient…) → room (HA area) → global → defaults
+Profiles
+========
 
-Each level only stores what it overrides, so editing a parent never
-overwrites the customisations of a child.
+Four levels, each stored as a *partial* dictionary (a missing or ``None`` key
+is inherited), so editing a parent never overwrites a child's choices::
 
-Responsibilities are kept separate:
+    global → room (HA area) → function (main, ambient, reading…) → light
 
-* **hardware** characteristics (model, lumens, watts, limits) come from the
-  device library and are never stored here;
-* the **function** (ceiling light, reading lamp, LED strip…) and the **room**
-  are profiles;
-* **individual preferences** (min/max, factor, calibration factor, curve)
-  live in the light level.
+The settings do not all play the same role, so they are not all inherited the
+same way. This is what lets a function have its own needs *without
+overwriting the needs of the room*:
 
-The target brightness is computed in a fixed order; each factor and each
-limit is applied exactly once:
+* **ambience** (the room's needs: evening / day / night levels, night hours,
+  min / max) — light > room > global. A function never replaces them; it
+  modulates them (factor, own floor / cap, solar response, night behaviour).
+* **room environment** (windows, orientation, exposure, daylight sensitivity)
+  — room > global.
+* **function behaviour** (factor, solar response, night behaviour) — light >
+  function (user settings > built-in defaults of the function) > neutral.
+* **engine behaviour** (enabled, modes, transitions, suspension, calibration,
+  curve) — light > function > room > global.
 
-1. value of the effective curve at the current local time;
-2. × the brightness factor (light, otherwise function, otherwise 1.0);
-3. limited to the effective profile's [min, max] (preferences);
-4. optional lumen calibration: the value is read as a share of a reference
-   flux and converted to the light's own level from its documented lumens
-   (approximation, see :func:`calibrate`);
-5. limited to what the device accepts (its documented minimum, 1–100 %,
-   never 0: Adaptive Brightness never turns a light off).
+Limits combine instead of replacing each other::
 
-A factor above 1.0 makes a light brighter than its room curve, but never
-above the effective maximum: a reading lamp that must exceed the room maximum
-needs its own ``max_brightness``.
+    low  = max(room min, function min)     high = min(room max, function max)
+    if low > high: high = low              (the function's needs win)
+    light min / max, when set, replace low / high.
+
+So a reading lamp (min 60 %) stays readable in a dim bedroom (max 40 %), and a
+decorative light (max 35 %) stays discreet in a bright living room.
+
+Computation (each factor and each limit applied exactly once)
+=============================================================
+
+1. **base** level, in % —
+   *solar mode* (default): ``awake = evening + (day − evening) × daylight``,
+   where ``daylight = room daylight estimate (sun elevation, orientation,
+   sensitivity) × function solar response``; then the night schedule blends it
+   towards the night level: ``base = awake × (1 − n) + night × n``, ``n`` going
+   0 → 1 progressively over ``night_ramp`` minutes before ``night_start`` and
+   back after ``night_end`` (wall clock, DST-proof);
+   *curve mode*, or solar data unavailable: the effective 24 h curve.
+2. × the factor (light, otherwise function, otherwise 1.0);
+3. limited to ``[low, high]`` (above);
+4. optional lumen calibration (share of a reference flux → this light's own
+   level, from documented lumens; approximation, see :func:`calibrate`);
+5. limited to what the device accepts (documented minimum, 1–100 %, never 0:
+   Adaptive Brightness never turns a light off).
 """
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final
@@ -46,34 +66,74 @@ from .brightness_curve import (
     MIN_BRIGHTNESS,
     BrightnessCurve,
     CurveError,
+    parse_time,
+)
+from .solar import (
+    DEFAULT_FULL_ELEVATION,
+    DaylightEstimate,
+    RoomExposure,
+    SunPosition,
+    estimate_daylight,
+    smoothstep,
 )
 
 LEVEL_GLOBAL: Final = "global"
 LEVEL_ROOM: Final = "room"
 LEVEL_FUNCTION: Final = "function"
 LEVEL_LIGHT: Final = "light"
+LEVEL_BUILTIN: Final = "builtin"  # built-in default of a function
 
-# Profile fields that every level can override, with their built-in defaults.
+# ---------------------------------------------------------------- fields
+
+# Engine behaviour: light > function > room > global.
 F_ENABLED: Final = "enabled"
 F_ON_TURN_ON: Final = "on_turn_on"
 F_CONTINUOUS: Final = "continuous"
+F_MODE: Final = "mode"
 F_CURVE: Final = "curve"
-F_MIN: Final = "min_brightness"
-F_MAX: Final = "max_brightness"
 F_TRANSITION: Final = "transition"
 F_TURN_ON_TRANSITION: Final = "turn_on_transition"
 F_SUSPEND_MINUTES: Final = "suspend_minutes"
 F_RESUME_ON_TURN_ON: Final = "resume_on_turn_on"
 F_CALIBRATION: Final = "calibration"  # use the lumens of the hardware
-F_REFERENCE_LUMENS: Final = "reference_lumens"  # flux that the curve's 100 % stands for
+F_REFERENCE_LUMENS: Final = "reference_lumens"  # flux that 100 % stands for
 
-PROFILE_DEFAULTS: Final[dict[str, Any]] = {
+MODE_SOLAR: Final = "solar"
+MODE_CURVE: Final = "curve"
+MODES: Final = (MODE_SOLAR, MODE_CURVE)
+
+# Ambience (the room's needs): light > room > global.
+F_EVENING: Final = "evening_brightness"  # sun down, before the night
+F_DAY: Final = "day_brightness"  # full daylight
+F_NIGHT: Final = "night_brightness"
+F_NIGHT_START: Final = "night_start"
+F_NIGHT_END: Final = "night_end"
+F_NIGHT_RAMP: Final = "night_ramp"  # minutes
+F_MIN: Final = "min_brightness"
+F_MAX: Final = "max_brightness"
+
+# Room environment: room > global.
+F_WINDOWS: Final = "windows"
+F_ORIENTATION: Final = "orientation"
+F_EXPOSURE: Final = "exposure"
+F_DAYLIGHT_SENSITIVITY: Final = "daylight_sensitivity"  # % (0–100)
+
+# Function behaviour: light > function > neutral.
+F_FACTOR: Final = "factor"
+F_SOLAR_RESPONSE: Final = "solar_response"  # % (0–100)
+F_NIGHT_BEHAVIOUR: Final = "night_behaviour"
+NIGHT_FOLLOW: Final = "follow"  # dim to the room's night level
+NIGHT_KEEP: Final = "keep"  # keep the evening level
+NIGHT_MINIMUM: Final = "minimum"  # go down to the minimum
+NIGHT_BEHAVIOURS: Final = (NIGHT_FOLLOW, NIGHT_KEEP, NIGHT_MINIMUM)
+DEFAULT_FACTOR: Final = 1.0
+
+ENGINE_FIELDS: Final[dict[str, Any]] = {
     F_ENABLED: True,
     F_ON_TURN_ON: True,
     F_CONTINUOUS: True,
+    F_MODE: MODE_SOLAR,
     F_CURVE: DEFAULT_CURVE_CONFIG,
-    F_MIN: MIN_BRIGHTNESS,
-    F_MAX: MAX_BRIGHTNESS,
     F_TRANSITION: 300,  # seconds, continuous adjustments
     F_TURN_ON_TRANSITION: 0.5,  # seconds, applied when a light turns on
     F_SUSPEND_MINUTES: 120,
@@ -81,30 +141,117 @@ PROFILE_DEFAULTS: Final[dict[str, Any]] = {
     F_CALIBRATION: False,
     F_REFERENCE_LUMENS: 800,
 }
+AMBIENCE_FIELDS: Final[dict[str, Any]] = {
+    F_EVENING: 80,
+    F_DAY: 40,
+    F_NIGHT: 10,
+    F_NIGHT_START: "22:30",
+    F_NIGHT_END: "06:30",
+    F_NIGHT_RAMP: 60,
+    F_MIN: MIN_BRIGHTNESS,
+    F_MAX: MAX_BRIGHTNESS,
+}
+ENVIRONMENT_FIELDS: Final[dict[str, Any]] = {
+    F_WINDOWS: True,
+    F_ORIENTATION: None,
+    F_EXPOSURE: "normal",
+    F_DAYLIGHT_SENSITIVITY: 100,
+}
+BEHAVIOUR_FIELDS: Final[dict[str, Any]] = {
+    F_FACTOR: DEFAULT_FACTOR,
+    F_SOLAR_RESPONSE: 100,
+    F_NIGHT_BEHAVIOUR: NIGHT_FOLLOW,
+}
+# Every field a profile can hold, with the neutral defaults.
+PROFILE_DEFAULTS: Final[dict[str, Any]] = {
+    **ENGINE_FIELDS,
+    **AMBIENCE_FIELDS,
+    **ENVIRONMENT_FIELDS,
+    **BEHAVIOUR_FIELDS,
+}
 PROFILE_FIELDS: Final = tuple(PROFILE_DEFAULTS)
 
-# Light and function levels: multiplier applied to the curve value.
-F_FACTOR: Final = "factor"
-DEFAULT_FACTOR: Final = 1.0
-# Light only (preferences, not profile values):
+# Light only (associations / preferences, not profile values):
 F_AREA: Final = "area_id"  # manual room association
 F_FUNCTION: Final = "function"  # functional profile of the light
 F_CALIBRATION_FACTOR: Final = "calibration_factor"  # perceived output vs documented lumens
 
-FUNCTIONS: Final = ("ceiling", "ambient", "reading", "led_strip", "indirect")
+# ------------------------------------------------------------- functions
 
-# Engine settings (global level only).
+FUNCTIONS: Final = (
+    "main",
+    "ambient",
+    "decorative",
+    "indirect",
+    "functional",
+    "reading",
+    "circulation",
+    "work",
+)
+# Functions of 0.6 and earlier → new names (config migration).
+LEGACY_FUNCTIONS: Final = {"ceiling": "main", "led_strip": "decorative"}
+
+# Built-in starting points (not measurements). Each function modulates the
+# room: factor, its own floor / cap, how much it reacts to daylight, and what
+# it does at night. Only uses that *need* light (functional, reading, work)
+# have a floor above the room's: the others respect the room's night level.
+# Users can change every value.
+FUNCTION_DEFAULTS: Final[dict[str, dict[str, Any]]] = {
+    # visibility first: follows the room fully
+    "main": {F_FACTOR: 1.0, F_MIN: 1, F_MAX: 100, F_SOLAR_RESPONSE: 100},
+    # visual comfort, never very bright
+    "ambient": {F_FACTOR: 0.7, F_MIN: 1, F_MAX: 70, F_SOLAR_RESPONSE: 80},
+    # stays low, day and evening
+    "decorative": {F_FACTOR: 0.4, F_MIN: 1, F_MAX: 35, F_SOLAR_RESPONSE: 30},
+    "indirect": {F_FACTOR: 0.8, F_MIN: 1, F_MAX: 80, F_SOLAR_RESPONSE: 80},
+    # kitchen counter, bathroom mirror: always enough light to be useful
+    "functional": {F_FACTOR: 1.0, F_MIN: 40, F_MAX: 100, F_SOLAR_RESPONSE: 50},
+    # reading stays bright whatever the room's ambience
+    "reading": {
+        F_FACTOR: 1.0,
+        F_MIN: 60,
+        F_MAX: 100,
+        F_SOLAR_RESPONSE: 30,
+        F_NIGHT_BEHAVIOUR: NIGHT_KEEP,
+    },
+    # hallways, stairs: guided at night, quick to light up
+    "circulation": {
+        F_FACTOR: 0.8,
+        F_MIN: 1,
+        F_MAX: 80,
+        F_SOLAR_RESPONSE: 100,
+        F_TURN_ON_TRANSITION: 0.2,
+    },
+    "work": {
+        F_FACTOR: 1.0,
+        F_MIN: 60,
+        F_MAX: 100,
+        F_SOLAR_RESPONSE: 40,
+        F_NIGHT_BEHAVIOUR: NIGHT_KEEP,
+    },
+}
+
+# ------------------------------------------------------- engine settings
+
 E_INTERVAL: Final = "interval"
 E_THRESHOLD: Final = "threshold"
 E_MAX_STEP: Final = "max_step"
 E_AUTOMATIONS: Final = "automations"
+E_SUN_SOURCE: Final = "sun_source"
+E_FULL_ELEVATION: Final = "full_daylight_elevation"
 AUTOMATIONS_SUSPEND: Final = "suspend"
 AUTOMATIONS_IGNORE: Final = "ignore"
+SUN_AUTO: Final = "auto"  # sun.sun, otherwise computed from HA's coordinates
+SUN_ENTITY: Final = "sun_entity"  # sun.sun only (curve when unavailable)
+SUN_COMPUTED: Final = "computed"  # always computed from HA's coordinates
+SUN_SOURCES: Final = (SUN_AUTO, SUN_ENTITY, SUN_COMPUTED)
 ENGINE_DEFAULTS: Final[dict[str, Any]] = {
     E_INTERVAL: 300,  # seconds between evaluations
     E_THRESHOLD: 2,  # % : smaller differences are not sent
     E_MAX_STEP: 10,  # % per evaluation for lights without native transitions
     E_AUTOMATIONS: AUTOMATIONS_SUSPEND,
+    E_SUN_SOURCE: SUN_AUTO,
+    E_FULL_ELEVATION: DEFAULT_FULL_ELEVATION,
 }
 
 # Top level keys of the stored configuration (config entry options).
@@ -119,11 +266,46 @@ NOTE_TOO_WEAK: Final = "light too weak for the requested flux"
 NOTE_NO_LUMENS: Final = "no lumen data: not calibrated"
 NOTE_COLOUR: Final = "colour mode: not calibrated"
 NOTE_STRIP: Final = "strip: documented flux is for the documented length"
+NOTE_FALLBACK: Final = "solar data unavailable: hourly curve used"
+NOTE_FUNCTION_FLOOR: Final = "function minimum above the room maximum: function wins"
+
+BASE_SOLAR: Final = "solar"
+BASE_CURVE: Final = "curve"
+BASE_FALLBACK: Final = "curve_fallback"
 
 
 def default_config() -> dict[str, Any]:
     """Configuration of a fresh installation / after migration (disabled)."""
     return {C_ENABLED: False, C_GLOBAL: {}, C_ROOMS: {}, C_FUNCTIONS: {}, C_LIGHTS: {}}
+
+
+def migrate_config(config: dict[str, Any]) -> dict[str, Any]:
+    """0.7 → 0.8 (solar engine).
+
+    * legacy functions are renamed (ceiling → main, led_strip → decorative);
+    * the global level switches to the solar mode (its curve stays the
+      fallback);
+    * a room, function or light that had its *own* curve keeps it, in curve
+      mode: that choice was explicit.
+    """
+    config = copy.deepcopy({**default_config(), **config})
+    for section in (C_ROOMS, C_FUNCTIONS, C_LIGHTS):
+        for partial in (config.get(section) or {}).values():
+            if isinstance(partial, dict) and partial.get(F_CURVE) and F_MODE not in partial:
+                partial[F_MODE] = MODE_CURVE
+    functions = dict(config.get(C_FUNCTIONS) or {})
+    for old, new in LEGACY_FUNCTIONS.items():
+        if old in functions:
+            functions.setdefault(new, functions.pop(old))
+    config[C_FUNCTIONS] = functions
+    lights = {}
+    for entity_id, stored in (config.get(C_LIGHTS) or {}).items():
+        partial = dict(stored)
+        if partial.get(F_FUNCTION) in LEGACY_FUNCTIONS:
+            partial[F_FUNCTION] = LEGACY_FUNCTIONS[partial[F_FUNCTION]]
+        lights[entity_id] = partial
+    config[C_LIGHTS] = lights
+    return config
 
 
 def overrides(partial: dict[str, Any] | None) -> dict[str, Any]:
@@ -135,23 +317,16 @@ def overrides(partial: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
-def _factor_of(partial: dict[str, Any] | None) -> float | None:
-    if not partial or partial.get(F_FACTOR) is None:
-        return None
-    return float(partial[F_FACTOR])
-
-
 def has_custom_settings(partial: dict[str, Any] | None, light: bool = False) -> bool:
     """Whether a level overrides anything (associations are not settings)."""
-    if overrides(partial):
+    values = overrides(partial)
+    if values.get(F_FACTOR) is not None and float(values[F_FACTOR]) == DEFAULT_FACTOR:
+        values.pop(F_FACTOR)
+    if values:
         return True
-    if partial:
-        factor = _factor_of(partial)
-        if factor is not None and factor != DEFAULT_FACTOR:
-            return True
-        if light:
-            calibration = partial.get(F_CALIBRATION_FACTOR)
-            return calibration is not None and float(calibration) != DEFAULT_FACTOR
+    if light and partial:
+        calibration = partial.get(F_CALIBRATION_FACTOR)
+        return calibration is not None and float(calibration) != DEFAULT_FACTOR
     return False
 
 
@@ -163,28 +338,127 @@ def engine_settings(config: dict[str, Any]) -> dict[str, Any]:
     return settings
 
 
+def function_profile(config: dict[str, Any], function: str | None) -> dict[str, Any]:
+    """Settings of a function: user settings over its built-in defaults."""
+    if not function:
+        return {}
+    return {
+        **FUNCTION_DEFAULTS.get(function, {}),
+        **overrides((config.get(C_FUNCTIONS) or {}).get(function)),
+    }
+
+
+# ----------------------------------------------------------- night schedule
+
+
+def night_weight(local_time: datetime, start: str, end: str, ramp_minutes: float) -> float:
+    """0 (awake) → 1 (night), progressive over ``ramp_minutes``.
+
+    The ramp ends at ``start`` (evening) and starts at ``end`` (morning).
+    Wall-clock minutes are used, like the curves, so DST changes simply shift
+    the schedule with the clock.
+    """
+    try:
+        start_m, end_m = parse_time(start), parse_time(end)
+    except (CurveError, TypeError):
+        return 0.0
+    if start_m == end_m:
+        return 0.0
+    minute = local_time.hour * 60 + local_time.minute + local_time.second / 60
+    day = 1440.0
+    night_length = (end_m - start_m) % day
+    since_start = (minute - start_m) % day
+    if since_start < night_length:
+        return 1.0
+    ramp = max(0.0, min(float(ramp_minutes), (day - night_length) / 2))
+    if ramp <= 0:
+        return 0.0
+    before_start = (start_m - minute) % day
+    if before_start <= ramp:
+        return smoothstep(1 - before_start / ramp)
+    after_end = (minute - end_m) % day
+    if after_end < ramp:
+        return smoothstep(1 - after_end / ramp)
+    return 0.0
+
+
+# ------------------------------------------------------------------ results
+
+
 @dataclass(slots=True, frozen=True)
 class HardwareLimits:
     """What the brightness computation needs from the hardware layer."""
 
     max_lumens: float | None = None  # documented nominal flux (lm)
-    lumens_confidence: str | None = None
+    lumens_confidence: str | None = None  # measured / manufacturer / estimate…
     min_brightness_pct: float | None = None  # documented minimum level
     is_strip: bool = False
 
 
+@dataclass(slots=True, frozen=True)
+class Conditions:
+    """What the computation depends on besides the profile."""
+
+    local_time: datetime
+    sun: SunPosition | None = None
+    sun_status: str = "unavailable"  # sun_entity / computed / unavailable / disabled
+    full_elevation: float = DEFAULT_FULL_ELEVATION
+
+
 @dataclass(slots=True)
 class BrightnessTarget:
-    """Every step of the computation (shown in the UI and diagnostics)."""
+    """Every step of the computation (UI, sensors, diagnostics)."""
 
-    curve: float
+    base: float
     factor: float
     factored: float
     limited: float
     final: int
+    source: str = BASE_CURVE  # solar / curve / curve_fallback
+    minimum: float = MIN_BRIGHTNESS
+    maximum: float = MAX_BRIGHTNESS
+    sun: SunPosition | None = None
+    daylight: DaylightEstimate | None = None
+    solar_response: float = 1.0
+    daylight_effective: float = 0.0
+    awake: float | None = None
+    night_weight: float = 0.0
+    night_level: float | None = None
     calibrated: float | None = None
     estimated_lumens: float | None = None  # an estimate, never a measurement
+    lumens_confidence: str | None = None
     notes: list[str] = field(default_factory=list)
+
+    @property
+    def curve(self) -> float:
+        """Base value (named after the 24 h curve in 0.6, kept for compatibility)."""
+        return self.base
+
+    def as_dict(self) -> dict[str, Any]:
+        """Trace of the computation."""
+        sun = self.sun
+        return {
+            "source": self.source,
+            "sun_elevation": sun.elevation if sun else None,
+            "sun_azimuth": sun.azimuth if sun else None,
+            "sun_phase": sun.phase if sun else None,
+            "daylight": self.daylight.as_dict() if self.daylight else None,
+            "solar_response": self.solar_response,
+            "daylight_effective": round(self.daylight_effective, 3),
+            "awake_level": None if self.awake is None else round(self.awake, 1),
+            "night_weight": round(self.night_weight, 3),
+            "night_level": self.night_level,
+            "base": round(self.base, 1),
+            "factor": self.factor,
+            "factored": round(self.factored, 1),
+            "limits": [self.minimum, self.maximum],
+            "limited": round(self.limited, 1),
+            "calibrated": self.calibrated,
+            "estimated_lumens": self.estimated_lumens,
+            "lumens_confidence": self.lumens_confidence,
+            "final": self.final,
+            "notes": self.notes,
+        }
 
 
 @dataclass(slots=True)
@@ -199,6 +473,8 @@ class EffectiveProfile:
     curve: BrightnessCurve = field(default_factory=BrightnessCurve.default)
     function: str | None = None
     calibration_factor: float = DEFAULT_FACTOR
+    room: RoomExposure = field(default_factory=RoomExposure)
+    notes: list[str] = field(default_factory=list)
 
     def __getitem__(self, key: str) -> Any:
         return self.values[key]
@@ -213,20 +489,29 @@ class EffectiveProfile:
         """Effective maximum (%), never below the minimum."""
         return max(float(self.values[F_MAX]), self.min_brightness)
 
+    @property
+    def solar_response(self) -> float:
+        """0 → 1."""
+        return min(1.0, max(0.0, float(self.values[F_SOLAR_RESPONSE]) / 100))
+
     def target(
         self,
-        local_time: datetime,
+        conditions: Conditions | datetime,
         hardware: HardwareLimits | None = None,
         white_mode: bool = True,
     ) -> BrightnessTarget:
-        """Target brightness at a local time (steps 1 → 5 of the module doc)."""
-        curve_value = self.curve.value_at(local_time)
-        factored = curve_value * self.factor
-        limited = min(self.max_brightness, max(self.min_brightness, factored))
-        result = BrightnessTarget(curve_value, self.factor, factored, limited, 0)
-        level = limited
+        """Target brightness (steps 1 → 5 of the module doc)."""
+        if isinstance(conditions, datetime):
+            conditions = Conditions(conditions, None, "unavailable")
+        result = self._base(conditions)
+        result.factor = self.factor
+        result.factored = result.base * self.factor
+        result.minimum, result.maximum = self.min_brightness, self.max_brightness
+        result.limited = min(result.maximum, max(result.minimum, result.factored))
+        result.notes.extend(self.notes)
+        level = result.limited
         if self.values[F_CALIBRATION]:
-            level = calibrate(self, limited, hardware, white_mode, result)
+            level = calibrate(self, result.limited, hardware, white_mode, result)
         lowest = MIN_BRIGHTNESS
         if hardware and hardware.min_brightness_pct:
             lowest = max(lowest, hardware.min_brightness_pct)
@@ -234,7 +519,51 @@ class EffectiveProfile:
         if self.values[F_CALIBRATION] and result.calibrated is not None and hardware:
             effective = (hardware.max_lumens or 0) * self.calibration_factor
             result.estimated_lumens = round(result.final / 100 * effective)
+            result.lumens_confidence = hardware.lumens_confidence
         return result
+
+    def _base(self, conditions: Conditions) -> BrightnessTarget:
+        """Step 1: solar model, or the 24 h curve."""
+        solar = self.values[F_MODE] == MODE_SOLAR
+        if not solar or conditions.sun is None:
+            value = self.curve.value_at(conditions.local_time)
+            result = BrightnessTarget(value, 1.0, value, value, 0)
+            result.source = BASE_FALLBACK if solar else BASE_CURVE
+            if solar:
+                result.notes.append(NOTE_FALLBACK)
+            return result
+        daylight = estimate_daylight(conditions.sun, self.room, conditions.full_elevation)
+        effective = daylight.value * self.solar_response
+        evening, day = float(self.values[F_EVENING]), float(self.values[F_DAY])
+        awake = evening + (day - evening) * effective
+        behaviour = self.values[F_NIGHT_BEHAVIOUR]
+        weight = 0.0
+        night = float(self.values[F_NIGHT])
+        if behaviour != NIGHT_KEEP:
+            weight = night_weight(
+                conditions.local_time,
+                self.values[F_NIGHT_START],
+                self.values[F_NIGHT_END],
+                self.values[F_NIGHT_RAMP],
+            )
+        if behaviour == NIGHT_MINIMUM:
+            night = MIN_BRIGHTNESS  # → the effective minimum at step 3
+        base = awake * (1 - weight) + night * weight
+        return BrightnessTarget(
+            base,
+            1.0,
+            base,
+            base,
+            0,
+            source=BASE_SOLAR,
+            sun=conditions.sun,
+            daylight=daylight,
+            solar_response=self.solar_response,
+            daylight_effective=effective,
+            awake=awake,
+            night_weight=weight,
+            night_level=night if behaviour != NIGHT_KEEP else None,
+        )
 
 
 def calibrate(
@@ -246,14 +575,15 @@ def calibrate(
 ) -> float:
     """Step 4: convert a share of the reference flux into this light's level.
 
-    The curve value (after factor and limits) is read as a percentage of the
+    The value (after factor and limits) is read as a percentage of the
     profile's reference flux (``reference_lumens``, 800 lm by default). With the
     documented maximum flux of the light, the level giving that flux is
     computed. The light's output is assumed proportional to its level (linear
     dimming): this is an approximation — real dimming curves are rarely
     published — and is reported as such. Lumens are rated in white, so the
     conversion is skipped in colour modes; for strips the documented flux is
-    the one of the documented length.
+    the one of the documented length. The confidence of the lumen value
+    (measured, manufacturer, estimate…) is reported with the result.
     """
     if not white_mode:
         result.notes.append(NOTE_COLOUR)
@@ -276,46 +606,85 @@ def calibrate(
     return level
 
 
+# --------------------------------------------------------------- resolution
+
+
+def _first(key: str, chain: tuple[tuple[str, dict[str, Any]], ...]) -> tuple[Any, str] | None:
+    for level, cfg in chain:
+        if cfg.get(key) is not None:
+            return cfg[key], level
+    return None
+
+
 def resolve_profile(
     config: dict[str, Any], entity_id: str, area_id: str | None
 ) -> EffectiveProfile:
-    """Resolve the effective profile of a light (light > function > room > global)."""
+    """Resolve the effective profile of a light (see the module doc)."""
     light_partial = (config.get(C_LIGHTS) or {}).get(entity_id) or {}
     function = light_partial.get(F_FUNCTION) or None
-    function_partial = (config.get(C_FUNCTIONS) or {}).get(function) or {} if function else {}
+    function = LEGACY_FUNCTIONS.get(function, function) if function else None
     global_cfg = overrides(config.get(C_GLOBAL))
     room_cfg = overrides((config.get(C_ROOMS) or {}).get(area_id)) if area_id else {}
-    function_cfg = overrides(function_partial)
     light_cfg = overrides(light_partial)
+    user_function = overrides((config.get(C_FUNCTIONS) or {}).get(function)) if function else {}
+    builtin_function = dict(FUNCTION_DEFAULTS.get(function, {})) if function else {}
 
     values: dict[str, Any] = {}
     sources: dict[str, str] = {}
-    chain = (
+
+    def pick(key: str, chain: tuple[tuple[str, dict[str, Any]], ...]) -> None:
+        found = _first(key, chain)
+        if found is None:
+            values[key], sources[key] = PROFILE_DEFAULTS[key], LEVEL_GLOBAL
+        else:
+            values[key], sources[key] = found
+
+    engine_chain = (
         (LEVEL_LIGHT, light_cfg),
-        (LEVEL_FUNCTION, function_cfg),
+        (LEVEL_FUNCTION, user_function),
+        (LEVEL_BUILTIN, builtin_function),
         (LEVEL_ROOM, room_cfg),
         (LEVEL_GLOBAL, global_cfg),
     )
-    for key, default in PROFILE_DEFAULTS.items():
-        for level, cfg in chain:
-            if key in cfg:
-                values[key], sources[key] = cfg[key], level
-                break
-        else:
-            values[key], sources[key] = default, LEVEL_GLOBAL
+    for key in ENGINE_FIELDS:
+        pick(key, engine_chain)
+    ambience_chain = ((LEVEL_LIGHT, light_cfg), (LEVEL_ROOM, room_cfg), (LEVEL_GLOBAL, global_cfg))
+    for key in AMBIENCE_FIELDS:
+        pick(key, ambience_chain)
+    environment_chain = ((LEVEL_ROOM, room_cfg), (LEVEL_GLOBAL, global_cfg))
+    for key in ENVIRONMENT_FIELDS:
+        pick(key, environment_chain)
+    behaviour_chain = (
+        (LEVEL_LIGHT, light_cfg),
+        (LEVEL_FUNCTION, user_function),
+        (LEVEL_BUILTIN, builtin_function),
+    )
+    for key in BEHAVIOUR_FIELDS:
+        pick(key, behaviour_chain)
 
-    light_factor = _factor_of(light_partial)
-    function_factor = _factor_of(function_partial)
-    if light_factor is not None:
-        factor, sources[F_FACTOR] = light_factor, LEVEL_LIGHT
-    elif function_factor is not None:
-        factor, sources[F_FACTOR] = function_factor, LEVEL_FUNCTION
-    else:
-        factor, sources[F_FACTOR] = DEFAULT_FACTOR, LEVEL_GLOBAL
+    # Limits: the room's envelope combined with the function's own needs.
+    notes: list[str] = []
+    if F_MIN not in light_cfg or F_MAX not in light_cfg:
+        function_limits = {**builtin_function, **user_function}
+        low, high = float(values[F_MIN]), float(values[F_MAX])
+        function_level = LEVEL_FUNCTION if user_function else LEVEL_BUILTIN
+        if F_MIN not in light_cfg and function_limits.get(F_MIN) is not None:
+            if float(function_limits[F_MIN]) > low:
+                low = float(function_limits[F_MIN])
+                sources[F_MIN] = LEVEL_FUNCTION if F_MIN in user_function else LEVEL_BUILTIN
+        if F_MAX not in light_cfg and function_limits.get(F_MAX) is not None:
+            if float(function_limits[F_MAX]) < high:
+                high = float(function_limits[F_MAX])
+                sources[F_MAX] = LEVEL_FUNCTION if F_MAX in user_function else LEVEL_BUILTIN
+        if low > high and F_MAX not in light_cfg:
+            high = low
+            sources[F_MAX] = function_level
+            notes.append(NOTE_FUNCTION_FLOOR)
+        values[F_MIN], values[F_MAX] = low, high
 
     if has_custom_settings(light_partial, light=True):
         level = LEVEL_LIGHT
-    elif function_cfg or (function_factor is not None and function_factor != DEFAULT_FACTOR):
+    elif function:
         level = LEVEL_FUNCTION
     elif room_cfg:
         level = LEVEL_ROOM
@@ -327,15 +696,44 @@ def resolve_profile(
     except CurveError:
         curve = BrightnessCurve.default()
     calibration_factor = light_partial.get(F_CALIBRATION_FACTOR)
+    sensitivity = values[F_DAYLIGHT_SENSITIVITY]
     return EffectiveProfile(
         values=values,
         sources=sources,
         level=level,
         area_id=area_id,
-        factor=max(0.0, factor),
+        factor=max(0.0, float(values[F_FACTOR])),
         curve=curve,
         function=function,
         calibration_factor=(
             DEFAULT_FACTOR if calibration_factor is None else max(0.01, float(calibration_factor))
         ),
+        room=RoomExposure.from_config(
+            values[F_WINDOWS],
+            values[F_ORIENTATION],
+            values[F_EXPOSURE],
+            None if sensitivity is None else float(sensitivity) / 100,
+        ),
+        notes=notes,
     )
+
+
+def profile_layers(config: dict[str, Any], entity_id: str, area_id: str | None) -> dict[str, Any]:
+    """What each level contributes to a light (transparency / diagnostics)."""
+    light_partial = (config.get(C_LIGHTS) or {}).get(entity_id) or {}
+    function = light_partial.get(F_FUNCTION) or None
+    function = LEGACY_FUNCTIONS.get(function, function) if function else None
+    return {
+        LEVEL_GLOBAL: overrides(config.get(C_GLOBAL)),
+        LEVEL_ROOM: {"area_id": area_id, **overrides((config.get(C_ROOMS) or {}).get(area_id))}
+        if area_id
+        else None,
+        LEVEL_FUNCTION: {
+            "name": function,
+            "builtin": FUNCTION_DEFAULTS.get(function, {}),
+            "custom": overrides((config.get(C_FUNCTIONS) or {}).get(function)),
+        }
+        if function
+        else None,
+        LEVEL_LIGHT: overrides(light_partial),
+    }

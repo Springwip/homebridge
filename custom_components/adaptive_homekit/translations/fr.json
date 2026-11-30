@@ -83,23 +83,23 @@
       },
       "adaptive_brightness": {
         "title": "Adaptive Brightness",
-        "description": "Luminosité automatique des éclairages selon l'heure, avec des profils par pièce (zones de Home Assistant) et par ampoule.",
+        "description": "Luminosité automatique des éclairages selon la position réelle du soleil, avec des profils par pièce (zones de Home Assistant), par fonction et par ampoule.",
         "menu_options": {
           "ab_overview": "Vue générale",
-          "ab_global": "Profil global et moteur",
-          "ab_curve": "Courbe globale",
+          "ab_global": "Profil global, soleil et moteur",
+          "ab_curve": "Courbe horaire (secours / mode horaire)",
           "ab_rooms": "Pièces",
           "ab_lights": "Ampoules individuelles",
-          "ab_functions": "Fonctions (plafonnier, lampe de lecture…)"
+          "ab_functions": "Fonctions (principal, ambiance, lecture…)"
         }
       },
       "ab_overview": {
         "title": "Adaptive Brightness — vue générale",
-        "description": "**Adaptive Brightness :** {status} — moteur {engine}\n**Ampoules compatibles :** {compatible} · **contrôlées :** {controlled} · **suspendues :** {suspended}\n\nCourbe globale (orange : maintenant) :\n\n{chart}\n\n{lights}"
+        "description": "**Adaptive Brightness :** {status} — moteur {engine}\n**Ampoules compatibles :** {compatible} · **contrôlées :** {controlled} · **suspendues :** {suspended}\n{sun}\n\nProfil global aujourd'hui :\n\n{chart}\n\n{lights}"
       },
       "ab_global": {
         "title": "Profil global",
-        "description": "Réglages par défaut de toutes les ampoules. Les pièces et ampoules n'enregistrent que ce qu'elles modifient : changer ces valeurs n'écrase jamais leurs personnalisations.",
+        "description": "{sun}\n\nRéglages par défaut de toutes les ampoules. Les pièces, fonctions et ampoules n'enregistrent que ce qu'elles modifient : changer ces valeurs n'écrase jamais leurs personnalisations.\n\nEn journée, le niveau passe progressivement du niveau du soir au niveau de jour à mesure que le soleil monte (dès le crépuscule civil, −6°) ; autour des heures de nuit il rejoint le niveau de nuit.",
         "data": {
           "enabled": "Adaptive Brightness activé (interrupteur général)",
           "on_turn_on": "Luminosité à l'allumage",
@@ -115,17 +115,31 @@
           "resume_on_turn_on": "Reprendre au prochain allumage",
           "automations": "Luminosité fixée par une automatisation, un script ou une scène",
           "calibration": "Calibration en lumens",
-          "reference_lumens": "Flux de référence (100 % de la courbe)"
+          "reference_lumens": "Flux de référence (100 % de la courbe)",
+          "mode": "Source de la luminosité",
+          "sun_source": "Source des données solaires",
+          "evening_brightness": "Niveau du soir (soleil couché)",
+          "day_brightness": "Niveau de jour (plein jour)",
+          "night_brightness": "Niveau de nuit",
+          "night_start": "Début de la nuit",
+          "night_end": "Fin de la nuit",
+          "night_ramp": "Transition de nuit (progressive, avant / après)",
+          "daylight_sensitivity": "Sensibilité à la lumière naturelle",
+          "full_daylight_elevation": "Élévation du soleil pour le plein jour"
         },
         "data_description": {
           "min_brightness": "Préférence du profil, pas une limite matérielle. Adaptive Brightness n'éteint jamais une ampoule.",
           "suspend_minutes": "0 désactive la suspension (déconseillé).",
-          "calibration": "La courbe est lue comme une part du flux de référence puis convertie pour chaque ampoule d'après ses lumens documentés (approximation : gradation linéaire). Les ampoules sans donnée de lumens ne sont pas calibrées."
+          "calibration": "La courbe est lue comme une part du flux de référence puis convertie pour chaque ampoule d'après ses lumens documentés (approximation : gradation linéaire). Les ampoules sans donnée de lumens ne sont pas calibrées.",
+          "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
+          "night_ramp": "Minutes pendant lesquelles l'éclairage rejoint le niveau de nuit avant le début de la nuit, et en revient après sa fin.",
+          "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée).",
+          "full_daylight_elevation": "Au-dessus de cette élévation la lumière du jour compte pleinement. Le soleil d'hiver reste bas : les journées d'hiver gardent plus de lumière."
         }
       },
       "ab_curve": {
-        "title": "Courbe de luminosité globale",
-        "description": "{chart}\n\nUn point par ligne : `HH:MM luminosité` (1–100 %). Interpolation linéaire, y compris au passage de minuit, selon l'heure locale de Home Assistant. Cochez *Aperçu* pour voir une modification avant de l'enregistrer.\n\n{error}",
+        "title": "Courbe horaire",
+        "description": "{chart}\n\nUtilisée par les niveaux en mode *courbe horaire*, et automatiquement si les données solaires sont indisponibles.\n\nUn point par ligne : `HH:MM luminosité` (1–100 %). Interpolation linéaire, y compris au passage de minuit, selon l'heure locale de Home Assistant. Cochez *Aperçu* pour voir une modification avant de l'enregistrer.\n\n{error}",
         "data": {
           "points": "Points de la courbe",
           "preview": "Aperçu seulement (ne pas enregistrer)",
@@ -141,7 +155,7 @@
       },
       "ab_room": {
         "title": "Pièce : {room}",
-        "description": "Courbe utilisée : {curve_source}\n\n{chart}\n\n{suggestion}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent.\n\n{error}",
+        "description": "{sun}\n**Maintenant :** {target}\n\n{chart}\n\n{suggestion}\n\nFenêtres, orientation et exposition sont facultatives : elles affinent l'estimation de lumière naturelle (d'après la position du soleil — pas une mesure de la pièce). Les champs vides et « hériter » utilisent la valeur globale.\n\nCourbe horaire utilisée ({curve_source}) :\n\n{curve_chart}\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness pour ce niveau",
           "on_turn_on": "Luminosité à l'allumage",
@@ -156,7 +170,24 @@
           "preview": "Aperçu seulement (ne pas enregistrer)",
           "reset": "Rétablir l'héritage (supprimer ces réglages)",
           "calibration": "Calibration en lumens",
-          "reference_lumens": "Flux de référence"
+          "reference_lumens": "Flux de référence",
+          "mode": "Source de la luminosité",
+          "windows": "Pièce avec fenêtres",
+          "orientation": "Orientation des fenêtres",
+          "exposure": "Exposition solaire",
+          "evening_brightness": "Niveau du soir (soleil couché)",
+          "day_brightness": "Niveau de jour (plein jour)",
+          "night_brightness": "Niveau de nuit",
+          "night_start": "Début de la nuit",
+          "night_end": "Fin de la nuit",
+          "night_ramp": "Transition de nuit (progressive, avant / après)",
+          "daylight_sensitivity": "Sensibilité à la lumière naturelle"
+        },
+        "data_description": {
+          "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
+          "orientation": "Facultatif. Combinée à l'azimut du soleil pour estimer l'ensoleillement direct des fenêtres (estimation, pas une mesure).",
+          "night_ramp": "Minutes pendant lesquelles l'éclairage rejoint le niveau de nuit avant le début de la nuit, et en revient après sa fin.",
+          "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée)."
         }
       },
       "ab_lights": {
@@ -168,7 +199,7 @@
       },
       "ab_light": {
         "title": "{light}",
-        "description": "**Profil utilisé :** {level} · **pièce :** {room} · **réglages individuels :** {custom}\n**Maintenant :** {target}\nCourbe utilisée : {curve_source}\n\n{chart}\n\nLe facteur multiplie la valeur de la courbe (ex. 0,5 pour un ruban LED, 1,25 pour une lampe de lecture) ; le résultat est ensuite limité au minimum/maximum. Les champs vides et « hériter » utilisent la valeur du niveau parent.\n\n{error}",
+        "description": "**Profil utilisé :** {level} · **fonction :** {function} · **pièce :** {room} · **réglages individuels :** {custom}\n{sun}\n**Maintenant :** {target}\n\n{chart}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent (fonction, pièce, global).\n\nCourbe horaire ({curve_source}) :\n\n{curve_chart}\n\n{error}",
         "data": {
           "enabled": "Adaptive Brightness pour ce niveau",
           "on_turn_on": "Luminosité à l'allumage",
@@ -187,19 +218,29 @@
           "function": "Fonction",
           "calibration_factor": "Facteur de calibration (rendu perçu / documenté)",
           "calibration": "Calibration en lumens",
-          "reference_lumens": "Flux de référence"
+          "reference_lumens": "Flux de référence",
+          "mode": "Source de la luminosité",
+          "night_behaviour": "Comportement nocturne",
+          "solar_response": "Sensibilité solaire",
+          "evening_brightness": "Niveau du soir (soleil couché)",
+          "day_brightness": "Niveau de jour (plein jour)",
+          "night_brightness": "Niveau de nuit"
+        },
+        "data_description": {
+          "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
+          "solar_response": "Dans quelle mesure ce type d'éclairage réagit à la lumière du jour (100 % : totalement, 0 % : pas du tout)."
         }
       },
       "ab_functions": {
         "title": "Fonctions",
-        "description": "Profils selon la fonction de l'éclairage. Une ampoule utilise : ses réglages > sa fonction > sa pièce > le global.\n\n{functions}",
+        "description": "Profils selon la fonction de l'éclairage, indépendants de la pièce et du fabricant. La pièce fixe l'ambiance (niveaux, heures de nuit, lumière naturelle) ; la fonction l'adapte à l'usage de l'éclairage ; les réglages propres d'une ampoule ont le dernier mot.\n\n{functions}",
         "data": {
           "function_profile": "Fonction à configurer"
         }
       },
       "ab_function": {
         "title": "Fonction : {function}",
-        "description": "Le facteur multiplie la valeur de la courbe pour toutes les ampoules de cette fonction (le facteur propre d'une ampoule le remplace). Les champs vides et « hériter » utilisent la valeur de la pièce / du global.",
+        "description": "{builtin}\n\nUne fonction module les niveaux de la pièce sans les remplacer : le facteur les ajuste, son minimum est un plancher qui l'emporte sur le maximum de la pièce (lecture, travail), son maximum est un plafond (décoratif, ambiance). Les champs vides et « hériter » utilisent les valeurs intégrées ci-dessus.",
         "data": {
           "factor": "Facteur de luminosité",
           "enabled": "Adaptive Brightness",
@@ -212,7 +253,14 @@
           "turn_on_transition": "Transition à l'allumage",
           "suspend_minutes": "Suspension après une modification manuelle",
           "reference_lumens": "Flux de référence",
-          "reset": "Rétablir l'héritage (supprimer ces réglages)"
+          "reset": "Rétablir l'héritage (supprimer ces réglages)",
+          "mode": "Source de la luminosité",
+          "night_behaviour": "Comportement nocturne",
+          "solar_response": "Sensibilité solaire"
+        },
+        "data_description": {
+          "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
+          "solar_response": "Dans quelle mesure ce type d'éclairage réagit à la lumière du jour (100 % : totalement, 0 % : pas du tout)."
         }
       },
       "devices": {
@@ -411,11 +459,57 @@
     "function": {
       "options": {
         "none": "Aucune",
-        "ceiling": "Plafonnier",
-        "ambient": "Lampe d'ambiance",
-        "reading": "Lampe de lecture",
-        "led_strip": "Ruban LED",
-        "indirect": "Éclairage indirect"
+        "main": "Éclairage principal",
+        "ambient": "Éclairage d'ambiance",
+        "decorative": "Éclairage décoratif",
+        "indirect": "Éclairage indirect",
+        "functional": "Éclairage fonctionnel",
+        "reading": "Éclairage de lecture",
+        "circulation": "Éclairage de circulation (couloir, escalier)",
+        "work": "Éclairage de travail"
+      }
+    },
+    "mode": {
+      "options": {
+        "inherit": "Hériter",
+        "solar": "Solaire (position du soleil)",
+        "curve": "Courbe horaire"
+      }
+    },
+    "sun_source": {
+      "options": {
+        "auto": "Intégration Soleil, sinon calcul depuis la position de Home Assistant",
+        "sun_entity": "Intégration Soleil uniquement (courbe horaire si indisponible)",
+        "computed": "Calcul depuis la position de Home Assistant"
+      }
+    },
+    "night_behaviour": {
+      "options": {
+        "inherit": "Hériter",
+        "follow": "Baisser avec la pièce",
+        "keep": "Garder le niveau du soir",
+        "minimum": "Descendre au minimum"
+      }
+    },
+    "exposure": {
+      "options": {
+        "inherit": "Hériter",
+        "shaded": "Ombragée (arbres, bâtiments, stores)",
+        "normal": "Normale",
+        "sunny": "Très ensoleillée"
+      }
+    },
+    "orientation": {
+      "options": {
+        "unknown": "Inconnue / non utilisée",
+        "n": "Nord",
+        "ne": "Nord-est",
+        "e": "Est",
+        "se": "Sud-est",
+        "s": "Sud",
+        "sw": "Sud-ouest",
+        "w": "Ouest",
+        "nw": "Nord-ouest"
       }
     }
   }

@@ -57,8 +57,8 @@ class CurvePoint:
 
 
 def parse_time(value: str) -> int:
-    """'07:30' / '7h30' -> minutes since midnight."""
-    match = re.fullmatch(r"\s*(\d{1,2})[:h](\d{2})\s*", str(value))
+    """'07:30' / '7h30' / '07:30:00' -> minutes since midnight."""
+    match = re.fullmatch(r"\s*(\d{1,2})[:h](\d{2})(?::\d{2})?\s*", str(value))
     if not match:
         raise CurveError(f"Invalid time {value!r} (expected HH:MM)")
     hours, minutes = int(match.group(1)), int(match.group(2))

@@ -106,8 +106,9 @@ our updates that then changes the colour is a manual change.
             │                          bridge.light_area()  (manual > entity > device)
             ▼                                       │
  brightness_profiles.resolve_profile() ◄────────────┘
-   light > room > global > defaults  ──►  EffectiveProfile.target(local time)
-            │                              curve → × factor → [min,max] → [1,100]
+   light > function > room > global  ──►  EffectiveProfile.target(Conditions)
+            │                              solar base | curve → × factor → limits → [1,100]
+            │                              (Conditions: local time + sun, see §9)
             ▼
  adaptive_brightness.LightBrightnessController   (one per light, owned by its accessory)
    turn on / continuous / suspension / classification of changes
@@ -143,7 +144,7 @@ our updates that then changes the colour is a manual change.
 * **Live configuration.** When only Adaptive Brightness options change, they are applied without
   reloading the entry, so the HomeKit server is not restarted.
 * **Migration.** Config entry 1.1 → 1.2 adds the Adaptive Brightness section (disabled) and keeps
-  every existing option.
+  every existing option. 1.2 → 1.3 (0.8) prepares the solar engine (§9).
 
 ## 7. Device Intelligence
 
@@ -223,4 +224,77 @@ our updates that then changes the colour is a manual change.
 * **Synchronisation.** The accessory records its last command and last error (without the
   entity id). `sync_state()` is derived from the controller and the light state, with no
   extra polling.
+
+## 9. Solar Adaptive Brightness (0.8)
+
+### Analysis of the previous engine
+
+* **Fixed-time computations.** Before 0.8, the base value came from exactly one place:
+  `EffectiveProfile.target(local_time)` → `BrightnessCurve.value_at()`, a 24 h curve in wall-clock
+  time. Its callers (turn on, continuous tick, entity status, room status, configuration screens)
+  all passed `dt_util.now()`. Nothing knew about the sun, the season or daylight.
+* **Reused as is.** The controller (turn on, continuous mode, transitions, threshold, step
+  limiting, suspension, classification of manual changes), the single command channel shared with
+  Adaptive Lighting, the curve (now the curve mode and the fallback), the calibration and the
+  hardware limits.
+* **Conflicts found.**
+  1. Functions sat *above* rooms in a single per-field chain, so any value a function defined
+     (e.g. a minimum) silently replaced the room's: a function could not have its own needs
+     without overwriting the room's.
+  2. Functions had no built-in behaviour, only user overrides.
+  3. A solar layer added on top of the curve would have applied limits and factors twice.
+
+### Architecture
+
+```
+ sun.sun (Sun integration) ─┐                      HA location (lat/lon/elevation)
+                            ├─ sun_provider.SunProvider ─┘   astral (local computation)
+ sun_source: auto / sun_entity / computed      │
+                                               ▼
+                        Conditions(local time, SunPosition | None)
+                                               │
+ config ─► brightness_profiles.resolve_profile() ─► EffectiveProfile.target(Conditions)
+             engine fields:   light > function > builtin > room > global
+             ambience:        light > room > global        (the room's needs)
+             environment:     room > global                (windows, orientation…)
+             behaviour:       light > function > builtin   (factor, solar response, night)
+             limits:          room ∩ function, function floor wins, light replaces
+                                               │
+   1 base:  solar — evening + (day − evening) × daylight, blended to night by the clock
+            curve — hourly curve (curve mode, or sun unavailable: fallback)
+   2 × factor   3 limits   4 calibration (lumens, confidence reported)   5 device [min, 100]
+```
+
+* **One place.** `brightness_profiles.py` resolves profiles and computes the target; nothing
+  else does arithmetic on brightness. Each factor and limit is applied once, and the
+  `BrightnessTarget` keeps every step (`as_dict()` → `computation` attribute, diagnostics, UI).
+* **Pure and testable.** `solar.py` (sun position and events through `astral`, daylight estimate,
+  room exposure) and `brightness_profiles.py` have no Home Assistant import. `sun_provider.py` is
+  the only adapter.
+* **Elevation, not events.** Daylight is `smoothstep((elevation + 6) / (full + 6))`, from civil
+  twilight (−6°) to the full-daylight elevation (30°, configurable). Sunrise and sunset are not
+  switching points. Seasons follow from the elevation. Polar day and night only lose the
+  events, never the computation.
+* **Night by the clock.** People sleep by the clock, not by the sun: the night weight uses
+  wall-clock hours with a smoothstep ramp. In winter the evening level therefore starts at dusk
+  (≈ 17:30) and the night level at bedtime, not at sunset.
+* **Rooms.** Orientation uses the azimuth: factor `0.6 + 0.4 × facing × exposure` when the sun is
+  up, 1 when the orientation is unknown. No windows: no daylight. This is an estimate that is
+  documented as such, never a lux value. `DaylightEstimate(source="sun")` is the interface a
+  future lux sensor will implement (`source="lux"`).
+* **Functions.** Eight built-in functions (`FUNCTION_DEFAULTS`) act through factor, floor / cap,
+  solar response and night behaviour (`follow`, `keep`, `minimum`). They never set the room's
+  levels, so the main and the ambient light of a room share the room's needs and differ only by
+  their use.
+* **Hardware.** Calibration (opt-in) converts the level into a share of a reference flux from
+  documented lumens. The lumen confidence (user, reported, official, retailer, community, estimated…) is reported
+  with the result. Hardware never changes preferences; only the device's documented minimum
+  limits the final value.
+* **Sun data.** The Sun integration is read first (`after_dependencies: sun`). Otherwise the
+  position is computed from the same coordinates, which is also used for the day charts, since
+  `sun.sun` only knows the present. Diagnostics contain the elevation and phase only, never
+  coordinates or event times.
+* **Migration 1.2 → 1.3.** `ceiling` → `main`, `led_strip` → `decorative`. The global level
+  becomes solar (its curve is the fallback). Rooms, functions and lights with their own curve keep
+  it in curve mode, since that choice was explicit.
 

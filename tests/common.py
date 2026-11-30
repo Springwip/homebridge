@@ -150,6 +150,8 @@ async def setup_bridge(
     entry = MockConfigEntry(
         domain=DOMAIN,
         entry_id=entry_id,
+        version=1,
+        minor_version=3,
         title="Test bridge",
         data={CONF_BRIDGE_NAME: "Test bridge", CONF_PORT: 21099},
         options={

@@ -17,8 +17,10 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
   Yeelight `color4`, LIFX product names shared by several bulbs): the model must then be chosen
   manually. The library contains no product images (none could be sourced reliably), so the
   image area is usually empty.
-* **Adaptive Brightness**: brightness that follows a 24 h curve, with profiles per room (Home
-  Assistant areas) and per light. Independent from Adaptive Lighting, and coordinated with it.
+* **Adaptive Brightness**: brightness that follows the real position of the sun (seasons,
+  twilight, night hours), with profiles per room (Home Assistant areas, optional window
+  orientation), per function (main, ambient, reading…) and per light; hourly curves as an
+  option and as a fallback. Independent from Adaptive Lighting, and coordinated with it.
 * **Device Intelligence**: lights are identified from Home Assistant's registries (manufacturer,
   model, model ID, firmware, integration). Their documented characteristics (lumens, watts,
   colour temperature range, LED type…) come from a local, sourced model library. The brightness
@@ -142,8 +144,8 @@ Services: `adaptive_homekit.disable_adaptive_lighting` and `adaptive_homekit.res
 ## Adaptive Brightness
 
 Adaptive Lighting (Apple) manages the **colour temperature**. Adaptive Brightness (this
-integration) manages the **brightness** according to the time of day. Each can be enabled
-without the other.
+integration) manages the **brightness**, following the **real position of the sun** at your home,
+the room, the function of each light and its hardware. Each can be enabled without the other.
 
 It is **disabled after installing or upgrading**, so your lights never change brightness by
 surprise. To enable it, turn on the bridge's **Adaptive Brightness** switch or go to **Configure →
@@ -151,63 +153,127 @@ Adaptive Brightness → Global profile**.
 
 ### Modes
 
-* **Brightness on turn on**: when a light goes from off to on, it gets the brightness of the
-  curve for the current time. If it is turned on from HomeKit, this happens in the same command.
-* **Continuous adjustment**: while a light is on, its brightness follows the curve with long
+* **Brightness on turn on**: when a light goes from off to on, it gets the brightness computed
+  for the current sun position and its profile. If it is turned on from HomeKit, this happens in
+  the same command.
+* **Continuous adjustment**: while a light is on, its brightness follows the sun with long
   native transitions (5 minutes by default). A command is sent only when the difference
   reaches the threshold (2 % by default).
 
-The two modes can be used together or separately. Adaptive Brightness never turns a light
-off: the target is always at least 1 %.
+The two modes can be used together or separately, and both use the same engine. Adaptive
+Brightness never turns a light off: the target is always at least 1 %.
 
-### Curve
+### The sun
 
-The default curve is 00:00 5 %, 02:00 5 %, 05:00 10 %, 06:00 30 %, 08:00 75 %, 12:00 100 %,
-15:00 90 %, 17:00 70 %, 20:00 40 %, 22:00 20 % and 23:00 10 %.
+Sun data comes from Home Assistant, using the location configured in Home Assistant (no second
+location setting, nothing downloaded):
 
-* Between points, values are interpolated linearly, including between the last point of the day
-  and the first point of the next day.
-* Times use the local time zone of Home Assistant (wall-clock time). When the clocks go back,
-  the repeated hour gives the same values twice; when they go forward, the skipped hour is never
-  used.
-* To edit a curve, enter one `HH:MM brightness` per line. You can tick **Preview** to see the
-  chart before saving. The chart is shown in the configuration form, with an orange marker at
-  the current time.
+* **Sun integration first** (`sun.sun`: elevation, azimuth, rising), otherwise
+* **computed locally** from Home Assistant's coordinates (the same `astral` library the Sun
+  integration uses);
+* **hourly curve as fallback** when sun data is unavailable (for example with the source set to
+  *Sun integration only* and the integration removed). The trace says so.
 
-### Profiles: global → room → light
+The **elevation** of the sun is the central input. The level changes **progressively**, never at
+fixed sunrise / sunset events:
 
-| Level | Where | What it can set |
+| Sun | Effect |
+|---|---|
+| high (≥ 30° by default) | artificial light reduced to the **daytime level** (40 %) |
+| going down | brightness rises progressively |
+| sunset, civil twilight (down to −6°) | reaches the **evening level** (80 %) |
+| night hours (22:30 → 06:30 by default) | moves to the **night level** (10 %), gradually over 60 minutes |
+
+Seasons come from the sun itself: the winter noon sun stays low (about 18° in Paris), so winter
+days keep more artificial light than summer days, and short winter afternoons reach the evening
+level early. Night hours use the wall clock, so DST changes simply follow the clock; polar day
+and night work too, since only the elevation is used.
+
+The daylight estimate is **only an estimate** from the sun's position: it does not know about
+clouds, curtains or neighbouring buildings, and it is never presented as a lux value. The engine
+is designed so that an ambient light sensor (lux) can provide the same input later.
+
+### Rooms: orientation and exposure (optional)
+
+For each room (Home Assistant area) you can set:
+
+* whether it has **windows** (without, daylight is ignored),
+* the **orientation** of the windows (N, NE, E, …): combined with the sun's **azimuth**, a room
+  facing the sun gets the full daylight effect, a room on the other side gets the diffuse share
+  (60 %),
+* its **exposure** (shaded, normal, very sunny), its **sensitivity to daylight** (0–100 %),
+* its own levels (evening, day, night), night hours, limits and hourly curve.
+
+### Functions
+
+Each light can have a **function**, independent of the room and of the manufacturer. A function
+**modulates the room's levels without replacing them**:
+
+| Function | Factor | Limits | Solar sensitivity | At night |
+|---|---|---|---|---|
+| Main lighting | ×1.0 | 1–100 % | 100 % | dims with the room |
+| Ambient lighting | ×0.7 | 1–70 % | 80 % | dims with the room |
+| Decorative lighting | ×0.4 | 1–35 % | 30 % | dims with the room |
+| Indirect lighting | ×0.8 | 1–80 % | 80 % | dims with the room |
+| Functional lighting | ×1.0 | 40–100 % | 50 % | dims, but not below 40 % |
+| Reading light | ×1.0 | 60–100 % | 30 % | keeps the evening level |
+| Circulation lighting | ×0.8 | 1–80 % | 100 % | dims with the room (quick turn on) |
+| Work lighting | ×1.0 | 60–100 % | 40 % | keeps the evening level |
+
+These are starting points, not measurements: every value can be changed in **Functions**.
+A function's minimum is a floor that wins over the room's maximum, so a reading lamp stays
+readable in a dim bedroom. Its maximum is a cap, so a decorative light stays discreet. The
+room's levels, night hours and daylight remain the room's.
+
+### Profiles: global → room → function → light
+
+| Level | Where | What it sets |
 |---|---|---|
-| Global | Configure → Adaptive Brightness → Global profile / Global curve | everything, plus the engine settings (interval, threshold, maximum step per evaluation, automation handling) |
-| Room | … → Rooms | its own curve, minimum and maximum, modes, transitions, suspension duration |
-| Light | … → Individual lights | the same as a room, plus a **brightness factor**, a manual room assignment, or disabling Adaptive Brightness for that light |
+| Global | Configure → Adaptive Brightness → Global profile | solar or curve mode, sun source, evening / day / night levels, night hours, daylight sensitivity, modes, transitions, engine settings |
+| Room | … → Rooms | ambience (levels, night hours, limits), windows, orientation, exposure, mode, its own hourly curve |
+| Function | … → Functions | factor, limits (floor / cap), solar sensitivity, night behaviour, transitions |
+| Light | … → Individual lights | function, room, factor, any of the above for that light only, calibration factor |
 
-* The room form shows a **suggested night minimum** for the kind of room, recognised from its
-  name: bedroom 5 %, living room 25 %, entrance 35 %, hallway 25 %, dining room 40 %, kitchen
-  35 %, bathroom 20 %, office 30 %. It is a preference that you enter yourself if you want it;
-  it is never applied automatically.
 * **Rooms** are Home Assistant **areas**: the area of the light, otherwise the area of its device.
-  You can assign a different room manually per light. A light with no room uses the global
-  profile.
-* Each level stores **only what it changes**. Editing a parent therefore never overwrites a
-  child's customisations. **Restore inheritance** deletes the settings of a room or a light.
-* The overview, the room list and the light list show which level each light uses: **Global**,
-  **Room** or **Individual** (French: Global, Pièce, Individuel). The room list also shows each
-  room's limits and its curve. The lights' **Target brightness** sensors expose the
-  same information as attributes (`global` / `room` / `light`), plus the source of every setting.
+  You can assign a different room manually per light.
+* Each level stores **only what it changes**; editing a parent never overwrites a child.
+  **Restore inheritance** deletes the settings of a room, function or light.
+* The room form shows a **suggested night minimum** for the kind of room, recognised from its
+  name (bedroom 5 %, living room 25 %, …). It is never applied automatically.
 
 How the target is computed, in this order, applying each step once:
 
-1. value of the effective curve at the current local time;
-2. × the brightness factor (light, otherwise function; e.g. 0.5 for an LED strip, 1.25 for a
-   reading lamp);
-3. limited to the effective profile's minimum and maximum (preferences);
+1. **base level**: `evening + (day − evening) × daylight`, where `daylight` = room estimate (sun
+   elevation, orientation, sensitivity) × the function's solar sensitivity; blended towards the
+   night level over the night hours. In curve mode, or without sun data: the hourly curve;
+2. × the brightness factor (light, otherwise function);
+3. limited to the combined limits (room ∩ function, the function's floor winning);
 4. optional lumen calibration (see Device Intelligence);
 5. limited to what the device accepts: its documented minimum, 1–100 %.
 
-A factor above 1.0 makes a light brighter than its room, but never above the effective
-maximum. For example, with a living-room curve at 40 % and a room maximum of 45 %, a reading lamp
-with factor 1.25 gets 45 %, not 50 %. If it should go higher, give that lamp its own maximum.
+### Transparency
+
+* **Configure → Adaptive Brightness**: the overview, rooms and lights show the sun now (elevation,
+  phase, source, dawn / sunrise / sunset / dusk), a **chart of the target over today** with the
+  sun's elevation, and for each light the computation step by step, e.g. *sun 17.7° → daylight
+  0.73 × response 0.80 → awake level 57 % · night 0 % → base 57 % × factor 0.7 → limits 1–70 % →
+  40 %* (an ambient lamp in Paris at 13:00 on 21 December).
+* The **Target brightness** sensor of each light exposes the same trace as attributes
+  (`computation`: sun elevation and azimuth, daylight estimate, night weight, base, factor,
+  limits, final; `profiles`: what the global, room, function and light levels contribute;
+  `sources`: where every setting comes from). Room sensors expose the room's source, sun
+  elevation and daylight.
+
+### Hourly curve (fallback / curve mode)
+
+A level in **curve** mode uses a 24 h curve instead of the sun. The global curve is also the
+fallback when sun data is unavailable. Enter one `HH:MM brightness` per line; values are
+interpolated linearly in Home Assistant's local time, including across midnight. **Preview**
+shows the chart before saving.
+
+**Upgrading from 0.7:** the global level switches to the solar mode (your global curve becomes
+the fallback). Rooms, functions and lights that had their own curve keep it, in curve mode.
+Functions are renamed: *ceiling* → *main lighting*, *LED strip* → *decorative lighting*.
 
 ### Manual changes
 
@@ -322,12 +388,11 @@ For example, with a reference of 806 lm and a curve at 50 %:
   rating.
 - The estimated flux is shown as "≈ … lm (estimate)", never as a measurement.
 
-### Functions
+### Functions and hardware
 
-Configure → Adaptive Brightness → **Functions**: profiles for ceiling lights, ambient lamps,
-reading lamps, LED strips and indirect lighting (brightness factor, limits, transitions…). The
-order of precedence is **light > function > room > global**. A light's own factor replaces the
-function factor; it never multiplies it.
+See [Adaptive Brightness → Functions](#functions): main, ambient, decorative, indirect,
+functional, reading, circulation and work lighting. A light's own factor replaces the function
+factor; it never multiplies it.
 
 ## Hardware compatibility
 
@@ -428,7 +493,7 @@ Verified automatically (see `tests/`):
 | 95 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
 | **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 and 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
 | mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
-| Adaptive Brightness: 76 tests (curve, midnight, daylight saving time, profiles, rooms from areas and devices, manual association, factors, limits, both modes, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI); end to end on HA 2026.11.3 (turn on from HomeKit applies the curve) | ✅ |
+| Adaptive Brightness: 93 tests (solar engine: summer and winter, short and long days, sunrise, sunset, twilight, night hours, DST, polar night, elevations, room orientations and exposure, the eight functions, main and ambient lights in the same room, function floors vs room limits, Sun integration priority and fallback to the hourly curve, both modes, manual changes; hourly curve, midnight, profiles, rooms from areas and devices, factors, limits applied once, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI and charts); end to end on HA 2026.11.3 (turn on from HomeKit applies the target) | ✅ |
 
 **Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
 hub. That test requires Apple hardware, which was not available in the development environment.
@@ -462,10 +527,12 @@ Layout:
 custom_components/adaptive_homekit/
   adaptive_lighting.py  Adaptive Lighting protocol (independent of Home Assistant)
   brightness_curve.py   24 h brightness curve, interpolation (independent of Home Assistant)
-  brightness_profiles.py  global → room → light resolution, target computation
+  brightness_profiles.py  global → room → function → light resolution, solar target computation
   adaptive_brightness.py  per light Adaptive Brightness controller (modes, suspension)
   brightness_flow.py    Adaptive Brightness configuration screens
-  curve_svg.py          curve chart (SVG)
+  curve_svg.py          curve / day chart with the sun's elevation (SVG)
+  solar.py              sun position, events, daylight estimate (independent of Home Assistant)
+  sun_provider.py       sun data from Home Assistant (Sun integration / location)
   hardware.py           hardware values with source and confidence, merge rules
   catalog.py            model library and identification (exact / probable / ambiguous)
   device_library.py     identification from HA registries, local store, optional download

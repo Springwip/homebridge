@@ -6,6 +6,42 @@ Versions are numbered `x.y`:
 - `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## 0.8
+
+- **Solar Adaptive Brightness**: the engine follows the real position of the sun at home
+  instead of fixed hours alone.
+  - Sun data comes from Home Assistant's Sun integration first, otherwise it is computed locally
+    from Home Assistant's location (no second location setting, nothing downloaded).
+  - The **elevation** drives a progressive daylight estimate from civil twilight (−6°) to full
+    daylight (30°). High sun gives the daytime level; a setting sun raises the brightness; dusk
+    reaches the evening level; night hours bring the night level gradually.
+  - This handles seasons, short winter and long summer days, twilight, DST and polar day/night.
+  - Hourly curves remain available as a mode and as the automatic fallback when sun data is
+    unavailable.
+- **Rooms**: optional windows, orientation (with the sun's azimuth), exposure and daylight
+  sensitivity, and their own evening / day / night levels and night hours.
+- **Eight functional profiles**: main, ambient, decorative, indirect, functional, reading,
+  circulation and work.
+  - Each has built-in factor, limits, solar sensitivity, night behaviour and transitions, all
+    editable.
+  - Functions modulate the room's needs instead of overwriting them: the function's floor wins
+    over the room's maximum, its maximum is a cap.
+- Profile resolution and computation are centralised in one module. Factors and limits are
+  applied once, and every step is kept.
+- **Transparency**:
+  - the sun now (elevation, phase, source, today's events);
+  - a chart of the target over today with the sun's elevation;
+  - the computation step by step for each light;
+  - `computation` and `profiles` attributes on the target-brightness sensors;
+  - room source, sun elevation and daylight on the room sensors.
+- Lumen calibration reports the confidence of the lumen value used.
+- Both modes (turn on, continuous) use the new engine. Manual changes and suspensions are
+  unchanged. Apple Adaptive Lighting is unchanged.
+- **Migration** (configuration 1.3):
+  - `ceiling` → `main` and `led_strip` → `decorative`;
+  - the global level becomes solar, and its curve is kept as the fallback;
+  - rooms, functions and lights with their own curve keep it, in curve mode.
+
 ## 0.7
 
 - **Entity organisation** in four levels on Home Assistant devices, without changing the

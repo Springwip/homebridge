@@ -1,6 +1,9 @@
 {
   "domain": "adaptive_homekit",
   "name": "Adaptive HomeKit Bridge",
+  "after_dependencies": [
+    "sun"
+  ],
   "codeowners": [
     "@Springwip"
   ],
@@ -22,5 +25,5 @@
     "PyQRCode>=1.2.1",
     "base36>=0.1.1"
   ],
-  "version": "0.7"
+  "version": "0.8"
 }

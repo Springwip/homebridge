@@ -43,7 +43,13 @@ def ab(enabled: bool = True, rooms=None, lights=None, **global_settings) -> dict
     """Adaptive Brightness configuration for tests."""
     cfg = default_config()
     cfg["enabled"] = enabled
-    cfg["global"] = {"curve": EVENING, "interval": 60, "transition": 30, **global_settings}
+    cfg["global"] = {
+        "mode": "curve",  # these tests exercise the hourly curve; see test_solar_engine.py
+        "curve": EVENING,
+        "interval": 60,
+        "transition": 30,
+        **global_settings,
+    }
     cfg["rooms"] = rooms or {}
     cfg["lights"] = lights or {}
     return cfg
@@ -548,7 +554,7 @@ async def test_migration_from_previous_version(hass, lights) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 2
+    assert entry.minor_version == 3
     assert entry.options["adaptive_brightness"] == default_config()
     for key, value in old_options.items():
         assert entry.options[key] == value  # nothing lost

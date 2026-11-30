@@ -49,14 +49,18 @@ from .brightness_profiles import (
     E_THRESHOLD,
     F_CONTINUOUS,
     F_ENABLED,
+    F_MODE,
+    F_NIGHT_BEHAVIOUR,
     F_ON_TURN_ON,
     F_RESUME_ON_TURN_ON,
+    F_SOLAR_RESPONSE,
     F_SUSPEND_MINUTES,
     F_TRANSITION,
     F_TURN_ON_TRANSITION,
     BrightnessTarget,
     EffectiveProfile,
     HardwareLimits,
+    profile_layers,
 )
 from .device_library import get_library
 
@@ -174,10 +178,13 @@ class LightBrightnessController:
             return None, True
         return library.limits(self.entity_id), library.white_mode(self.entity_id)
 
-    def compute_target(self, now: datetime | None = None) -> BrightnessTarget:
-        """Target brightness for the current local time."""
+    def compute_target(
+        self, now: datetime | None = None, profile: EffectiveProfile | None = None
+    ) -> BrightnessTarget:
+        """Target brightness now (sun position, profile, hardware)."""
         hardware, white = self._hardware()
-        return self.profile.target(dt_util.as_local(now or dt_util.now()), hardware, white)
+        conditions = self.bridge.brightness_conditions(now)
+        return (profile or self.profile).target(conditions, hardware, white)
 
     def target_pct(self, now: datetime | None = None) -> int:
         """Final target brightness (%)."""
@@ -380,8 +387,7 @@ class LightBrightnessController:
         current = state_brightness_pct(state)
         if current is None:
             return  # off or unavailable: nothing to do
-        hardware, white = self._hardware()
-        target = profile.target(dt_util.as_local(dt_util.now()), hardware, white).final
+        target = self.compute_target(profile=profile).final
         if self.in_transition() and self.transition_target() == target and not force:
             return  # already fading there
         if abs(target - current) < self._threshold():
@@ -400,8 +406,7 @@ class LightBrightnessController:
     def status(self) -> dict[str, Any]:
         """State for entities / diagnostics."""
         profile = self.profile
-        hardware, white = self._hardware()
-        target = profile.target(dt_util.as_local(dt_util.now()), hardware, white)
+        target = self.compute_target(profile=profile)
         return {
             "active": self.active,
             "controlling": self.controlling,
@@ -417,7 +422,20 @@ class LightBrightnessController:
             "min_brightness": profile.min_brightness,
             "max_brightness": profile.max_brightness,
             "factor": profile.factor,
-            "curve_value": round(target.curve, 1),
+            "curve_value": round(target.base, 1),  # base value (name kept from 0.6)
+            "mode": profile[F_MODE],
+            "base_source": target.source,
+            "sun_elevation": target.sun.elevation if target.sun else None,
+            "sun_azimuth": target.sun.azimuth if target.sun else None,
+            "sun_source": target.sun.source if target.sun else None,
+            "daylight": round(target.daylight_effective, 3),
+            "night_weight": round(target.night_weight, 3),
+            "solar_response": profile[F_SOLAR_RESPONSE],
+            "night_behaviour": profile[F_NIGHT_BEHAVIOUR],
+            "computation": target.as_dict(),
+            "profiles": profile_layers(
+                self.bridge.brightness_config, self.entity_id, profile.area_id
+            ),
             "function": profile.function,
             "calibration": profile.values["calibration"],
             "calibrated": target.calibrated,

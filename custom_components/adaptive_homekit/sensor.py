@@ -148,7 +148,11 @@ class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Compatible / suspended lights."""
         controllers = _controllers(self.bridge)
+        sun = self.bridge.brightness_conditions().sun
         return {
+            "sun_elevation": sun.elevation if sun else None,
+            "sun_azimuth": sun.azimuth if sun else None,
+            "sun_source": sun.source if sun else "unavailable",
             "enabled": self.bridge.brightness_enabled,
             "compatible": len(controllers),
             "suspended": sorted(c.entity_id for c in controllers if c.active and c.suspended),
@@ -247,6 +251,10 @@ class RoomTargetSensor(_RoomEntity, SensorEntity):
             "min_brightness": status["min_brightness"],
             "max_brightness": status["max_brightness"],
             "adaptive_brightness_enabled": self.bridge.brightness_enabled,
+            "source": status["source"],
+            "sun_elevation": status["sun_elevation"],
+            "daylight": status["daylight"],
+            "night_weight": status["night_weight"],
         }
 
 
