@@ -85,8 +85,8 @@ our updates that then changes the colour is a manual change.
   survives renames) and iids are persisted per (service, characteristic). Adding capabilities
   never renumbers the rest; Apple Home keeps rooms, names and automations.
 * **Restarts**: the active curve is persisted and restored (when still valid); the HAP pairing
-  keys are in `.storage/adaptive_homekit.<entry>.hap.json`. Timers of restored lights are staggered
-  (0.5 s per light) so as not to flood a Hue bridge.
+  keys are in `.storage/adaptive_homekit.<entry>.hap.json`. Restored lights are started
+  progressively (groups every 0.5 s, over at most 15 s) so as not to flood a Hue bridge.
 * **Light not loaded at startup**: the accessory is built from cached capabilities, so it does not
   disappear from Apple Home; it is updated as soon as the entity shows up.
 * **Light unavailable**: no command is sent, AL keeps following the clock; on reconnection the
@@ -152,7 +152,8 @@ our updates that then changes the colour is a manual change.
 * **Live configuration.** When only Adaptive Brightness options change, they are applied without
   reloading the entry, so the HomeKit server is not restarted.
 * **Migration.** Config entry 1.1 → 1.2 adds the Adaptive Brightness section (disabled) and keeps
-  every existing option. 1.2 → 1.3 (0.8) prepares the solar engine (§9).
+  every existing option; 1.2 → 1.3 prepares the solar engine (§9); 1.3 → 1.4 groups the settings
+  of each light (§10).
 
 ## 7. Device Intelligence
 
@@ -213,12 +214,12 @@ our updates that then changes the colour is a manual change.
   that device nor adds our config entry to it, and it works with the per-config-entry device
   registry of Home Assistant 2026.10+.
 * **Bridge first.** The bridge device is created in `async_setup_entry` before the platforms, so
-  rooms and fallback light devices can reference it (`via_device_id` where available,
-  `via_device` on older versions).
-* **Stable ids.** Unique ids are `<entry_id>_<key>`. Keys of 0.6 are kept (`status`,
+  rooms and fallback light devices can reference it (`via_device_id`).
+* **Stable ids.** Unique ids are `<entry_id>_<key>` and never change. The first keys (`status`,
   `adaptive_count`, `brightness_controlled`, `adaptive_brightness`, `bridge_enabled`, `paired`,
-  `connected_controllers`, `reset_pairing`, `adaptive_<light>`, `brightness_<light>`), so the
-  entity registry keeps their entity ids. New keys: `brightness_suspended`,
+  `connected_controllers`, `reset_pairing`, `adaptive_<light>`, `brightness_<light>`) are kept
+  across upgrades, so the entity registry keeps their entity ids; the others are
+  `brightness_suspended`,
   `room_state_<area_id>`, `room_target_<area_id>`, `light_ab_<light>`, `suspended_<light>`,
   `model_<light>`, `sync_<light>`. Room keys use the area id, so renaming an area does not
   create new entities.
@@ -233,24 +234,7 @@ our updates that then changes the colour is a manual change.
   entity id). `sync_state()` is derived from the controller and the light state, with no
   extra polling.
 
-## 9. Solar Adaptive Brightness (0.8)
-
-### Analysis of the previous engine
-
-* **Fixed-time computations.** Before 0.8, the base value came from exactly one place:
-  `EffectiveProfile.target(local_time)` → `BrightnessCurve.value_at()`, a 24 h curve in wall-clock
-  time. Its callers (turn on, continuous tick, entity status, room status, configuration screens)
-  all passed `dt_util.now()`. Nothing knew about the sun, the season or daylight.
-* **Reused as is.** The controller (turn on, continuous mode, transitions, threshold, step
-  limiting, suspension, classification of manual changes), the single command channel shared with
-  Adaptive Lighting, the curve (now the curve mode and the fallback), the calibration and the
-  hardware limits.
-* **Conflicts found.**
-  1. Functions sat *above* rooms in a single per-field chain, so any value a function defined
-     (e.g. a minimum) silently replaced the room's: a function could not have its own needs
-     without overwriting the room's.
-  2. Functions had no built-in behaviour, only user overrides.
-  3. A solar layer added on top of the curve would have applied limits and factors twice.
+## 9. Solar Adaptive Brightness
 
 ### Architecture
 
@@ -306,11 +290,7 @@ our updates that then changes the colour is a manual change.
   becomes solar (its curve is the fallback). Rooms, functions and lights with their own curve keep
   it in curve mode, since that choice was explicit.
 
-## 10. Architecture after the 0.9 audit
-
-The 0.9 audit kept what worked (protocol, engines, profiles, entities) and
-removed duplicated mechanisms and the quadratic work per cycle. No behaviour
-changes except quieter logs.
+## 10. Modules, data flow and caches
 
 ### Modules and responsibilities
 
@@ -361,11 +341,10 @@ brightness fade resends the fade target with the time left.
 | hardware identification of each light (`device_library`) | decisions, catalogue refresh, registry update, change of the light's capability attributes |
 | current sun conditions (`sun_provider`) | 30 s, or a new `sun.sun` state |
 
-Measured on one Adaptive Brightness cycle with 50 lights (`tests/test_performance.py`):
-profile resolutions 34 200 → 50, entity state writes 350 → 100, CPU 1.8 s → 0.07 s. Each cycle
+Each profile is therefore resolved once per light, not once per computation. Each cycle
 refreshes only the entities whose value depends on the time (signal `tick`); a light's entities
-are refreshed once per event loop iteration. Measurements for 50 to 200 lights:
-[`PERFORMANCE.md`](PERFORMANCE.md).
+are refreshed once per event loop iteration, global and room entities once per second at most.
+Measurements for 50 to 200 lights: [`PERFORMANCE.md`](PERFORMANCE.md).
 
 ### Options (configuration 1.4)
 

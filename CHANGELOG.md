@@ -1,260 +1,244 @@
 # Changelog
 
-Versions are numbered `vX.y.z`:
+Versions are numbered `vX.y.z`. 1.0.0 is the first release validated on real Apple hardware; it
+consolidates everything developed in the 0.x series. The detailed history of the 0.x versions
+remains in Git (commits and the `v0.10.0` and `v0.11.0` tags).
 
-- `v0.y.z` (v0.1.0, v0.2.0, …): minor versions, before the first validated release;
-- `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
-  Adaptive Lighting in the Apple Home app on real Apple hardware.
+## [1.0.0] - first stable release
 
-## v1.0.0
+Adaptive HomeKit Bridge exposes Home Assistant lights to Apple Home as native HomeKit
+accessories, with Apple **Adaptive Lighting** (colour temperature), **Adaptive Brightness**
+(brightness following the sun, the room and the use of each light) and **Device Intelligence**
+(identification of the hardware and its documented characteristics).
 
-First release validated on real Apple hardware: Adaptive Lighting shown and followed in the Apple
-Home app (iPhone with a home hub), with Adaptive Brightness and Device Intelligence. Includes:
+Validated on real Apple hardware: the bridge added to Apple Home on an iPhone with a home hub, the
+Adaptive Lighting option shown in the lights' settings and followed through the day, together with
+Adaptive Brightness and Device Intelligence.
 
-- **Large installations (final audit).** Measured on 50, 100, 150 and 200 lights (two bridges
-  above 149, HomeKit's limit per bridge), in tests and on a real Home Assistant 2026.11.3; see
-  `docs/PERFORMANCE.md`.
-  - *Fixed: lights at the end of the list were never adjusted.* Each Adaptive Brightness cycle
-    cancelled the commands the previous one had not sent yet (one every 0.25 s): with a short
-    interval, only the first lights were ever served (40 per bridge with 10 s). Lights are now
-    queued once, served in order, and a new cycle never cancels the queue. A queue is served
-    within 8 s (small batches every 0.25 s, at most 20 commands a second per bridge), and only
-    lights away from their target are queued (no timer per light).
-  - *Fixed: commands piled up on slow lights.* A light that answers slowly (cloud, retries) no
-    longer receives a new automatic command before the last one completed; the update is
-    recomputed once it has. Commands from the Home app are never held back, and if a slow
-    automatic command finishes after one of them, the user's command is sent again: the user
-    always has the last word.
-  - *Fixed: blocking file write in the event loop.* When a light's capabilities changed, the
-    HomeKit configuration file was written in the event loop, once per light; it is now written
-    in the background, once for a burst of changes.
-  - *Fixed: HomeKit port already in use.* The listeners created before the failure stayed behind
-    and the bridge did not start until the next restart; nothing is left behind now and Home
-    Assistant retries the setup on its own.
-  - Each cycle refreshes only the entities whose value depends on the time (targets, sun,
-    synchronisation), and a light's entities are refreshed once per change: half the entity
-    writes of a cycle where nothing moves.
-- **Model library version 4: 172 models (100 added), 13 manufacturers.** New: Aqara (21),
-  Müller-Licht tint (13), Paulmann (12), Shelly (4); more Philips Hue (23), Nanoleaf (11), LIFX (6)
-  and TP-Link Tapo (10) models. Every value sourced with a quote; 9 requested references rejected
-  for lack of reliable data. Full list in `docs/CATALOG.md` (generated).
-- Manufacturer names reported as "LUMI" (Aqara) and "MLI" (tint) are recognised; names are
-  matched on whole words so that a short alias cannot match another brand.
-- Identifiers shared by several products are only used when all those products are in the
-  library (then the light is shown as ambiguous); otherwise the light stays not identified rather
-  than receiving another product's values.
-- **Suggested functions**: the light list suggests a function for each light without one, from
-  its name, its form in the model library (strip, neon, pendant, lamp…) or its room, with the
-  reason. Nothing is applied until you accept it; a function you chose is never questioned.
+### Features
 
-## v0.11.0
+**HomeKit bridge**
 
-- **Light groups** are identified from their members: a group of identical bulbs takes their
-  model ("4 × …", lumens per bulb); a group of different or unidentified lights says so.
-- Model library (version 3, 72 models): Govee H600D (GU10 bulb), H6072 (Lyra floor lamp), H61A2
-  (neon rope 5 m), Philips LivingColors Aura (LLC014), IKEA PILSKOTT pendant; H619A strip lumens
-  (130 lm/m × 5 m, marked as computed). Every value sourced, unpublished values left unknown.
-- **Library download fixed and visible**: the file is read completely (in pieces) instead of a
-  single network read; "Download now" stays on screen and shows the result, or the reason of a
-  failure, which is also logged as a warning (it was logged at info level, hidden by default).
+- A HomeKit bridge inside Home Assistant (HAP-python, the library of Home Assistant's built-in
+  HomeKit integration): no Node.js, no add-on, no cloud; HAP over the local network, advertised
+  with Home Assistant's own mDNS (zeroconf).
+- Any `light` entity becomes a HomeKit *Lightbulb* with the characteristics it supports: on/off,
+  brightness, colour temperature, hue and saturation.
+- Several bridges can run side by side, up to 149 lights each (HomeKit's limit), each on its own
+  port (default 21080, outside the range of the built-in bridge).
+- Pairing from a notification with the **QR code** and the setup code; the setup code is never
+  written to the logs or the console. A service and a button reset the pairing.
+- Stable accessory ids (aid) and characteristic ids (iid), persisted: renaming an entity, adding a
+  light or restarting never makes Apple Home see new devices, so rooms, names, scenes and
+  automations in Apple Home are kept.
+- Push only: driven by Home Assistant events, no polling.
+- Optional advertised IP address (Docker, several networks); lights also exposed by the built-in
+  HomeKit bridge are flagged.
 
-## v0.10.0
+**Apple Adaptive Lighting**
 
-- **License: GNU GPL version 3 or later** (`GPL-3.0-or-later`, see `LICENSE`). The Adaptive Lighting module
-  derived from HAP-NodeJS keeps its Apache-2.0 attribution (`NOTICE`, `LICENSES/Apache-2.0.txt`).
-- **Project icon**, shown by Home Assistant from the integration itself (`brand/`, no
-  submission to the brands repository needed); source in `docs/icon.svg`.
-- **Requires Home Assistant 2026.10 or newer** (and Python 3.14, like Home Assistant itself).
-  Check your version before updating; older versions are no longer supported.
-- Forms and service schemas use **probatio**, the validation library Home Assistant has used
-  since 2026.9, instead of voluptuous, which Home Assistant no longer uses itself.
-- Compatibility code for older Home Assistant versions removed; `compat.py` is replaced by
-  typed helpers in `helpers.py` (service targets, child devices).
-- New test: every configuration form (18 screens) is serialised exactly as the Home Assistant
-  frontend does.
-- Tested on Home Assistant 2026.10.4 (unit tests) and 2026.11.3 (real end-to-end test with a
-  HomeKit controller).
+- The *Adaptive Lighting* option appears in Apple Home for every light with brightness and colour
+  temperature, exactly like for a native bulb (a home hub is required: an Apple rule).
+- Protocol implemented from HAP-NodeJS (Homebridge) and verified **byte for byte** against it:
+  transition curves (TLV8 with lists), write responses, supported configuration, temperatures over
+  a full day for six brightness levels.
+- The temperature follows Apple's curve and the light's brightness (brighter is cooler), at the
+  update interval requested by the home hub; HomeKit notifications are throttled to the
+  requested threshold.
+- Applied as soon as a light turns on, in the same command when it is turned on from HomeKit; no
+  command while a light is off or when the change is below a threshold.
+- **Automatic deactivation on a manual colour change**, like a native bulb: from Apple Home or
+  Siri; from Home Assistant (UI, automations, scripts, scenes, voice assistants: any
+  `light.turn_on` carrying a colour, whatever its target: entity, device, area, floor, label,
+  group); from the manufacturer's app or a remote when the integration reports it (optional).
+  A brightness-only change keeps Adaptive Lighting and recomputes the temperature.
+- Schedules persisted and restored after a restart.
+- Per light: Adaptive Lighting on or off, warmest / coolest temperature, temperature offset, and
+  **RGB emulation** for lights without a white channel (the temperature is converted to
+  hue / saturation).
+- Service `adaptive_homekit.disable_adaptive_lighting`.
 
-## v0.9.0
+**Adaptive Brightness**
 
-Technical audit and refactor: same features, same entities and identifiers, lighter at runtime.
+- Brightness that follows the **real position of the sun** at home: the elevation drives a
+  progressive daylight estimate from civil twilight (−6°) to full daylight (30°, configurable).
+  A high sun gives the day level, a setting sun raises the brightness, dusk reaches the evening
+  level, and night hours (wall clock) bring the night level gradually. Seasons, short and long
+  days, twilight, daylight saving time and polar day / night follow from the computation.
+- Sun data from Home Assistant: the Sun integration first, otherwise computed locally from
+  Home Assistant's location (with the same `astral` library); nothing downloaded, no second
+  location setting. Hourly curves (24 h, linear interpolation, across midnight) as an alternative
+  mode and as the automatic fallback.
+- Two independent modes: **brightness on turn on** (in the same command when turned on from
+  HomeKit) and **continuous adjustment** with long native transitions, only when the difference
+  reaches a threshold; lights without native transitions move by limited steps.
+- **It never fights you**: a manual brightness change suspends the automatic control of that
+  light (2 h by default); it resumes at expiry, at the next turn on (option) or with
+  `adaptive_homekit.resume_adaptive_brightness`; `adaptive_homekit.suspend_adaptive_brightness`
+  suspends on demand. Changes are classified by origin: the integration's own commands are
+  ignored; Apple Home, Siri, HomeKit scenes and Home Assistant users suspend; automations and
+  scripts suspend or not (option); changes reported with no service call (wall dimmer,
+  manufacturer app) suspend (option). A brightness given together with a turn on is respected.
+- Works together with Adaptive Lighting: one command per adjustment (the brightness and the
+  colour temperature Apple's curve gives for it, with the same transition); a running fade is
+  never interrupted (temperature updates resend the brightness target with the time left); colour
+  changes do not suspend Adaptive Brightness and brightness changes do not turn Adaptive Lighting
+  off.
+- Disabled after installation, so that no light changes brightness by surprise; its settings
+  apply live, without restarting the HomeKit server.
 
-- **Performance**: profiles, rooms, hardware identification and sun conditions are cached
-  (invalidated on option or registry changes). A light's change refreshes its own entities, and
-  the global and room entities are refreshed once, coalesced. For one cycle with 50 lights:
-  34 200 → 50 profile resolutions, 350 → 100 entity writes, 1.8 s → 0.07 s CPU.
-- **One mechanism for both engines** (`interventions.py`): what was sent to each light and the
-  classification of every change (ours, or manual from HomeKit, a Home Assistant user, an
-  automation or outside) are shared by Adaptive Lighting and Adaptive Brightness.
-- **One section per light** in the options (configuration 1.4): the HomeKit / Adaptive Lighting
-  settings and the Adaptive Brightness settings of a light are stored together. Automatic
-  migration, nothing lost.
-- **Robustness**:
-  - a damaged storage file no longer stops the bridge (valid accessory ids are kept);
-  - lights on Home Assistant 2026.10 child devices are identified through their parent;
-  - service-target errors are no longer swallowed.
-- **Logs**:
-  - a failing light warns once, then reports its recovery;
-  - the HomeKit setup code is never logged or printed to the console.
-- **Quality**:
-  - mypy clean on Home Assistant 2026.2 and 2026.10, added to CI with `ruff format`;
-  - dead code removed;
-  - long functions split;
-  - Adaptive Brightness screens split into four modules.
-- New tests (278): scaling, caches, classification of changes, concurrent AL + AB commands,
-  failing lights, options layout and migration chain, damaged storage, child devices.
+**Entities, services and diagnostics**
 
-## v0.8.0
+- Entities on four levels of Home Assistant devices: **global** (bridge: status, counters,
+  master switches, pairing), **room** (one device per area with exposed lights: adaptive state
+  `active` / `partial` / `suspended` / `inactive`, target brightness), **individual** (on the
+  light's own device, which is not modified: Adaptive Lighting, Adaptive Brightness switch,
+  target brightness, manual suspension) and **diagnostic** (model, synchronisation with the last
+  command and error; disabled by default).
+- Names follow Home Assistant's convention (device + entity); brightness entities are not
+  created for on/off lights.
+- The target-brightness sensors expose the whole computation (`computation`, `profiles`,
+  `sources`, hardware).
+- Services: `disable_adaptive_lighting`, `resume_adaptive_brightness`,
+  `suspend_adaptive_brightness`, `reset_pairing`.
+- Diagnostics download without keys, setup code, serial numbers or coordinates.
 
-- **Solar Adaptive Brightness**: the engine follows the real position of the sun at home
-  instead of fixed hours alone.
-  - Sun data comes from Home Assistant's Sun integration first, otherwise it is computed locally
-    from Home Assistant's location (no second location setting, nothing downloaded).
-  - The **elevation** drives a progressive daylight estimate from civil twilight (−6°) to full
-    daylight (30°). High sun gives the daytime level; a setting sun raises the brightness; dusk
-    reaches the evening level; night hours bring the night level gradually.
-  - This handles seasons, short winter and long summer days, twilight, DST and polar day/night.
-  - Hourly curves remain available as a mode and as the automatic fallback when sun data is
-    unavailable.
-- **Rooms**: optional windows, orientation (with the sun's azimuth), exposure and daylight
-  sensitivity, and their own evening / day / night levels and night hours.
-- **Eight functional profiles**: main, ambient, decorative, indirect, functional, reading,
-  circulation and work.
-  - Each has built-in factor, limits, solar sensitivity, night behaviour and transitions, all
-    editable.
-  - Functions modulate the room's needs instead of overwriting them: the function's floor wins
-    over the room's maximum, its maximum is a cap.
-- Profile resolution and computation are centralised in one module. Factors and limits are
-  applied once, and every step is kept.
-- **Transparency**:
-  - the sun now (elevation, phase, source, today's events);
-  - a chart of the target over today with the sun's elevation;
-  - the computation step by step for each light;
-  - `computation` and `profiles` attributes on the target-brightness sensors;
-  - room source, sun elevation and daylight on the room sensors.
-- Lumen calibration reports the confidence of the lumen value used.
-- Both modes (turn on, continuous) use the new engine. Manual changes and suspensions are
-  unchanged. Apple Adaptive Lighting is unchanged.
-- **Migration** (configuration 1.3):
-  - `ceiling` → `main` and `led_strip` → `decorative`;
-  - the global level becomes solar, and its curve is kept as the fallback;
-  - rooms, functions and lights with their own curve keep it, in curve mode.
+**Configuration screens** (English and French, following Home Assistant's language)
 
-## v0.7.0
+- Setup: bridge name, port, lights. Options: status and compatibility of every light, choice of
+  lights, per-light HomeKit settings, bridge settings.
+- Adaptive Brightness: an overview with the sun now (elevation, phase, source, dawn / sunrise /
+  sunset / dusk) and a **chart of the target over today** with the sun's elevation; global
+  profile, rooms, functions and individual lights, each with the computation step by step;
+  hourly curves edited as text with a chart preview.
+- Device Intelligence: every light with what Home Assistant reports and its documented
+  characteristics, each value with its source and confidence.
 
-- **Entity organisation** in four levels on Home Assistant devices, without changing the
-  Adaptive Lighting / Adaptive Brightness engines:
-  - **global** (bridge device): status, counters, master switches;
-  - **room**: one device per Home Assistant area with exposed lights, placed in that area, with
-    its adaptive state (`active` / `partial` / `suspended` / `inactive`) and target brightness;
-  - **individual**: each light's entities now live on the light's own device (Hue, ZHA, Govee…,
-    not modified); a light without a device gets a small one of its own;
-  - **diagnostic**: model and synchronisation (last command, last error), disabled by default.
-- Friendly names follow Home Assistant's convention (*device + entity*), with no light name
-  repeated: "Test bridge Sofa target brightness" becomes "Sofa bulb Target brightness".
-- New: per-light Adaptive Brightness switch, manual suspension sensor, suspended-lights counter,
-  room state and target, model and synchronisation diagnostics.
-- No duplicates: brightness-only entities are not created for on/off lights.
-- The bridge device is registered first; rooms and stand-alone lights are linked to it
-  (`via_device_id` on Home Assistant 2026.10+, no deprecation warning).
-- **Compatibility:** every entity that existed in v0.6.0 keeps its unique id, hence its entity id,
-  history, statistics and automations. Nothing to migrate. Attributes are unchanged.
+### Hardware intelligence (Device Intelligence)
 
-| Level | v0.6.0 (entity id kept on upgrade) | v0.7.0 friendly name | Device in v0.7.0 | Visibility |
-|---|---|---|---|---|
-| Global | `sensor.<bridge>_status` | Status | bridge | visible |
-| Global | `sensor.<bridge>_lights_with_adaptive_lighting` | Adaptive Lighting - active lights | bridge | visible |
-| Global | `sensor.<bridge>_lights_under_adaptive_brightness` | Adaptive Brightness - active lights | bridge | visible |
-| Global | — (new) | Adaptive Brightness - suspended lights | bridge | visible |
-| Global | `switch.<bridge>_adaptive_brightness` | Adaptive Brightness | bridge | visible |
-| Global | `switch.<bridge>_bridge` | HomeKit bridge | bridge | configuration |
-| Global | `binary_sensor.<bridge>_paired_with_apple_home` | Paired with Apple Home | bridge | diagnostic |
-| Global | `sensor.<bridge>_connected_apple_devices` | Connected Apple devices | bridge | diagnostic, **now disabled by default** for new installs |
-| Global | `button.<bridge>_reset_homekit_pairing` | Reset HomeKit pairing | bridge | configuration, disabled by default |
-| Room | — (new) | Adaptive lighting (`sensor.<area>_adaptive_lighting`) | room | visible |
-| Room | — (new) | Target brightness (`sensor.<area>_target_brightness`) | room | visible |
-| Light | `binary_sensor.<bridge>_<light>_adaptive_lighting` | Adaptive Lighting | **light** (was bridge) | visible |
-| Light | `sensor.<bridge>_<light>_target_brightness` | Target brightness | **light** (was bridge) | visible |
-| Light | — (new) | Adaptive Brightness (switch) | light | visible |
-| Light | — (new) | Manual suspension | light | visible |
-| Diagnostic | — (new) | Model | light | diagnostic, disabled by default |
-| Diagnostic | — (new) | Synchronisation | light | diagnostic, disabled by default |
+- Lights are identified from Home Assistant's registries (manufacturer, model, model id,
+  firmware, integration), whatever the integration: Hue, ZHA, Zigbee2MQTT, Matter, deCONZ,
+  Govee, WiZ, LIFX, Tapo… The entity or device name chosen by the user is never used.
+- The result is **exact**, **probable**, **ambiguous** (several candidates: you choose, nothing
+  is picked arbitrarily) or **unknown** (the reported values are still shown and can be
+  completed). Manufacturer names are matched on whole words (LUMI → Aqara, MLI → Müller-Licht,
+  Allterco → Shelly); a reference of another manufacturer is never accepted.
+- **Light groups** are identified from their members: identical bulbs take their model
+  ("4 × …", lumens per bulb); different or unidentified members are reported as such.
+- **Model library of 172 models from 13 manufacturers**, bundled: Philips Hue / Signify (41),
+  IKEA (23), Aqara (21), Nanoleaf (14), Govee (13), Müller-Licht tint (13), TP-Link Tapo (13),
+  Paulmann (12), LIFX (9), WiZ (4), Shelly (4), Ledvance / OSRAM (3), Yeelight (2). Full list in
+  `docs/CATALOG.md`, generated from the library and checked by the tests.
+- **Every value is sourced**: URL and verbatim quote, with a confidence level derived from the
+  source (official: manufacturer pages, data sheets, EPREL; retailer; community; computed).
+  Missing values stay empty: nothing is estimated or copied between variants; values computed
+  from a per-metre figure are labelled as computed.
+- Identifiers shared by several products give an *ambiguous* result when all of them are in the
+  library; an identifier also used by products outside the library is not used, so the light
+  stays unknown rather than receiving another product's values.
+- Reported and documented values are merged (user > reported > documented) and conflicts are
+  shown with both sources. You can choose the model, validate, correct a value, mark it unknown
+  or search again; these decisions are stored apart from the brightness preferences.
+- Capability detection from the light's attributes (colour modes, Kelvin range, transitions,
+  effects); Adaptive Lighting is never offered to a light that cannot render it.
+- Optional, privacy-safe **download of the latest library** from this repository: one request
+  for a static file, nothing sent, only when a light is not identified (at most weekly) or on
+  demand; the result, or the reason of a failure, is shown.
 
-## v0.6.0
+### Personalisation
 
-- **Device Intelligence**: lights are identified from Home Assistant's registries, whatever the
-  integration (Hue, ZHA, Zigbee2MQTT, Matter, deCONZ, Govee, WiZ, LIFX, Tapo…). The result is
-  exact, probable, ambiguous (candidates proposed, never chosen arbitrarily) or unknown.
-- Local model library (67 models: Philips Hue, IKEA TRÅDFRI / KAJPLATS / FLOALT, Govee, WiZ,
-  Nanoleaf, LIFX, Yeelight, TP-Link Tapo, Ledvance / OSRAM), each value with its source URL,
-  quote and confidence level; missing values are never estimated.
-- Reported and documented values are merged (user > reported > documentation) and conflicts are
-  shown with both sources.
-- Screens to review lights, choose a model, validate, correct, mark a value as unknown, and
-  search again. Optional privacy-safe download of the latest library (a static file; nothing is
-  sent).
-- Optional lumen calibration (a share of a reference flux converted with documented lumens;
-  approximation clearly labelled), with a per-light calibration factor.
-- Functional profiles (ceiling, ambient, reading, LED strip, indirect): light > function > room >
-  global.
-- Hardware information in the target-brightness sensors and in the diagnostics (no serial
-  numbers).
+- Profiles **global → room → function → light**, each level storing only what it changes;
+  editing a parent never overwrites a child, and *Restore inheritance* removes a level's
+  settings. Every value shows where it comes from.
+- **Rooms** are Home Assistant areas (from the light or its device, or assigned manually), with
+  their own evening / day / night levels and night hours, limits, windows, **orientation**
+  (combined with the sun's azimuth), exposure, daylight sensitivity, mode and hourly curve; a
+  suggested night minimum for the kind of room, never applied automatically.
+- **Eight functions**: main, ambient, decorative, indirect, functional, reading, circulation and
+  work, each with a factor, a floor and a cap, a solar sensitivity, a night behaviour and
+  transitions, all editable. A function modulates the room's needs without replacing them: its
+  floor wins over the room's maximum, its maximum is a cap.
+- **Suggested functions** for lights without one, from their name, their form in the model
+  library or their room, with the reason; applied only when accepted.
+- Per light: function, room, brightness factor, limits, any profile setting, Adaptive Brightness
+  on or off (also as a switch entity).
+- Optional **lumen calibration**: the target is read as a share of a reference flux and
+  converted from each light's documented lumens (an approximation, labelled as such), with a
+  per-light calibration factor.
+- Engine settings: sun source, full-daylight elevation, evaluation interval, threshold, maximum
+  step, transitions, suspension length and handling of automations.
 
-## v0.5.0
+### Performance and reliability
 
-- Rooms (completing the room-profile specification):
-  - The configuration lists show the level used by each light as **Global / Room / Individual**
-    (French: Global / Pièce / Individuel), in the language configured in Home Assistant.
-  - The room list shows each room's profile, its effective min/max limits, its lights, and the
-    chart of every room that has its own curve.
-  - The room form suggests the indicative night minimum for the kind of room, recognised from its
-    name: bedroom 5 %, living room 25 %, entrance 35 %, hallway 25 %, dining room 40 %, kitchen
-    35 %, bathroom 20 %, office 30 %. The suggestion is never applied automatically.
-- New test: editing the global profile and curve from the UI keeps room and light
-  customisations.
+- **Large installations**, measured at 50, 100, 150 and 200 lights (two bridges above 149), in
+  simulated time and on a real Home Assistant 2026.11.3: every light served at every cycle,
+  within 8 s, with no repeated command and at most one command running per light; a cycle with
+  nothing to change sends nothing (details in `docs/PERFORMANCE.md`).
+- Adaptive Brightness queue: the lights away from their target are queued once and served in
+  order, in small batches every 0.25 s (at most 20 commands a second per bridge); a new cycle
+  never cancels the queue; the target is computed when the command is sent.
+- One automatic command at a time per light: on a slow light the next update is deferred and
+  recomputed; commands from Apple Home are never held back and keep the last word.
+- Caches for profiles, rooms, hardware identification and sun conditions, invalidated on option
+  and registry changes; each cycle refreshes only the entities that depend on the time, a light's
+  entities are refreshed once per change, and global and room entities once, coalesced.
+- No blocking I/O in the event loop (checked on a real instance); HomeKit configuration changes
+  are written in the background, once per burst.
+- Restarts: pairing, accessory ids, Adaptive Lighting schedules and suspensions are restored;
+  restored lights are started progressively. A light missing at startup keeps its accessory,
+  built from cached capabilities, and is updated when it appears; a light whose capabilities
+  change is rebuilt with the same ids.
+- Failures: an unavailable light receives no command and is caught up when it returns; a failing
+  light warns once, then reports its recovery; a damaged storage file is repaired, keeping every
+  valid id; if the HomeKit port is in use, nothing is left behind and Home Assistant retries.
+- One mechanism shared by both engines records what was sent and classifies every change, so
+  the bridge never mistakes its own commands (including the intermediate values of a fade) for
+  manual changes.
 
-## v0.4.0
+### Corrections
 
-- **Adaptive Brightness**: brightness following a 24 h curve (linear interpolation, midnight,
-  local time and daylight saving time), with two independent modes: brightness on turn on and
-  continuous adjustment with native transitions.
-- Profiles global → room (Home Assistant areas, from the entity or its device, or assigned
-  manually) → light, with per-field inheritance, a brightness factor per light, and
-  minimum/maximum limits.
-- Manual changes (HomeKit, Home Assistant users, optionally automations, manufacturer apps)
-  suspend the automatic control of that light (2 h by default). It resumes at expiry, at the
-  next turn on, or through the `resume_adaptive_brightness` service.
-- Coordination with Adaptive Lighting: one command per adjustment (brightness + colour
-  temperature), fades are not interrupted, and the two features stay independent.
-- Configuration screens with curve charts and preview, a master switch, target-brightness
-  sensors, and `resume_` / `suspend_adaptive_brightness` services.
-- Adaptive Brightness settings apply live, without restarting HomeKit.
-- Configuration migration 1.1 → 1.2: Adaptive Brightness is added disabled, and existing
-  settings are kept.
+Important fixes made during development and included in 1.0.0:
 
-## v0.3.0
+- Lights could not be turned off from Apple Home (iOS writes `On` as `0` / `1`).
+- "Invalid handler specified" when adding the integration on recent Home Assistant versions; a
+  missing `base36` package no longer stops the bridge.
+- With a short interval, lights at the end of a long list were never adjusted by Adaptive
+  Brightness (each cycle cancelled the commands not yet sent).
+- Automatic commands piled up on slow lights, and a slow automatic command could complete after
+  a command from Apple Home and override it.
+- A blocking file write in the event loop when a light's capabilities changed.
+- A HomeKit port already in use left listeners behind, and the bridge stayed stopped until the
+  next restart.
+- The model library download failed silently (a single network read; the failure was only
+  logged at info level).
+- Errors resolving service targets were hidden; Adaptive Brightness did quadratic work per
+  cycle.
 
-- Fix lights that could not be turned off from Apple Home: iOS writes `On` as `0` / `1`
-  (not `false` / `true`), and `0` was handled as a turn-on request.
-- Tests and the end-to-end controller now send booleans exactly like iOS.
+### Compatibility
 
-## v0.2.0
+- **Home Assistant 2026.10 or newer** (Python 3.14). Forms and service schemas use `probatio`,
+  Home Assistant's validation library.
+- Tested on Home Assistant **2026.10.4** (unit and integration tests) and **2026.11.3** (real
+  end-to-end test with a real HomeKit controller, `aiohomekit`, and the large-installation
+  benchmark).
+- Apple: iOS / iPadOS 14 or newer; a home hub (HomePod, HomePod mini or Apple TV) for Adaptive
+  Lighting.
+- Dependencies: `HAP-python` ≥ 5.0.0, `PyQRCode`, `base36` (the libraries of the built-in HomeKit
+  integration).
+- Quality: ruff, mypy, Hassfest and HACS validation in continuous integration; tests covering the
+  protocol (HAP-NodeJS parity), the engines, the configuration screens (every form serialised as
+  the Home Assistant frontend does), migrations, robustness and scale.
+- License: GPL-3.0-or-later; the Adaptive Lighting module derived from HAP-NodeJS keeps its
+  Apache-2.0 attribution (`NOTICE`).
 
-- Fix "Invalid handler specified" when adding the integration on recent Home Assistant
-  releases: `async_extract_referenced_entity_ids` moved from `helpers.service` to
-  `helpers.target`.
-- Fix a crash at bridge start-up when the optional `base36` package (needed by HAP-python for
-  the pairing QR code) is not installed: it is now a requirement, and a missing QR code is no
-  longer fatal.
-- The setup code and URI are logged at debug level while the bridge is unpaired.
-- Tested on Home Assistant 2026.2.3, 2026.10.4 and 2026.11.3.
+### Upgrading from a 0.x version
 
-## v0.1.0
+Nothing to do: configurations are migrated automatically and nothing is lost.
 
-- First release: HomeKit bridge for Home Assistant lights with Apple Adaptive Lighting
-  (protocol verified byte-for-byte against HAP-NodeJS).
-- Automatic capability detection (Hue, Govee, any `light` with colour temperature),
-  optional RGB emulation, per light limits and offset.
-- Manual change detection (HomeKit, Home Assistant services, manufacturer apps).
-- Persistent pairing, accessory ids and Adaptive Lighting schedules.
-- Configuration UI, status entities, diagnostics, French and English translations.
+- Configuration 1.1 → 1.4: Adaptive Brightness is added, disabled; the global hourly curve
+  becomes the fallback of the solar mode, while rooms, functions and lights with their own curve
+  keep it; the functions *ceiling* and *LED strip* become *main* and *decorative*; all the
+  settings of a light are stored in one section.
+- Entities keep their unique ids, hence their entity ids, history, statistics and automations.
+  Since 0.7, per-light entities live on the light's own device.
+- Pairing, accessory ids and schedules are kept: Apple Home sees the same accessories.

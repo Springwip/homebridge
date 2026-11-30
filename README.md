@@ -11,22 +11,20 @@ manufacturer: Philips Hue (White Ambiance, White and Color Ambiance, light strip
 Zigbee2MQTT, ZHA, deCONZ, etc.
 
 * 100 % local: HAP (HomeKit Accessory Protocol) on your network, no Hue or Govee cloud.
-* No additional dependency: uses HAP-python, already used by the built-in HomeKit integration.
+* Runs inside Home Assistant, with the libraries of its built-in HomeKit integration
+  (HAP-python): no Node.js, no add-on.
 * Driven by Home Assistant events (push), no polling.
-* **Device Intelligence**: only the models in the library are recognised automatically (172 at
-  release); others are described by what Home Assistant reports and can be completed by hand.
-  Some integrations report identifiers that do not name a commercial product (WiZ module names,
-  Yeelight `color4`, LIFX product names shared by several bulbs): the model must then be chosen
-  manually. The library contains no product images (none could be sourced reliably), so the
-  image area is usually empty.
 * **Adaptive Brightness**: brightness that follows the real position of the sun (seasons,
   twilight, night hours), with profiles per room (Home Assistant areas, optional window
   orientation), per function (main, ambient, reading…) and per light; hourly curves as an
   option and as a fallback. Independent from Adaptive Lighting, and coordinated with it.
 * **Device Intelligence**: lights are identified from Home Assistant's registries (manufacturer,
   model, model ID, firmware, integration). Their documented characteristics (lumens, watts,
-  colour temperature range, LED type…) come from a local, sourced model library. The brightness
-  can then be calibrated on the real light output.
+  colour temperature range, LED type…) come from a local, sourced model library of 172 models;
+  other lights are described by what Home Assistant reports and can be completed by hand. The
+  brightness can then be calibrated on the real light output.
+* Scales to large installations: measured with 200 lights on two bridges (see
+  [docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 * User interface available in English and French.
 
 > **What has and has not been verified**: see [Verification status](#verification-status).
@@ -37,7 +35,7 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 
 | | |
 |---|---|
-| Home Assistant | **2026.10 or newer** (tested on **2026.10.4** and **2026.11.3**). Since v0.10.0 the integration uses `probatio`, Home Assistant's validation library since 2026.9 |
+| Home Assistant | **2026.10 or newer** (tested on **2026.10.4** and **2026.11.3**) |
 | Apple | iOS / iPadOS 14 or newer |
 | **Home hub** | **HomePod, HomePod mini or Apple TV**, required for Adaptive Lighting (an Apple requirement that also applies to native bulbs) |
 | Network | Home Assistant and the Apple devices on the same local network, mDNS (Bonjour) allowed |
@@ -55,6 +53,12 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 
 Copy `custom_components/adaptive_homekit` into the `config/custom_components/` folder of Home
 Assistant, then restart.
+
+### Upgrading from a 0.x version
+
+Update through HACS and restart: the configuration is migrated automatically and nothing is lost
+(lights, settings, entity ids, history, automations, HomeKit pairing and accessories). The
+details are in the [changelog](CHANGELOG.md#upgrading-from-a-0x-version).
 
 ## Configuration
 
@@ -133,11 +137,6 @@ settings when needed):
 |---|---|
 | Model | identified model; attributes: manufacturer, references, identification result, lumens and their confidence, power, validated |
 | Synchronisation | `in_sync`, `adjusting`, `suspended`, `off`, `not_controlled`, `unavailable`, `error`; attributes: last command sent and when, last error and when |
-
-**Upgrading from 0.6 or earlier:** existing entities keep their entity ids, history, statistics
-and automations (their unique ids are unchanged); only their device and friendly name change.
-New installs get entity ids derived from the new names (Home Assistant 2026.10 and later also
-prefix them with the area). See the [changelog](CHANGELOG.md#07) for the full old/new mapping.
 
 Services: `adaptive_homekit.disable_adaptive_lighting` and `adaptive_homekit.resume_adaptive_brightness`
 / `adaptive_homekit.suspend_adaptive_brightness` (`light` entities), and
@@ -278,10 +277,6 @@ A level in **curve** mode uses a 24 h curve instead of the sun. The global curve
 fallback when sun data is unavailable. Enter one `HH:MM brightness` per line; values are
 interpolated linearly in Home Assistant's local time, including across midnight. **Preview**
 shows the chart before saving.
-
-**Upgrading from v0.7.0:** the global level switches to the solar mode (your global curve becomes
-the fallback). Rooms, functions and lights that had their own curve keep it, in curve mode.
-Functions are renamed: *ceiling* → *main lighting*, *LED strip* → *decorative lighting*.
 
 ### Manual changes
 
@@ -473,6 +468,10 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
   integration reports the state. With some cloud-based Govee integrations, updates can be slow or
   missing.
 * **RGB emulation**: white is approximated with coloured LEDs; the result depends on the device.
+* **Device Intelligence**: only the models in the library are recognised automatically. Some
+  integrations report identifiers that do not name a commercial product (WiZ module names,
+  Yeelight `color4`, LIFX product names shared by several bulbs): the model must then be chosen
+  by hand. The library contains no product images (none could be sourced reliably).
 * Updating the bridge (adding or removing lights, changing options) restarts the HAP server for a
   few seconds. Adaptive Brightness settings are the exception: they apply without a restart.
 * **Adaptive Brightness**:

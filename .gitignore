@@ -7,3 +7,4 @@ node_modules/
 package-lock.json
 tests/e2e/.e2e_pairing.json
 .coverage
+.mypy_cache/
