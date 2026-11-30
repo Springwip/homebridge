@@ -1,6 +1,6 @@
 # Changelog
 
-Versions are numbered v`x.y.z`:
+Versions are numbered `vX.y.z`:
 
 - `v0.y.z` (v0.1.0,V0.2.0, …): minor versions, before the first validated release;
 - `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
