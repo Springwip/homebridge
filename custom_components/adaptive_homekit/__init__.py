@@ -23,6 +23,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 import voluptuous as vol
 
+from .adaptive_brightness import SOURCE_SERVICE
 from .bridge import AdaptiveHomeKitBridge, persist_file_path
 from .brightness_curve import BrightnessCurve, CurveError
 from .brightness_profiles import default_config, migrate_config
@@ -173,7 +174,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     async def _suspend_brightness(call: ServiceCall) -> None:
         for controller in _brightness_controllers(call):
-            controller.suspend("service call", "service", call.data.get(ATTR_MINUTES))
+            controller.suspend("service call", SOURCE_SERVICE, call.data.get(ATTR_MINUTES))
 
     hass.services.async_register(
         DOMAIN,

@@ -212,7 +212,6 @@ class BrightnessOptionsMixin:
 
     _ab_room: str | None = None
     _ab_light: str | None = None
-    _ab_draft: str | None = None
     _ab_function: str = "main"
 
     # ----------------------------------------------------------------- helpers
@@ -611,7 +610,6 @@ class BrightnessOptionsMixin:
         """Rooms (Home Assistant areas) and their lights."""
         if user_input is not None:
             self._ab_room = user_input[K_ROOM]
-            self._ab_draft = None
             return await self.async_step_ab_room()
         config = self._ab_config()
         by_area: dict[str | None, list[str]] = {}

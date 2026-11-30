@@ -401,7 +401,6 @@ class Conditions:
 
     local_time: datetime
     sun: SunPosition | None = None
-    sun_status: str = "unavailable"  # sun_entity / computed / unavailable / disabled
     full_elevation: float = DEFAULT_FULL_ELEVATION
 
 
@@ -502,7 +501,7 @@ class EffectiveProfile:
     ) -> BrightnessTarget:
         """Target brightness (steps 1 → 5 of the module doc)."""
         if isinstance(conditions, datetime):
-            conditions = Conditions(conditions, None, "unavailable")
+            conditions = Conditions(conditions, None)
         result = self._base(conditions)
         result.factor = self.factor
         result.factored = result.base * self.factor

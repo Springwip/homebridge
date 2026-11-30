@@ -50,7 +50,7 @@ def at(year, month, day, hour, minute=0) -> datetime:
 
 def conditions(when: datetime) -> Conditions:
     sun = compute_position(PARIS, when)
-    return Conditions(when, sun, sun.source)
+    return Conditions(when, sun)
 
 
 def sun_at(elevation: float, azimuth: float = 180.0) -> SunPosition:
@@ -67,7 +67,7 @@ def cfg(**parts) -> dict:
 
 def target(config, when, entity_id="light.x", area=None, sun=None):
     profile = resolve_profile(config, entity_id, area)
-    cond = Conditions(when, sun, "computed") if sun else conditions(when)
+    cond = Conditions(when, sun) if sun else conditions(when)
     return profile.target(cond)
 
 
@@ -93,7 +93,7 @@ def test_polar_night_has_no_sunrise_but_engine_works() -> None:
     assert events.sunrise is None and events.sunset is None and events.noon is not None
     when = datetime(2026, 12, 21, 12, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     sun = compute_position(tromso, when)
-    result = resolve_profile(cfg(), "l", None).target(Conditions(when, sun, sun.source))
+    result = resolve_profile(cfg(), "l", None).target(Conditions(when, sun))
     assert result.source == BASE_SOLAR and result.final >= 75  # dark all day: evening level
 
 

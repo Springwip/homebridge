@@ -37,8 +37,6 @@ from .solar import (
 _LOGGER = logging.getLogger(__name__)
 
 SUN_ENTITY_ID: Final = "sun.sun"
-STATUS_DISABLED: Final = "disabled"  # curve mode: sun not needed
-STATUS_UNAVAILABLE: Final = "unavailable"
 
 
 class SunProvider:
@@ -114,7 +112,6 @@ class SunProvider:
         return Conditions(
             local_time=dt_util.as_local(moment),
             sun=sun,
-            sun_status=sun.source if sun else STATUS_UNAVAILABLE,
             full_elevation=float(full_elevation),
         )
 
