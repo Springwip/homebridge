@@ -58,6 +58,12 @@ OFFICIAL_DOMAINS = (
     "ledvance.com",
     "ledvance.de",
     "osram.com",
+    "aqara.com",
+    "paulmann.com",
+    "mueller-licht.de",
+    "tint-smarthome.de",
+    "shelly.com",
+    "shelly.cloud",
     # EU product database (EPREL): entries are registered by the manufacturer
     "eprel.ec.europa.eu",
 )

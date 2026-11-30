@@ -160,3 +160,53 @@ def test_real_installation_identifiers(manufacturer, model, key, lumens) -> None
 def test_strip_lumens_per_metre_are_marked_computed() -> None:
     lumens = CATALOG.models["govee_h619a"].fields()["lumens"]
     assert lumens.confidence is Confidence.COMPUTED and "130lm/m" in lumens.quote
+
+
+def test_keys_are_unique() -> None:
+    """A duplicated key would silently replace a model when the library loads."""
+    keys = [model["key"] for maker in RAW["manufacturers"] for model in maker["models"]]
+    assert len(keys) == len(set(keys)), sorted(k for k in keys if keys.count(k) > 1)
+
+
+def test_manufacturers_are_known() -> None:
+    """Every library manufacturer can be recognised from what integrations report."""
+    for maker in RAW["manufacturers"]:
+        assert maker["manufacturer_key"] in MANUFACTURERS, maker["manufacturer_key"]
+
+
+def test_shared_identifiers_are_declared() -> None:
+    """An identifier used by two models makes them ambiguous: it must be on purpose.
+
+    Generic Zigbee strings shared by several products are allowed only when both
+    models say so in their notes ("shared" / "generic"), so that the user is asked
+    to choose instead of being given a wrong model.
+    """
+    owners: dict[tuple[str, str], list[dict]] = {}
+    for maker in RAW["manufacturers"]:
+        for model in maker["models"]:
+            for identifier in {
+                normalise(i)
+                for i in (model.get("model_numbers") or []) + (model.get("ha_identifiers") or [])
+            }:
+                owners.setdefault((maker["manufacturer_key"], identifier), []).append(model)
+    for (maker, identifier), models in owners.items():
+        if len(models) < 2:
+            continue
+        for model in models:
+            notes = (model.get("notes") or "").casefold()
+            assert "shared" in notes or "generic" in notes, (maker, identifier, model["key"])
+
+
+def test_ambiguity_instead_of_a_wrong_model() -> None:
+    """Shared identifiers give a choice, never an arbitrary model."""
+    shared: dict[tuple[str, str], set[str]] = {}
+    for model in CATALOG.models.values():
+        for identifier in model.identifiers:
+            shared.setdefault((model.manufacturer_key, identifier), set()).add(model.key)
+    for (maker, identifier), keys in shared.items():
+        if len(keys) < 2:
+            continue
+        display = MANUFACTURERS[maker][1][0]
+        result = CATALOG.match(DeviceIdentity(manufacturer=display, model=identifier))
+        assert result.status is MatchStatus.AMBIGUOUS, (maker, identifier)
+        assert {c.key for c in result.candidates} >= keys

@@ -246,3 +246,23 @@ def test_catalog_merge_user_models_win(catalog: Catalog) -> None:
     merged = catalog.merged_with(user)
     assert merged.models["govee_h6008"].name == "My corrected H6008"
     assert merged.version == 3
+
+
+@pytest.mark.parametrize(
+    ("reported", "expected"),
+    [
+        ("LUMI", "aqara"),
+        ("Aqara", "aqara"),
+        ("Paulmann Licht GmbH", "paulmann"),
+        ("MLI", "mueller_licht"),
+        ("Müller-Licht", "mueller_licht"),
+        ("Shelly", "shelly"),
+        ("Signify Netherlands B.V.", "philips_hue"),
+        ("XYZ Luminaires", None),  # "lumi" is a whole word only
+        ("Smlight", None),
+    ],
+)
+def test_manufacturer_names(reported: str, expected: str | None) -> None:
+    from custom_components.adaptive_homekit.catalog import manufacturer_key
+
+    assert manufacturer_key(reported) == expected

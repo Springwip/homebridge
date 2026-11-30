@@ -31,6 +31,12 @@ MANUFACTURERS: dict[str, tuple[str, tuple[str, ...]]] = {
     "yeelight": ("Yeelight", ("yeelight", "yeelink")),
     "tplink_tapo": ("TP-Link Tapo", ("tp-link", "tplink", "tapo", "kasa")),
     "ledvance": ("Ledvance / OSRAM", ("ledvance", "osram", "sylvania")),
+    # Aqara Zigbee devices report "LUMI" (Lumi United Technology).
+    "aqara": ("Aqara", ("aqara", "lumi")),
+    "paulmann": ("Paulmann", ("paulmann",)),
+    # tint Zigbee devices report "MLI".
+    "mueller_licht": ("Müller-Licht (tint)", ("müller-licht", "mueller-licht", "muller-licht", "mli", "tint")),
+    "shelly": ("Shelly", ("shelly", "allterco")),
 }
 
 # Tokens that look like a product reference (LED2101G4, H6008, L530E, LCA001…).
@@ -54,7 +60,8 @@ def manufacturer_key(name: str | None) -> str | None:
         return None
     lowered = str(name).casefold()
     for key, (_display, aliases) in MANUFACTURERS.items():
-        if any(alias in lowered for alias in aliases):
+        # Whole words only: "lumi" (Aqara) must not match "XYZ Luminaires".
+        if any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", lowered) for alias in aliases):
             return key
     return None
 
