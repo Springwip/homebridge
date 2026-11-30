@@ -271,7 +271,7 @@ fallback when sun data is unavailable. Enter one `HH:MM brightness` per line; va
 interpolated linearly in Home Assistant's local time, including across midnight. **Preview**
 shows the chart before saving.
 
-**Upgrading from 0.7:** the global level switches to the solar mode (your global curve becomes
+**Upgrading from v0.7.0:** the global level switches to the solar mode (your global curve becomes
 the fallback). Rooms, functions and lights that had their own curve keep it, in curve mode.
 Functions are renamed: *ceiling* → *main lighting*, *LED strip* → *decorative lighting*.
 
