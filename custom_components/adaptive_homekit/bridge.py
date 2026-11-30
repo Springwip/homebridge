@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Mapping
 from datetime import datetime, timedelta
 import logging
 import os
@@ -79,6 +80,8 @@ from .const import (
     MANUFACTURER,
     MAX_BRIDGED_ACCESSORIES,
     SIGNAL_STATE_UPDATED,
+    SIGNAL_SUMMARY_UPDATED,
+    SUMMARY_REFRESH_DELAY,
 )
 from .device_library import get_library
 from .helpers import homekit_safe_name
@@ -176,13 +179,18 @@ class AdaptiveHomeKitBridge:
         self._brightness_tick_unsub: CALLBACK_TYPE | None = None
         self._brightness_pending: list[CALLBACK_TYPE] = []
         self.options_snapshot: dict[str, Any] = dict(entry.options)
+        # Caches, cleared when the configuration or the registries change.
+        self._cache_config: Any = None
+        self._profiles: dict[str, EffectiveProfile] = {}
+        self._areas: dict[str, tuple[str | None, str]] = {}
+        self._summary_unsub: CALLBACK_TYPE | None = None
 
     # ----------------------------------------------------------- settings
 
     @property
-    def options(self) -> dict[str, Any]:
-        """Config entry options."""
-        return dict(self.entry.options)
+    def options(self) -> Mapping[str, Any]:
+        """Config entry options (read-only view, not a copy)."""
+        return self.entry.options
 
     @property
     def name(self) -> str:
@@ -247,8 +255,30 @@ class AdaptiveHomeKitBridge:
         engine = self.brightness_engine
         return self.sun.conditions(engine[E_SUN_SOURCE], engine[E_FULL_ELEVATION], when, forecast)
 
+    # ---------------------------------------------------------------- caches
+
+    def _valid_cache(self) -> None:
+        """Drop cached profiles when the Adaptive Brightness options changed."""
+        config = self.options.get(CONF_ADAPTIVE_BRIGHTNESS)
+        if config is not self._cache_config:
+            self._cache_config = config
+            self._profiles.clear()
+            self._areas.clear()
+
+    @callback
+    def invalidate_caches(self, _event: Any = None) -> None:
+        """Registries changed (areas, devices): recompute rooms and profiles."""
+        self._profiles.clear()
+        self._areas.clear()
+
     def light_area(self, entity_id: str) -> tuple[str | None, str]:
         """Room of a light: manual association > entity area > device area."""
+        self._valid_cache()
+        if (cached := self._areas.get(entity_id)) is None:
+            cached = self._areas[entity_id] = self._find_area(entity_id)
+        return cached
+
+    def _find_area(self, entity_id: str) -> tuple[str | None, str]:
         manual = ((self.brightness_config.get(C_LIGHTS) or {}).get(entity_id) or {}).get(F_AREA)
         if manual:
             return manual, "manual"
@@ -308,7 +338,7 @@ class AdaptiveHomeKitBridge:
         else:
             state = "partial"
         config = self.brightness_config
-        profile = resolve_profile(config, "", area_id)
+        profile = self.room_profile(area_id)
         custom = bool(overrides((config.get(C_ROOMS) or {}).get(area_id)))
         target = profile.target(self.brightness_conditions())
         return {
@@ -329,8 +359,41 @@ class AdaptiveHomeKitBridge:
         }
 
     def brightness_profile(self, entity_id: str) -> EffectiveProfile:
-        """Effective Adaptive Brightness profile of a light."""
-        return resolve_profile(self.brightness_config, entity_id, self.light_area(entity_id)[0])
+        """Effective Adaptive Brightness profile of a light (cached)."""
+        self._valid_cache()
+        if (profile := self._profiles.get(entity_id)) is None:
+            area_id = self.light_area(entity_id)[0]
+            profile = resolve_profile(self.brightness_config, entity_id, area_id)
+            self._profiles[entity_id] = profile
+        return profile
+
+    def room_profile(self, area_id: str) -> EffectiveProfile:
+        """Effective profile of a room (no light-level settings, cached)."""
+        self._valid_cache()
+        key = f"area:{area_id}"
+        if (profile := self._profiles.get(key)) is None:
+            profile = self._profiles[key] = resolve_profile(self.brightness_config, "", area_id)
+        return profile
+
+    # -------------------------------------------------------------- refreshes
+
+    @callback
+    def async_refresh_all(self) -> None:
+        """Every entity of the bridge (configuration, start / stop, engine tick)."""
+        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+
+    @callback
+    def async_summary_changed(self) -> None:
+        """A light changed: refresh the global and room entities, coalesced."""
+        if self._summary_unsub is not None:
+            return
+
+        @callback
+        def _refresh(_now: Any) -> None:
+            self._summary_unsub = None
+            async_dispatcher_send(self.hass, SIGNAL_SUMMARY_UPDATED.format(self.entry_id))
+
+        self._summary_unsub = async_call_later(self.hass, SUMMARY_REFRESH_DELAY, _refresh)
 
     @callback
     def _async_start_brightness_engine(self) -> None:
@@ -365,7 +428,7 @@ class AdaptiveHomeKitBridge:
                     _continuous_update_job(controller),
                 )
             )
-        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+        self.async_refresh_all()
 
     @callback
     def _async_schedule_library_refresh(self) -> None:
@@ -382,11 +445,12 @@ class AdaptiveHomeKitBridge:
     @callback
     def async_brightness_config_changed(self) -> None:
         """Only Adaptive Brightness settings changed: apply them live."""
+        self.invalidate_caches()
         self._async_start_brightness_engine()
         self._async_schedule_library_refresh()
         if self.running and self.brightness_enabled:
             self._async_brightness_tick()
-        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+        self.async_refresh_all()
 
     # ------------------------------------------------- own command tracking
 
@@ -410,6 +474,8 @@ class AdaptiveHomeKitBridge:
     async def async_setup(self) -> None:
         """Load storage and start once Home Assistant is running."""
         await self.storage.async_load()
+        for event in (er.EVENT_ENTITY_REGISTRY_UPDATED, dr.EVENT_DEVICE_REGISTRY_UPDATED):
+            self.entry.async_on_unload(self.hass.bus.async_listen(event, self.invalidate_caches))
         if not self.enabled:
             _LOGGER.info("%s is disabled in the options", self.name)
             return
@@ -509,7 +575,12 @@ class AdaptiveHomeKitBridge:
         for unsub in self._brightness_pending:
             unsub()
         self._brightness_pending.clear()
-        for name in ("_started_listener", "_stop_listener", "_brightness_tick_unsub"):
+        for name in (
+            "_started_listener",
+            "_stop_listener",
+            "_brightness_tick_unsub",
+            "_summary_unsub",
+        ):
             if (listener := getattr(self, name)) is not None:
                 listener()
                 setattr(self, name, None)
@@ -521,7 +592,7 @@ class AdaptiveHomeKitBridge:
                 await self.driver.async_stop()
         self.running = False
         await self.storage.async_save()
-        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+        self.async_refresh_all()
 
     # ---------------------------------------------------------- accessories
 
@@ -580,7 +651,7 @@ class AdaptiveHomeKitBridge:
         self.driver.config_changed()
         if accessory is not None:
             accessory.async_start()
-        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+        self.async_refresh_all()
 
     # ---------------------------------------------------------------- events
 
@@ -697,7 +768,7 @@ class AdaptiveHomeKitBridge:
                 f"{self.name}: HomeKit pairing",
                 notification_id,
             )
-        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+        self.async_refresh_all()
 
     async def async_reset_pairing(self) -> None:
         """Forget all HomeKit controllers and generate new pairing keys."""

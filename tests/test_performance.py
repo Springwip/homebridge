@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from homeassistant.core import HomeAssistant, callback
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.adaptive_homekit import brightness_profiles
+from custom_components.adaptive_homekit import bridge as bridge_module, brightness_profiles
 
 from .common import HUE_WHITE_AMBIANCE, FakeLights, setup_bridge
 from .test_adaptive_brightness import ab
@@ -40,14 +40,7 @@ async def measure_cycle(hass: HomeAssistant, freezer, count: int, monkeypatch) -
         counters["resolve"] += 1
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(brightness_profiles, "resolve_profile", counting)
-    for module in ("bridge", "profile_cache"):
-        try:
-            mod = __import__(f"custom_components.adaptive_homekit.{module}", fromlist=["x"])
-        except ImportError:
-            continue
-        if hasattr(mod, "resolve_profile"):
-            monkeypatch.setattr(mod, "resolve_profile", counting)
+    monkeypatch.setattr(bridge_module, "resolve_profile", counting)
 
     @callback
     def _count(event) -> None:
@@ -69,6 +62,41 @@ async def measure_cycle(hass: HomeAssistant, freezer, count: int, monkeypatch) -
 
 
 async def test_cycle_scales_linearly(hass, freezer, monkeypatch) -> None:
+    """Before the 0.9 refactor: 34 200 profile resolutions and 350 entity writes."""
     result = await measure_cycle(hass, freezer, 50, monkeypatch)
     print(f"\n50 lights: {result}")
     assert result["commands"] == 50
+    assert result["resolve"] <= 50  # once per light, then cached
+    assert result["writes"] <= 3 * 50  # own entities + coalesced summaries
+
+
+async def test_caches_follow_rooms_and_hardware_decisions(hass, freezer) -> None:
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    from custom_components.adaptive_homekit.device_library import get_library
+
+    lights = FakeLights(hass)
+    lights.register()
+    er.async_get(hass).async_get_or_create("light", "test", "a", suggested_object_id="a")
+    lights.add(
+        "light.a",
+        HUE_WHITE_AMBIANCE,
+        state="on",
+        brightness=20,
+        color_mode="color_temp",
+        color_temp_kelvin=3000,
+    )
+    bedroom = ar.async_get(hass).async_create("Bedroom")
+    config = ab(rooms={bedroom.id: {"max_brightness": 33}})
+    entry = await setup_bridge(hass, ["light.a"], adaptive_brightness=config)
+    bridge = entry.runtime_data
+    assert bridge.brightness_profile("light.a").max_brightness == 100
+    er.async_get(hass).async_update_entity("light.a", area_id=bedroom.id)
+    await hass.async_block_till_done()
+    assert bridge.light_area("light.a")[0] == bedroom.id  # registry change seen
+    assert bridge.brightness_profile("light.a").max_brightness == 33
+    library = get_library(hass)
+    first = library.hardware("light.a")
+    assert library.hardware("light.a") is first  # cached
+    library.set_override("light.a", "lumens", 500)
+    assert library.hardware("light.a").profile.lumens == 500  # decision seen

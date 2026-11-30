@@ -55,7 +55,6 @@ from .const import (
     OWN_COMMAND_GRACE_SECONDS,
     SATURATION_TOLERANCE,
     SIGNAL_LIGHT_UPDATED,
-    SIGNAL_STATE_UPDATED,
 )
 from .helpers import homekit_safe_name
 
@@ -205,7 +204,9 @@ class LightAccessory(Accessory):
         return self.adaptive is not None and self.adaptive.active
 
     def _dispatch(self) -> None:
-        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.bridge.entry_id))
+        """This light changed: its own entities now, the summaries coalesced."""
+        self.dispatch_light()
+        self.bridge.async_summary_changed()
 
     def dispatch(self) -> None:
         """Tell the entities that something changed."""

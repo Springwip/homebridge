@@ -38,7 +38,7 @@ from homeassistant.components.light import (
     color_temp_supported,
 )
 from homeassistant.const import ATTR_SUPPORTED_FEATURES
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
@@ -146,6 +146,28 @@ class DeviceLibrary:
         self.bundled = Catalog()
         self.catalog = Catalog()
         self._refreshing = False
+        # entity_id → (signature of what the result depends on, result)
+        self._cache: dict[str, tuple[tuple[Any, ...], HardwareInfo]] = {}
+
+    @callback
+    def invalidate(self, _event: Any = None) -> None:
+        """Decisions, catalogue or registries changed."""
+        self._cache.clear()
+
+    @callback
+    def async_listen_registries(self) -> CALLBACK_TYPE:
+        """Recompute identifications when devices or entities change."""
+        unsubs = [
+            self.hass.bus.async_listen(event, self.invalidate)
+            for event in (er.EVENT_ENTITY_REGISTRY_UPDATED, dr.EVENT_DEVICE_REGISTRY_UPDATED)
+        ]
+
+        @callback
+        def _unsubscribe() -> None:
+            for unsub in unsubs:
+                unsub()
+
+        return _unsubscribe
 
     # ------------------------------------------------------------ storage
 
@@ -174,6 +196,7 @@ class DeviceLibrary:
                 _LOGGER.warning("Ignoring an invalid downloaded model library")
         user = Catalog.from_dict(self.data["user_models"], origin="user")
         self.catalog = catalog.merged_with(user)
+        self.invalidate()
 
     @property
     def online_enabled(self) -> bool:
@@ -236,8 +259,31 @@ class DeviceLibrary:
     def _decision(self, entity_id: str) -> dict[str, Any]:
         return self.data["devices"].get(entity_id) or {}
 
+    def _signature(self, entity_id: str) -> tuple[Any, ...]:
+        """The state attributes ``reported()`` reads (rarely change)."""
+        state = self.hass.states.get(entity_id)
+        if state is None:
+            return ()
+        attrs = state.attributes
+        return (
+            tuple(attrs.get(ATTR_SUPPORTED_COLOR_MODES) or ()),
+            attrs.get(ATTR_SUPPORTED_FEATURES),
+            attrs.get(ATTR_MIN_COLOR_TEMP_KELVIN),
+            attrs.get(ATTR_MAX_COLOR_TEMP_KELVIN),
+            tuple(attrs.get(ATTR_EFFECT_LIST) or ()),
+        )
+
     def hardware(self, entity_id: str) -> HardwareInfo:
-        """Identify a light and merge its characteristics."""
+        """Identify a light and merge its characteristics (cached)."""
+        signature = self._signature(entity_id)
+        cached = self._cache.get(entity_id)
+        if cached is not None and cached[0] == signature:
+            return cached[1]
+        info = self._compute_hardware(entity_id)
+        self._cache[entity_id] = (signature, info)
+        return info
+
+    def _compute_hardware(self, entity_id: str) -> HardwareInfo:
         identity = self.identity(entity_id)
         match = self.catalog.match(identity)
         decision = self._decision(entity_id)
@@ -274,6 +320,7 @@ class DeviceLibrary:
         decision = dict(self._decision(entity_id))
         decision.update(changes)
         self.data["devices"][entity_id] = decision
+        self._cache.pop(entity_id, None)
         self._save()
 
     def set_model(self, entity_id: str, model_key: str | None) -> None:
@@ -303,6 +350,7 @@ class DeviceLibrary:
 
     def forget(self, entity_id: str) -> None:
         """Drop every decision about a light."""
+        self._cache.pop(entity_id, None)
         if self.data["devices"].pop(entity_id, None) is not None:
             self._save()
 

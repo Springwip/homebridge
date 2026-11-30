@@ -55,6 +55,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the integration (services and QR code view)."""
     library = DeviceLibrary(hass)
     await library.async_load()
+    library.async_listen_registries()  # lives as long as Home Assistant
     hass.data.setdefault(DOMAIN, {})["library"] = library
     hass.http.register_view(PairingQRView())
     hass.http.register_view(CurveView())

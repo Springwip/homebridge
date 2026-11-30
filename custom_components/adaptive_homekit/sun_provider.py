@@ -37,6 +37,8 @@ from .solar import (
 _LOGGER = logging.getLogger(__name__)
 
 SUN_ENTITY_ID: Final = "sun.sun"
+# The sun moves ≈ 0.25° in a minute: current conditions are reused for 30 s.
+CURRENT_CACHE_SECONDS: Final = 30
 
 
 class SunProvider:
@@ -45,6 +47,8 @@ class SunProvider:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._warned = False
+        # The current conditions are shared by every light of an evaluation.
+        self._current: tuple[tuple[Any, ...], Conditions] | None = None
 
     # ----------------------------------------------------------- positions
 
@@ -104,6 +108,25 @@ class SunProvider:
 
         ``forecast`` computes the position even for ``sun_entity`` (charts).
         """
+        if when is None:
+            sun_state = self.hass.states.get(SUN_ENTITY_ID)
+            now = dt_util.utcnow()
+            key = (
+                source,
+                full_elevation,
+                int(now.timestamp() // CURRENT_CACHE_SECONDS),
+                sun_state.last_updated if sun_state else None,
+            )
+            if self._current is not None and self._current[0] == key:
+                return self._current[1]
+            conditions = self._conditions(source, full_elevation, None, forecast)
+            self._current = (key, conditions)
+            return conditions
+        return self._conditions(source, full_elevation, when, forecast)
+
+    def _conditions(
+        self, source: str, full_elevation: float, when: datetime | None, forecast: bool
+    ) -> Conditions:
         moment = when or dt_util.now()
         if when is None:
             sun = self.position(source)

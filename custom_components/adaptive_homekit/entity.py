@@ -30,7 +30,13 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.util import slugify
 
 from .bridge import AdaptiveHomeKitBridge
-from .const import DOMAIN, MANUFACTURER, SIGNAL_LIGHT_UPDATED, SIGNAL_STATE_UPDATED
+from .const import (
+    DOMAIN,
+    MANUFACTURER,
+    SIGNAL_LIGHT_UPDATED,
+    SIGNAL_STATE_UPDATED,
+    SIGNAL_SUMMARY_UPDATED,
+)
 
 
 def bridge_device_info(bridge: AdaptiveHomeKitBridge) -> DeviceInfo:
@@ -94,10 +100,15 @@ def light_device_info(bridge: AdaptiveHomeKitBridge, entity_id: str) -> DeviceIn
 
 
 class AdaptiveHomeKitEntity(Entity):
-    """Base entity, refreshed on bridge events (no polling)."""
+    """Base entity, refreshed on bridge events (no polling).
+
+    Global and room entities also follow the coalesced summary signal; light
+    entities follow their own light's signal instead (see ``LightEntity``).
+    """
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    _summary = True
 
     def __init__(
         self, bridge: AdaptiveHomeKitBridge, key: str, device_info: DeviceInfo | None = None
@@ -115,10 +126,20 @@ class AdaptiveHomeKitEntity(Entity):
                 self.async_write_ha_state,
             )
         )
+        if self._summary:
+            self.async_on_remove(
+                async_dispatcher_connect(
+                    self.hass,
+                    SIGNAL_SUMMARY_UPDATED.format(self.bridge.entry_id),
+                    self.async_write_ha_state,
+                )
+            )
 
 
 class LightEntity(AdaptiveHomeKitEntity):
     """Entity of one exposed light (lives on the light's device)."""
+
+    _summary = False
 
     def __init__(self, bridge: AdaptiveHomeKitBridge, key: str, entity_id: str) -> None:
         source = light_source_device(bridge, entity_id)

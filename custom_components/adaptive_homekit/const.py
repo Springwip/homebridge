@@ -54,6 +54,10 @@ SAVE_DELAY: Final = 2
 
 SIGNAL_STATE_UPDATED: Final = f"{DOMAIN}_state_updated_{{}}"
 SIGNAL_LIGHT_UPDATED: Final = f"{DOMAIN}_light_updated_{{}}_{{}}"
+# Global and room entities only (coalesced after per-light changes).
+SIGNAL_SUMMARY_UPDATED: Final = f"{DOMAIN}_summary_updated_{{}}"
+# Coalescing delay of the summary refresh (seconds).
+SUMMARY_REFRESH_DELAY: Final = 1.0
 
 SERVICE_RESET_PAIRING: Final = "reset_pairing"
 SERVICE_DISABLE_ADAPTIVE_LIGHTING: Final = "disable_adaptive_lighting"

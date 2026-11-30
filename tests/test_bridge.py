@@ -14,6 +14,7 @@ from unittest.mock import patch
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import Context, HomeAssistant
+from homeassistant.util import dt as dt_util
 from homeassistant.util.color import color_temperature_mired_to_kelvin
 import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -745,6 +746,9 @@ async def test_dozens_of_lights(hass: HomeAssistant, lights: FakeLights) -> None
         enable_adaptive_lighting(acc)
     await hass.async_block_till_done()
     assert sum(acc.adaptive_active for acc in bridge.accessories.values()) == 60
+    # Global counters are refreshed once, coalesced, after the per-light changes.
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
     assert hass.states.get("sensor.test_bridge_adaptive_lighting_active_lights").state == "60"
 
 

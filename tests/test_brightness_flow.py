@@ -273,7 +273,7 @@ async def test_levels_and_lists_in_french(hass: HomeAssistant, entry) -> None:
     rooms = result["description_placeholders"]["rooms"]
     assert "profil : **Pièce**" in rooms and "bornes 25–100 %" in rooms
     assert "![day](" in rooms  # the room profile over today is shown in the list
-    config["lights"] = {"light.sofa": {"factor": 0.7}}
+    config = {**config, "lights": {"light.sofa": {"factor": 0.7}}}  # new options, not in place
     hass.config_entries.async_update_entry(
         entry, options={**entry.options, "adaptive_brightness": config}
     )
