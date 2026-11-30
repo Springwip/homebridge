@@ -2,8 +2,8 @@
 
 Versions are numbered v`x.y.z`:
 
-- v`0.y.z` (v0.1.0,V0.2.0, …): minor versions, before the first validated release;
-- v`1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
+- `v0.y.z` (v0.1.0,V0.2.0, …): minor versions, before the first validated release;
+- `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
 ## v0.7.0
