@@ -14,13 +14,17 @@ remains in Git (commits and the `v0.10.0` and `v0.11.0` tags).
   - **Outdoor** sensors replace the sun's part of the computation; the room's windows,
     orientation and exposure still apply.
   - **Indoor** sensors (default for a room's own sensor) also see the lights, so they are read
-    only while every exposed light using them is off (60 s after the last one went off); the
-    last reading is kept for up to an hour while the lights are on, then the sun estimate is
-    used. No feedback loop.
+    only while every exposed light using them is off (60 s after the last one went off), so there
+    is no feedback loop.
   - Logarithmic scale from 10 lx (no daylight) to the *full daylight* level (10 000 lx outdoors,
     300 lx in a room by default, adjustable).
   - Unavailable sensor, missing sensor or a value not in lx: the sun estimate is used and the
     computation says why. Without a sensor nothing changes; no migration.
+  - **Fused with the sun's position**: a kept indoor reading follows the sun since it was taken
+    (same share of the sun's potential; by difference near night) for up to 4 hours instead of
+    staying frozen; nothing counts as daylight after civil dusk (porch lights, neighbours'
+    lamps); an outdoor sensor reading darkness (≤ 10 lx) with the sun above 10° is taken as
+    covered or faulty and the sun estimate is used. No new setting.
   - The computation trace, the target sensors (`computation.daylight`: lux, placement, held) and
     the room sensors (`daylight_source`, `lux`) show the measurement.
 

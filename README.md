@@ -215,9 +215,14 @@ taken into account. Set it in **Global profile** (a sensor for the whole house) 
   exposure still apply, as with the sun.
 * **In the room**: the sensor also sees the lights. To avoid a loop (more light measured →
   lower brightness → less light measured…), it is only read while **every exposed light using it
-  is off**, 60 s after the last one went off; while they are on, the last reading is kept for up
-  to an hour, then the sun estimate is used. Windows and orientation are not applied: the
-  sensor already measures the room.
+  is off**, 60 s after the last one went off. While they are on, the last reading **follows the
+  sun** from when it was taken (a room measured at half the sun's potential stays at half as the
+  sun sets) for up to 4 hours, then the sun estimate is used. Windows and orientation are not
+  applied: the sensor already measures the room.
+* **Checked against the sun**: once the sun is below civil twilight (−6°), nothing counts as
+  daylight, whatever a sensor reads (porch light, a neighbour's lamp). An outdoor sensor reading
+  10 lx or less with the sun more than 10° high is taken as covered or faulty: the sun estimate
+  is used and the trace says so.
 * **Fallback**: when the sensor is unavailable, missing or not in lx, the sun estimate is used
   and the trace says why. Without a sensor, nothing changes.
 * The day chart shows the sun estimate: a sensor only knows the present.
@@ -540,7 +545,7 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
 
 ## Verification status
 
-Verified automatically (see `tests/`; 371 tests, run in continuous integration with ruff, mypy,
+Verified automatically (see `tests/`; 375 tests, run in continuous integration with ruff, mypy,
 Hassfest and HACS validation):
 
 | Check | Result |

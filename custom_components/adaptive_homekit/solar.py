@@ -19,6 +19,10 @@ and daylight both span decades), from ``LUX_DARK`` (no daylight) to the
 sensor's *full daylight* level. An **outdoor** sensor replaces the sun's
 elevation and the room's windows, orientation and exposure still apply; an
 **indoor** sensor already measures the room, so only its sensitivity applies.
+With the sun's position known, the two are fused (:func:`daylight_from_lux`):
+nothing counts as daylight after dusk, an outdoor sensor reading darkness under
+a high sun is not believed (:func:`lux_implausible`), and a kept indoor reading
+follows the sun since it was taken (:func:`follow_sun`).
 
 Elevation landmarks (degrees):
 
@@ -303,6 +307,15 @@ DEFAULT_LUX_FULL: Final = {LUX_OUTDOOR: 10_000.0, LUX_INDOOR: 300.0}
 NOTE_LUX_OUTDOOR: Final = "measured outdoors"
 NOTE_LUX_INDOOR: Final = "measured in the room"
 NOTE_LUX_HELD: Final = "indoor reading taken with the lights off"
+NOTE_LUX_FOLLOWS_SUN: Final = "kept reading follows the sun since it was taken"
+NOTE_LUX_NIGHT: Final = "sun below the horizon: the light measured is not daylight"
+NOTE_LUX_DARK_IN_DAY: Final = (
+    "outdoor light sensor reads darkness with the sun up (covered or faulty?): sun estimate used"
+)
+# A sensor outdoors reading at most LUX_DARK with the sun this high is not credible.
+PLAUSIBILITY_ELEVATION: Final = 10.0
+# Below this sun part, a kept reading follows the sun by difference, not by ratio.
+FOLLOW_MIN_PART: Final = 0.1
 
 
 @dataclass(frozen=True, slots=True)
@@ -314,6 +327,8 @@ class LuxReading:
     placement: str = LUX_OUTDOOR
     full: float | None = None  # full daylight level (lux); None: placement default
     held: bool = False
+    # Kept indoor reading: the sun's part (elevation_daylight) when it was taken.
+    sun_part_then: float | None = None
 
     @property
     def full_daylight(self) -> float:
@@ -330,18 +345,63 @@ def lux_daylight(lux: float, full: float) -> float:
     return smoothstep(math.log10(lux / LUX_DARK) / math.log10(full / LUX_DARK))
 
 
+def lux_implausible(reading: LuxReading, sun: SunPosition | None) -> str | None:
+    """Why an outdoor reading cannot be daylight (None: credible).
+
+    An outdoor sensor reading darkness with the sun well above the horizon is
+    covered, misplaced or faulty: even a storm at noon leaves hundreds of lux.
+    """
+    if (
+        sun is not None
+        and reading.placement != LUX_INDOOR
+        and sun.elevation >= PLAUSIBILITY_ELEVATION
+        and reading.lux <= LUX_DARK
+    ):
+        return NOTE_LUX_DARK_IN_DAY
+    return None
+
+
+def follow_sun(part: float, sun_then: float, sun_now: float) -> float:
+    """A kept measurement moved with the sun since it was taken.
+
+    The room keeps its ratio to the sun's potential (a room measured at half
+    the sun's potential stays at half as the sun sets); near night, where a
+    ratio means nothing, it keeps its difference instead.
+    """
+    if sun_then >= FOLLOW_MIN_PART:
+        return min(1.0, max(0.0, part * sun_now / sun_then))
+    return min(1.0, max(0.0, part + sun_now - sun_then))
+
+
 def daylight_from_lux(
-    reading: LuxReading, room: RoomExposure | None = None, sun: SunPosition | None = None
+    reading: LuxReading,
+    room: RoomExposure | None = None,
+    sun: SunPosition | None = None,
+    full_elevation: float = DEFAULT_FULL_ELEVATION,
 ) -> DaylightEstimate:
-    """Daylight weight of a room from a light sensor.
+    """Daylight weight of a room from a light sensor, checked against the sun.
 
     Outdoors: ``lux part × sensitivity × orientation factor`` (no windows: no
     daylight), like the sun estimate with the measurement instead of the
     elevation. Indoors the sensor already measures the room: ``lux part ×
     sensitivity``.
+
+    With the sun's position known, the measurement is fused with it: a kept
+    indoor reading follows the sun since it was taken (:func:`follow_sun`), and
+    nothing counts as daylight once the sun is below civil twilight (porch
+    lights, a neighbour's lamp).
     """
     room = room or RoomExposure()
     part = lux_daylight(reading.lux, reading.full_daylight)
+    notes: list[str] = []
+    if sun is not None:
+        sun_now = elevation_daylight(sun.elevation, full_elevation)
+        if reading.held and reading.sun_part_then is not None:
+            part = follow_sun(part, reading.sun_part_then, sun_now)
+            notes.append(NOTE_LUX_FOLLOWS_SUN)
+        if sun_now == 0 and part > 0:
+            part = 0.0
+            notes.append(NOTE_LUX_NIGHT)
     estimate = DaylightEstimate(
         value=0.0,
         source=SOURCE_LUX,
@@ -356,12 +416,14 @@ def daylight_from_lux(
         estimate.notes.append(NOTE_LUX_INDOOR)
         if reading.held:
             estimate.notes.append(NOTE_LUX_HELD)
+        estimate.notes.extend(notes)
         estimate.value = min(1.0, part * room.sensitivity)
         return estimate
     if not room.windows:
         estimate.notes.append(NOTE_NO_WINDOWS)
         return estimate
     estimate.notes.append(NOTE_LUX_OUTDOOR)
+    estimate.notes.extend(notes)
     factor = _orientation_factor(sun, room, estimate.notes)
     estimate.orientation_factor = factor
     estimate.value = min(1.0, part * room.sensitivity * factor)

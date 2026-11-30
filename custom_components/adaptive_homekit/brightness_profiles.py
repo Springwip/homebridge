@@ -81,6 +81,7 @@ from .solar import (
     SunPosition,
     daylight_from_lux,
     estimate_daylight,
+    lux_implausible,
     smoothstep,
 )
 
@@ -571,8 +572,13 @@ class EffectiveProfile:
             if solar:
                 result.notes.append(NOTE_FALLBACK)
             return result
+        if lux is not None and (doubt := lux_implausible(lux, conditions.sun)):
+            lux = None  # the sun estimate instead, with the reason
+            notes = [doubt]
+        else:
+            notes = []
         if lux is not None:
-            daylight = daylight_from_lux(lux, self.room, conditions.sun)
+            daylight = daylight_from_lux(lux, self.room, conditions.sun, conditions.full_elevation)
         else:
             assert conditions.sun is not None
             daylight = estimate_daylight(conditions.sun, self.room, conditions.full_elevation)
@@ -606,6 +612,7 @@ class EffectiveProfile:
             awake=awake,
             night_weight=weight,
             night_level=night if behaviour != NIGHT_KEEP else None,
+            notes=notes,
         )
 
 

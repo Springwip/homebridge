@@ -100,8 +100,9 @@ def test_measured_daylight_replaces_the_sun_estimate() -> None:
     profile = resolve_profile(cfg(), "light.x", None)
     noon = conditions(at(2026, 6, 21, 13))  # high summer sun: day level
     assert profile.target(noon).final == 40
-    storm = profile.target(noon, lux=LuxReading(8, "sensor.out", LUX_OUTDOOR))
-    assert storm.final == 80 and storm.daylight is not None
+    # a dark storm at noon still leaves about a hundred lux outdoors
+    storm = profile.target(noon, lux=LuxReading(100, "sensor.out", LUX_OUTDOOR))
+    assert storm.final == 70 and storm.daylight is not None
     assert storm.daylight.source == SOURCE_LUX
     bright = profile.target(noon, lux=LuxReading(20_000, "sensor.out", LUX_OUTDOOR))
     assert bright.final == 40
@@ -111,7 +112,7 @@ def test_measured_daylight_replaces_the_sun_estimate() -> None:
     assert NOTE_UNAVAILABLE in fallback.notes
     # sun data missing but a sensor: still solar
     dark = profile.target(Conditions(at(2026, 6, 21, 13)), lux=LuxReading(8, "s", LUX_OUTDOOR))
-    assert dark.source == BASE_SOLAR and dark.final == 80
+    assert dark.source == BASE_SOLAR and dark.final == 80  # nothing to check it against
 
 
 # ------------------------------------------------------- Home Assistant
@@ -120,13 +121,13 @@ def test_measured_daylight_replaces_the_sun_estimate() -> None:
 async def test_outdoor_sensor_drives_the_target(hass: HomeAssistant, home) -> None:
     freezer, lights = home
     freezer.move_to(at(2026, 6, 21, 13))
-    hass.states.async_set("sensor.out", "6", LUX)  # a storm darkens the sky
+    hass.states.async_set("sensor.out", "100", LUX)  # a storm darkens the sky
     _, acc = await _lamp(hass, lights, config=solar_ab(lux_sensor="sensor.out"))
     hap_write(acc, {"On": 1})
     await hass.async_block_till_done()
-    assert brightness_calls(lights, "light.lamp")[-1]["brightness_pct"] == 80
+    assert brightness_calls(lights, "light.lamp")[-1]["brightness_pct"] == 70
     trace = acc.brightness.status()["computation"]
-    assert trace["daylight"]["source"] == SOURCE_LUX and trace["daylight"]["lux"] == 6
+    assert trace["daylight"]["source"] == SOURCE_LUX and trace["daylight"]["lux"] == 100
 
     hass.states.async_set("sensor.out", "25000", LUX)
     assert acc.brightness.status()["target"] == 40
@@ -155,9 +156,9 @@ async def test_continuous_mode_follows_the_outdoor_sensor(hass: HomeAssistant, h
     lights.calls.clear()
     await advance(hass, freezer, 61)
     assert brightness_calls(lights, "light.lamp") == []  # no change, no command
-    hass.states.async_set("sensor.out", "6", LUX)  # a cloud burst: dark
+    hass.states.async_set("sensor.out", "100", LUX)  # a storm: dark
     await advance(hass, freezer, 61)
-    assert pct(hass, "light.lamp") == 80
+    assert pct(hass, "light.lamp") == 70
 
 
 @pytest.fixture
@@ -222,9 +223,9 @@ async def test_indoor_reading_expires_and_needs_the_lights_off(hass: HomeAssista
     await advance(hass, freezer, SETTLE_SECONDS + 1)
     assert acc.brightness.status()["computation"]["daylight"]["lux"] == 20
     await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True)
-    await advance(hass, freezer, 30 * 60)
+    await advance(hass, freezer, 3 * 3600)
     assert acc.brightness.status()["computation"]["daylight"]["held"] is True
-    await advance(hass, freezer, 31 * 60)  # more than an hour on
+    await advance(hass, freezer, 3600 + 60)  # more than four hours on
     status = acc.brightness.status()
     assert NOTE_EXPIRED in status["computation"]["notes"]
     assert status["computation"]["daylight"]["source"] == SOURCE_SUN
@@ -270,3 +271,69 @@ async def test_no_sensor_changes_nothing(hass: HomeAssistant, home) -> None:
     trace = acc.brightness.status()["computation"]
     assert trace["daylight"]["source"] == SOURCE_SUN and "lux" not in trace["daylight"]
     assert acc.brightness.status()["target"] == 40
+
+
+# ------------------------------------------------------- fusion with the sun
+
+
+def test_a_kept_reading_follows_the_sun() -> None:
+    from custom_components.adaptive_homekit.solar import follow_sun
+
+    assert follow_sun(0.5, 0.8, 0.4) == pytest.approx(0.25)  # same share of the sun
+    assert follow_sun(0.5, 0.8, 0.8) == 0.5  # nothing moved
+    assert follow_sun(0.9, 0.5, 1.0) == 1  # never above full daylight
+    assert follow_sun(0.05, 0.02, 0.3) == pytest.approx(0.33)  # near night: by difference
+    assert follow_sun(0.05, 0.02, 0.0) == pytest.approx(0.03)
+
+
+def test_no_daylight_after_dusk_whatever_the_sensor_says() -> None:
+    from custom_components.adaptive_homekit.solar import NOTE_LUX_NIGHT
+
+    night = sun_at(-20, 0)
+    for placement in (LUX_OUTDOOR, LUX_INDOOR):
+        estimate = daylight_from_lux(LuxReading(400, "s", placement), sun=night)
+        assert estimate.value == 0 and NOTE_LUX_NIGHT in estimate.notes
+    dusk = daylight_from_lux(LuxReading(400, "s", LUX_OUTDOOR), sun=sun_at(-3, 270))
+    assert dusk.value > 0  # civil twilight: still daylight
+
+
+def test_outdoor_darkness_under_a_high_sun_is_not_believed() -> None:
+    from custom_components.adaptive_homekit.solar import NOTE_LUX_DARK_IN_DAY, lux_implausible
+
+    covered = LuxReading(3, "sensor.out", LUX_OUTDOOR)
+    assert lux_implausible(covered, sun_at(40)) == NOTE_LUX_DARK_IN_DAY
+    assert lux_implausible(covered, sun_at(4)) is None  # low sun: can be that dark
+    assert lux_implausible(LuxReading(3, "s", LUX_INDOOR), sun_at(40)) is None  # blinds
+    profile = resolve_profile(cfg(), "light.x", None)
+    noon = conditions(at(2026, 6, 21, 13))
+    result = profile.target(noon, lux=covered)
+    assert result.final == profile.target(noon).final  # the sun estimate
+    assert result.daylight.source == SOURCE_SUN and NOTE_LUX_DARK_IN_DAY in result.notes
+
+
+async def test_kept_indoor_reading_follows_the_sun_down(hass: HomeAssistant, home) -> None:
+    from custom_components.adaptive_homekit.solar import NOTE_LUX_FOLLOWS_SUN
+
+    freezer, lights = home
+    freezer.move_to(at(2026, 12, 21, 14))  # winter afternoon, the sun going down
+    area = ar.async_get(hass).async_create("Office")
+    er.async_get(hass).async_get_or_create("light", "test", "lamp", suggested_object_id="lamp")
+    er.async_get(hass).async_update_entity("light.lamp", area_id=area.id)
+    hass.states.async_set("sensor.office", "120", LUX)
+    config = solar_ab()
+    config["rooms"] = {area.id: {"lux_sensor": "sensor.office"}}
+    _, acc = await _lamp(hass, lights, config=config)
+    measured = acc.brightness.status()["computation"]["daylight"]["value"]
+    assert measured > 0
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True)
+    hass.states.async_set("sensor.office", "800", LUX)  # the lamp itself: ignored
+    seen = []
+    for _ in range(8):  # 14:00 → 18:00 (sunset 16:56, civil dusk 17:35)
+        await advance(hass, freezer, 30 * 60)
+        computation = acc.brightness.status()["computation"]
+        seen.append(computation["daylight"]["value"])
+        assert computation["daylight"]["held"] is True
+    assert NOTE_LUX_FOLLOWS_SUN in computation["daylight"]["notes"]
+    assert seen == sorted(seen, reverse=True) and seen[0] < measured  # down with the sun
+    assert seen[-1] == 0  # after dusk: no daylight
+    assert pct(hass, "light.lamp") == 80  # evening level, without any new reading

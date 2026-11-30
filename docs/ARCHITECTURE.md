@@ -279,8 +279,14 @@ our updates that then changes the colour is a manual change.
   sensor; otherwise a room's own sensor is indoor and the house's is outdoor. **Indoor feedback**:
   the provider knows which exposed lights use each indoor sensor (cached with the profiles) and
   only takes a value when all are off and the last one went off at least 60 s earlier (the
-  bridge reports `light_off`); readings are taken at each cycle and at each target computation;
-  a held value is used for at most an hour. Forecasts (day charts) never use a sensor.
+  bridge reports `light_off`); readings are taken at each cycle and at each target computation.
+  Forecasts (day charts) never use a sensor.
+* **Sun / sensor fusion** (`solar.py`, only when the sun's position is known): a kept indoor
+  reading stores the sun's part (`elevation_daylight`) when it was taken and `follow_sun`
+  scales it by `sun_now / sun_then` (or shifts it by the difference when `sun_then` < 0.1),
+  for at most 4 h (1 h without sun data); below civil twilight any measured daylight is 0;
+  `lux_implausible` rejects an outdoor reading ≤ 10 lx with the sun ≥ 10° (the profile then
+  uses the sun estimate and keeps the note).
 * **Rooms.** Orientation uses the azimuth: factor `0.6 + 0.4 × facing × exposure` when the sun is
   up, 1 when the orientation is unknown. No windows: no daylight. This is an estimate that is
   documented as such, never a lux value; a light sensor provides the same `DaylightEstimate`

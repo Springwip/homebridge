@@ -11,8 +11,9 @@ lights this integration controls: more light measured → lower target → less
 light measured → higher target. Its value is therefore only taken while every
 exposed light using that sensor is off, and has been off for
 ``SETTLE_SECONDS`` (fades end, the sensor reports). While they are on, the last
-such reading is kept for at most ``HOLD_SECONDS``; after that the sun estimate
-is used. Readings are taken at each Adaptive Brightness cycle and whenever a
+such reading is used for at most ``HOLD_SECONDS``, following the sun since it
+was taken (``solar.follow_sun``); after that the sun estimate is used.
+Readings are taken at each Adaptive Brightness cycle and whenever a
 target is computed. Lights not exposed by the bridge cannot be accounted for.
 
 Outdoor sensors are read as they are: they do not see the lights.
@@ -31,14 +32,17 @@ from homeassistant.const import (
     STATE_ON,
 )
 
-from .solar import LUX_INDOOR, LuxReading
+from .solar import LUX_INDOOR, LuxReading, elevation_daylight
 
 if TYPE_CHECKING:
     from .bridge import AdaptiveHomeKitBridge
     from .brightness_profiles import EffectiveProfile
 
 SETTLE_SECONDS: Final = 60.0
-HOLD_SECONDS: Final = 3600.0
+# How long a reading taken with the lights off is used while they are on: it
+# follows the sun when the sun's position is known, otherwise it is kept as is.
+HOLD_SECONDS: Final = 4 * 3600.0
+HOLD_SECONDS_WITHOUT_SUN: Final = 3600.0
 ILLUMINANCE: Final = "illuminance"
 LUX_UNITS: Final = (LIGHT_LUX, "lux")
 
@@ -46,7 +50,7 @@ NOTE_UNAVAILABLE: Final = "light sensor unavailable: sun estimate used"
 NOTE_INVALID: Final = "light sensor value is not an illuminance in lx: sun estimate used"
 NOTE_NOT_YET: Final = "indoor light sensor: no reading with the lights off yet: sun estimate used"
 NOTE_EXPIRED: Final = (
-    "indoor light sensor: last reading with the lights off is over an hour old: sun estimate used"
+    "indoor light sensor: last reading with the lights off is too old: sun estimate used"
 )
 
 
@@ -56,7 +60,8 @@ class LuxProvider:
     def __init__(self, bridge: AdaptiveHomeKitBridge) -> None:
         self.bridge = bridge
         self.hass = bridge.hass
-        self._held: dict[str, tuple[float, float]] = {}  # sensor → (lux, monotonic)
+        # sensor → (lux, monotonic, sun part then or None)
+        self._held: dict[str, tuple[float, float, float | None]] = {}
         self._last_off: dict[str, float] = {}  # sensor → when one of its lights went off
         self._users: dict[str, list[str]] | None = None  # indoor sensor → its lights
 
@@ -110,8 +115,15 @@ class LuxProvider:
             return None
         value = self.value(sensor)
         if not isinstance(value, str):
-            self._held[sensor] = (value, now)
+            self._held[sensor] = (value, now, self._sun_part())
         return value
+
+    def _sun_part(self) -> float | None:
+        """The sun's part of daylight now (what a kept reading is followed from)."""
+        conditions = self.bridge.brightness_conditions()
+        if conditions.sun is None:
+            return None
+        return elevation_daylight(conditions.sun.elevation, conditions.full_elevation)
 
     def observe(self) -> None:
         """Adaptive Brightness cycle: take the indoor readings that can be taken."""
@@ -137,6 +149,7 @@ class LuxProvider:
         held = self._held.get(sensor)
         if held is None:
             return NOTE_NOT_YET
-        if now - held[1] > HOLD_SECONDS:
+        lux, taken, sun_then = held
+        if now - taken > (HOLD_SECONDS if sun_then is not None else HOLD_SECONDS_WITHOUT_SUN):
             return NOTE_EXPIRED
-        return LuxReading(held[0], sensor, placement, full, held=True)
+        return LuxReading(lux, sensor, placement, full, held=True, sun_part_then=sun_then)
