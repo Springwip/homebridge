@@ -1,12 +1,12 @@
 # Changelog
 
-Versions are numbered `x.y.z`:
+Versions are numbered v`x.y.z`:
 
-- `0.y.z` (0.1.0, 0.2.0, …): minor versions, before the first validated release;
-- `1.y.z` (1.0.0, 1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
+- v`0.y.z` (v0.1.0,V0.2.0, …): minor versions, before the first validated release;
+- v`1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
-## 0.7.0
+## v0.7.0
 
 - **Entity organisation** in four levels on Home Assistant devices, without changing the
   Adaptive Lighting / Adaptive Brightness engines:
@@ -23,10 +23,10 @@ Versions are numbered `x.y.z`:
 - No duplicates: brightness-only entities are not created for on/off lights.
 - The bridge device is registered first; rooms and stand-alone lights are linked to it
   (`via_device_id` on Home Assistant 2026.10+, no deprecation warning).
-- **Compatibility:** every entity that existed in 0.6.0 keeps its unique id, hence its entity id,
+- **Compatibility:** every entity that existed in v0.6.0 keeps its unique id, hence its entity id,
   history, statistics and automations. Nothing to migrate. Attributes are unchanged.
 
-| Level | 0.6.0 (entity id kept on upgrade) | 0.7.0 friendly name | Device in 0.7.0 | Visibility |
+| Level | v0.6.0 (entity id kept on upgrade) | v0.7.0 friendly name | Device in v0.7.0 | Visibility |
 |---|---|---|---|---|
 | Global | `sensor.<bridge>_status` | Status | bridge | visible |
 | Global | `sensor.<bridge>_lights_with_adaptive_lighting` | Adaptive Lighting - active lights | bridge | visible |
@@ -46,7 +46,7 @@ Versions are numbered `x.y.z`:
 | Diagnostic | — (new) | Model | light | diagnostic, disabled by default |
 | Diagnostic | — (new) | Synchronisation | light | diagnostic, disabled by default |
 
-## 0.6.0
+## v0.6.0
 
 - **Device Intelligence**: lights are identified from Home Assistant's registries, whatever the
   integration (Hue, ZHA, Zigbee2MQTT, Matter, deCONZ, Govee, WiZ, LIFX, Tapo…). The result is
@@ -66,7 +66,7 @@ Versions are numbered `x.y.z`:
 - Hardware information in the target-brightness sensors and in the diagnostics (no serial
   numbers).
 
-## 0.5.0
+## v0.5.0
 
 - Rooms (completing the room-profile specification):
   - The configuration lists show the level used by each light as **Global / Room / Individual**
@@ -79,7 +79,7 @@ Versions are numbered `x.y.z`:
 - New test: editing the global profile and curve from the UI keeps room and light
   customisations.
 
-## 0.4.0
+## v0.4.0
 
 - **Adaptive Brightness**: brightness following a 24 h curve (linear interpolation, midnight,
   local time and daylight saving time), with two independent modes: brightness on turn on and
@@ -98,13 +98,13 @@ Versions are numbered `x.y.z`:
 - Configuration migration 1.1 → 1.2: Adaptive Brightness is added disabled, and existing
   settings are kept.
 
-## 0.3.0
+## v0.3.0
 
 - Fix lights that could not be turned off from Apple Home: iOS writes `On` as `0` / `1`
   (not `false` / `true`), and `0` was handled as a turn-on request.
 - Tests and the end-to-end controller now send booleans exactly like iOS.
 
-## 0.2.0
+## v0.2.0
 
 - Fix "Invalid handler specified" when adding the integration on recent Home Assistant
   releases: `async_extract_referenced_entity_ids` moved from `helpers.service` to
@@ -115,7 +115,7 @@ Versions are numbered `x.y.z`:
 - The setup code and URI are logged at debug level while the bridge is unpaired.
 - Tested on Home Assistant 2026.2.3, 2026.10.4 and 2026.11.3.
 
-## 0.1.0
+## v0.1.0
 
 - First release: HomeKit bridge for Home Assistant lights with Apple Adaptive Lighting
   (protocol verified byte-for-byte against HAP-NodeJS).
