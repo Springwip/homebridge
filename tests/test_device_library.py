@@ -284,3 +284,36 @@ async def test_refresh_only_when_needed(hass, lights) -> None:
     with patch.object(dl.DeviceLibrary, "async_refresh") as refresh:
         await _bridge(hass, lights, "light.a")  # identified: no download
     refresh.assert_not_called()
+
+
+async def test_light_group_identified_from_its_members(hass, lights) -> None:
+    """A light group (no device of its own) takes the model shared by its members."""
+    members = [f"light.k{i}" for i in range(4)]
+    for entity_id in members:
+        register(hass, entity_id, "zha", "IKEA of Sweden", "TRADFRI bulb E27 WS globe 806lm")
+        lights.add(entity_id, HUE_WHITE_AMBIANCE, state="on")
+    lights.add("light.kitchen", HUE_WHITE_AMBIANCE, state="on")
+    attrs = dict(hass.states.get("light.kitchen").attributes)
+    hass.states.async_set("light.kitchen", "on", {**attrs, "entity_id": members})
+    await setup_bridge(hass, ["light.kitchen"])
+    library = get_library(hass)
+    info = library.hardware("light.kitchen")
+    assert info.model_source == "group" and info.group_members == members
+    assert info.model.key == library.hardware("light.k0").model.key
+    assert info.profile.lumens == 806  # per bulb: each bulb gets the same percentage
+    assert info.identity.manufacturer == "IKEA of Sweden"
+
+    # A member identified as another model: the group is no longer identified.
+    library.set_model("light.k3", "hue_lca001")
+    mixed = library.hardware("light.kitchen")
+    assert mixed.model is None and mixed.group_models["light.k3"] == "hue_lca001"
+
+    # A member not identified at all.
+    library.reset_model("light.k3")
+    library.set_model("light.k2", None)
+    partial = library.hardware("light.kitchen")
+    assert partial.model is None and partial.group_models["light.k2"] is None
+
+    # The user can still choose the group's model directly.
+    library.set_model("light.kitchen", "hue_lca001")
+    assert library.hardware("light.kitchen").model_source == "user"

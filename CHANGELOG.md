@@ -10,6 +10,8 @@ Versions are numbered `vX.y.z`:
 
 - **License: GNU GPL version 3 or later** (`GPL-3.0-or-later`, see `LICENSE`). The Adaptive Lighting module
   derived from HAP-NodeJS keeps its Apache-2.0 attribution (`NOTICE`, `LICENSES/Apache-2.0.txt`).
+- **Light groups** are identified from their members: a group of identical bulbs takes their
+  model ("4 × …", lumens per bulb); a group of different or unidentified lights says so.
 - **Project icon**, shown by Home Assistant from the integration itself (`brand/`, no
   submission to the brands repository needed); source in `docs/icon.svg`.
 - **Requires Home Assistant 2026.10 or newer** (and Python 3.14, like Home Assistant itself).

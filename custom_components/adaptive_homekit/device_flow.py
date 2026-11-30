@@ -172,8 +172,19 @@ class DeviceOptionsMixin:
         if info.model_source == "user":
             what = info.model.name if info.model else self._dt("hw_not_in_library")
             state = f"✏️ {what}"
+        elif info.model is not None and info.model_source == "group":
+            count = len(info.group_members)
+            state = f"{STATUS_ICON[status]} {count} × {info.model.name}"
         elif info.model is not None:
             state = f"{STATUS_ICON[status]} {info.model.name}"
+        elif info.group_members:
+            count = len(info.group_members)
+            unknown = sum(1 for key in info.group_models.values() if key is None)
+            state = "⚠️ " + (
+                self._dt("hw_group_unknown", count=count, unknown=unknown)
+                if unknown
+                else self._dt("hw_group_mixed", count=count)
+            )
         elif status is MatchStatus.AMBIGUOUS:
             state = f"❓ {self._dt('hw_ambiguous', count=len(info.match.candidates))}"
         else:
@@ -184,8 +195,15 @@ class DeviceOptionsMixin:
             if lumens
             else self._dt("hw_no_lumens")
         )
+        if lumens and info.model_source == "group":
+            flux += f" {self._dt('hw_per_bulb')}"
         maker = info.identity.manufacturer or "?"
         model = info.identity.model_id or info.identity.model or "?"
+        if info.group_members:
+            maker = self._dt("hw_group", count=len(info.group_members)) + (
+                f" · {maker}" if info.model_source == "group" else ""
+            )
+            model = model if info.model_source == "group" else "…"
         check = " · ✔︎" if info.validated else ""
         return f"- **{self._name(entity_id)}** — {maker} / {model} → {state} · {flux}{check}"
 

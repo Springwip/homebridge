@@ -20,7 +20,7 @@ One library per Home Assistant instance (shared by every bridge):
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 import json
 import logging
@@ -38,7 +38,7 @@ from homeassistant.components.light import (
     brightness_supported,
     color_temp_supported,
 )
-from homeassistant.const import ATTR_SUPPORTED_FEATURES
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -89,6 +89,9 @@ TECHNOLOGY_BY_INTEGRATION = {
     "nanoleaf": "Wi-Fi / Thread",
 }
 
+# Groups of groups are followed this deep (and never in a loop).
+MAX_GROUP_DEPTH = 2
+
 COLOUR_MODES = {ColorMode.HS, ColorMode.RGB, ColorMode.RGBW, ColorMode.RGBWW, ColorMode.XY}
 
 
@@ -100,9 +103,12 @@ class HardwareInfo:
     identity: DeviceIdentity
     match: MatchResult
     model: CatalogModel | None
-    model_source: str  # automatic | user | none
+    model_source: str  # automatic | user | group | none
     validated: bool
     profile: HardwareProfile
+    # Light groups: identified from their members (same model for all of them).
+    group_members: list[str] = field(default_factory=list)
+    group_models: dict[str, str | None] = field(default_factory=dict)
 
     @property
     def limits(self) -> HardwareLimits:
@@ -134,6 +140,7 @@ class HardwareInfo:
             "model": self.model.key if self.model else None,
             "model_source": self.model_source,
             "validated": self.validated,
+            "group_members": self.group_members,
             "hardware": self.profile.as_dict(),
         }
 
@@ -259,36 +266,50 @@ class DeviceLibrary:
     def _decision(self, entity_id: str) -> dict[str, Any]:
         return self.data["devices"].get(entity_id) or {}
 
-    def _signature(self, entity_id: str) -> tuple[Any, ...]:
-        """The state attributes ``reported()`` reads (rarely change)."""
+    def _signature(self, entity_id: str, depth: int = 0) -> tuple[Any, ...]:
+        """The state attributes the result depends on (rarely change), members included."""
         state = self.hass.states.get(entity_id)
         if state is None:
             return ()
         attrs = state.attributes
+        members = self.group_members(entity_id) if depth < MAX_GROUP_DEPTH else []
         return (
             tuple(attrs.get(ATTR_SUPPORTED_COLOR_MODES) or ()),
             attrs.get(ATTR_SUPPORTED_FEATURES),
             attrs.get(ATTR_MIN_COLOR_TEMP_KELVIN),
             attrs.get(ATTR_MAX_COLOR_TEMP_KELVIN),
             tuple(attrs.get(ATTR_EFFECT_LIST) or ()),
+            tuple((m, self._signature(m, depth + 1)) for m in members),
         )
 
-    def hardware(self, entity_id: str) -> HardwareInfo:
+    def group_members(self, entity_id: str) -> list[str]:
+        """Member lights of a light group (Home Assistant lists them in ``entity_id``)."""
+        state = self.hass.states.get(entity_id)
+        members = state.attributes.get(ATTR_ENTITY_ID) if state else None
+        if not isinstance(members, list | tuple):
+            return []
+        return [
+            m for m in members if isinstance(m, str) and m.startswith("light.") and m != entity_id
+        ]
+
+    def hardware(self, entity_id: str, depth: int = 0) -> HardwareInfo:
         """Identify a light and merge its characteristics (cached)."""
         signature = self._signature(entity_id)
         cached = self._cache.get(entity_id)
         if cached is not None and cached[0] == signature:
             return cached[1]
-        info = self._compute_hardware(entity_id)
+        info = self._compute_hardware(entity_id, depth)
         self._cache[entity_id] = (signature, info)
         return info
 
-    def _compute_hardware(self, entity_id: str) -> HardwareInfo:
+    def _compute_hardware(self, entity_id: str, depth: int = 0) -> HardwareInfo:
         identity = self.identity(entity_id)
         match = self.catalog.match(identity)
         decision = self._decision(entity_id)
         model: CatalogModel | None = None
         model_source = "none"
+        members: list[str] = []
+        member_models: dict[str, str | None] = {}
         if decision.get("model_set"):
             key = decision.get("model_key")
             model = self.catalog.models.get(key) if key else None
@@ -296,6 +317,19 @@ class DeviceLibrary:
         elif match.best:
             model = self.catalog.models.get(match.best)
             model_source = "automatic"
+        elif depth < MAX_GROUP_DEPTH and (members := self.group_members(entity_id)):
+            # A light group has no device of its own: identify it from its members.
+            infos = [self.hardware(m, depth + 1) for m in members]
+            member_models = {i.entity_id: i.model.key if i.model else None for i in infos}
+            keys = set(member_models.values())
+            if len(keys) == 1 and None not in keys:
+                first = infos[0]
+                identity, match, model, model_source = (
+                    first.identity,
+                    first.match,
+                    first.model,
+                    "group",
+                )
         documented = model.fields() if model else {}
         profile = merge_hardware(
             self.reported(entity_id, identity), documented, decision.get("overrides") or {}
@@ -308,6 +342,8 @@ class DeviceLibrary:
             model_source=model_source,
             validated=bool(decision.get("validated")),
             profile=profile,
+            group_members=members,
+            group_models=member_models,
         )
 
     def limits(self, entity_id: str) -> HardwareLimits:
@@ -320,7 +356,7 @@ class DeviceLibrary:
         decision = dict(self._decision(entity_id))
         decision.update(changes)
         self.data["devices"][entity_id] = decision
-        self._cache.pop(entity_id, None)
+        self._cache.clear()  # also the groups this light belongs to
         self._save()
 
     def set_model(self, entity_id: str, model_key: str | None) -> None:
@@ -350,7 +386,7 @@ class DeviceLibrary:
 
     def forget(self, entity_id: str) -> None:
         """Drop every decision about a light."""
-        self._cache.pop(entity_id, None)
+        self._cache.clear()
         if self.data["devices"].pop(entity_id, None) is not None:
             self._save()
 
