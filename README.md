@@ -493,6 +493,7 @@ Verified automatically (see `tests/`):
 | 95 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
 | **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 and 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
 | mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
+| Scaling and robustness (0.9): one Adaptive Brightness cycle with 50 lights resolves each profile once and stays under 0.1 s CPU; shared classification of manual changes; concurrent Adaptive Lighting + Adaptive Brightness commands; failing light (one warning, recovery); damaged storage; migration chain 1.1 → 1.4; setup code never in the logs (end to end); mypy clean on HA 2026.2 and 2026.10 | ✅ |
 | Adaptive Brightness: 93 tests (solar engine: summer and winter, short and long days, sunrise, sunset, twilight, night hours, DST, polar night, elevations, room orientations and exposure, the eight functions, main and ambient lights in the same room, function floors vs room limits, Sun integration priority and fallback to the hourly curve, both modes, manual changes; hourly curve, midnight, profiles, rooms from areas and devices, factors, limits applied once, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI and charts); end to end on HA 2026.11.3 (turn on from HomeKit applies the target) | ✅ |
 
 **Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
@@ -529,7 +530,10 @@ custom_components/adaptive_homekit/
   brightness_curve.py   24 h brightness curve, interpolation (independent of Home Assistant)
   brightness_profiles.py  global → room → function → light resolution, solar target computation
   adaptive_brightness.py  per light Adaptive Brightness controller (modes, suspension)
-  brightness_flow.py    Adaptive Brightness configuration screens
+  interventions.py      commands sent and manual-change classification (shared by both engines)
+  status.py             global and room aggregates (sensors, overview, diagnostics)
+  options.py            layout of the options (one section per light) and migration
+  brightness_flow*.py   Adaptive Brightness screens (base, global, rooms, lights)
   curve_svg.py          curve / day chart with the sun's elevation (SVG)
   solar.py              sun position, events, daylight estimate (independent of Home Assistant)
   sun_provider.py       sun data from Home Assistant (Sun integration / location)
@@ -539,10 +543,10 @@ custom_components/adaptive_homekit/
   device_library.json   sourced model library (67 models)
   device_flow.py        Device Intelligence screens
   tlv.py                TLV8 with list support
-  accessory.py          Lightbulb accessory ⇄ light entity, adaptive loop, manual change detection
-  bridge.py             HAP server, pairing, Home Assistant events
+  accessory.py          Lightbulb accessory ⇄ light entity, single command channel, AL loop
+  bridge.py             HAP server, pairing, Home Assistant events, caches
   capabilities.py       capability detection
-  storage.py            stable aid/iid, schedules, cache
+  storage.py            stable aid/iid, schedules, cache (repaired if damaged)
   config_flow.py        configuration UI
   entity.py             entity levels and devices (bridge / room / light)
   sensor.py binary_sensor.py switch.py button.py diagnostics.py

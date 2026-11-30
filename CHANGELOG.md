@@ -6,6 +6,35 @@ Versions are numbered `vX.y.z`:
 - `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## v0.9.0
+
+Technical audit and refactor: same features, same entities and identifiers, lighter at runtime.
+
+- **Performance**: profiles, rooms, hardware identification and sun conditions are cached
+  (invalidated on option or registry changes). A light's change refreshes its own entities, and
+  the global and room entities are refreshed once, coalesced. For one cycle with 50 lights:
+  34 200 → 50 profile resolutions, 350 → 100 entity writes, 1.8 s → 0.07 s CPU.
+- **One mechanism for both engines** (`interventions.py`): what was sent to each light and the
+  classification of every change (ours, or manual from HomeKit, a Home Assistant user, an
+  automation or outside) are shared by Adaptive Lighting and Adaptive Brightness.
+- **One section per light** in the options (configuration 1.4): the HomeKit / Adaptive Lighting
+  settings and the Adaptive Brightness settings of a light are stored together. Automatic
+  migration, nothing lost.
+- **Robustness**:
+  - a damaged storage file no longer stops the bridge (valid accessory ids are kept);
+  - lights on Home Assistant 2026.10 child devices are identified through their parent;
+  - service-target errors are no longer swallowed.
+- **Logs**:
+  - a failing light warns once, then reports its recovery;
+  - the HomeKit setup code is never logged or printed to the console.
+- **Quality**:
+  - mypy clean on Home Assistant 2026.2 and 2026.10, added to CI with `ruff format`;
+  - dead code removed;
+  - long functions split;
+  - Adaptive Brightness screens split into four modules.
+- New tests (278): scaling, caches, classification of changes, concurrent AL + AB commands,
+  failing lights, options layout and migration chain, damaged storage, child devices.
+
 ## v0.8.0
 
 - **Solar Adaptive Brightness**: the engine follows the real position of the sun at home

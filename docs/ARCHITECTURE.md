@@ -298,3 +298,79 @@ our updates that then changes the colour is a manual change.
   becomes solar (its curve is the fallback). Rooms, functions and lights with their own curve keep
   it in curve mode, since that choice was explicit.
 
+## 10. Architecture after the 0.9 audit
+
+The 0.9 audit kept what worked (protocol, engines, profiles, entities) and
+removed duplicated mechanisms and the quadratic work per cycle. No behaviour
+changes except quieter logs.
+
+### Modules and responsibilities
+
+| Layer | Module | Responsibility |
+|---|---|---|
+| HomeKit protocol (pure) | `adaptive_lighting.py`, `tlv.py` | Apple Adaptive Lighting, byte-for-byte HAP-NodeJS parity (untouched) |
+| Pure computations | `brightness_curve.py`, `brightness_profiles.py`, `solar.py`, `hardware.py`, `catalog.py` | curves, the **single** profile resolver and target computation, sun / daylight, hardware merge, identification |
+| HomeKit ⇄ Home Assistant | `bridge.py` | HAP server, pairing, accessory lifecycle, event routing, caches |
+| | `accessory.py` | one light: HomeKit characteristics, the **single command channel**, Adaptive Lighting loop |
+| | `interventions.py` | **shared by both engines**: what was sent to each light (`CommandTracker`) and the classification of every change (ours / manual, with its source) |
+| Adaptive Brightness | `adaptive_brightness.py`, `sun_provider.py` | per light controller (modes, suspension), sun data |
+| Hardware | `device_library.py` | identification and documented characteristics (cached), never preferences |
+| State shown to users | `status.py`, `entity.py`, `sensor.py`, `binary_sensor.py`, `switch.py`, `button.py`, `diagnostics.py` | aggregates computed once; entities on bridge / room / light devices |
+| Configuration | `options.py`, `config_flow.py`, `brightness_flow*.py`, `device_flow.py` | layout of the options and migrations; configuration screens |
+| Persistence | `storage.py` | aids / iids, AL schedules, capabilities, suspensions; repaired (valid ids kept) if damaged |
+| Compatibility | `compat.py` | Home Assistant 2026.2 → current (service targets, child devices) |
+
+There are no circular imports: the pure modules import nothing from Home
+Assistant, and `bridge` → `accessory` → controllers → `interventions` go one way.
+
+### Events and data flow
+
+```
+ light state_changed ──► bridge ──► accessory.async_update_state
+                                      ├─ interventions: external colour / brightness change?
+                                      │     → AL off (colour) / AB suspended (brightness)
+                                      ├─ turned on → one command: AB brightness + AL temperature
+                                      └─ dispatch: this light's entities now, summaries coalesced (1 s)
+ light.turn_on call ──► bridge ──► interventions.from_service_call (user / automation / kept control)
+ HomeKit write ───────► accessory ─► interventions.from_homekit ─► one light.turn_on
+ AL timer (per light, Apple's cadence) ─► accessory._apply_adaptive ─┐
+ AB tick (bridge, staggered 0.25 s)    ─► controller.continuous ──────┴► accessory command channel
+```
+
+Both engines send through the accessory, record what they sent in the same
+tracker, and are told about manual changes by the same classifier. They keep
+their own decisions: Adaptive Lighting owns the colour temperature, Adaptive
+Brightness the intensity. A brightness command carries Adaptive Lighting's
+temperature for the new level; an Adaptive Lighting update during a
+brightness fade resends the fade target with the time left.
+
+### Caches (what is not recomputed)
+
+| Cached | Invalidated by |
+|---|---|
+| effective profile and room of each light (`bridge`) | options change, entity / device registry update |
+| Adaptive Brightness view of the options (`bridge`) | options change |
+| hardware identification of each light (`device_library`) | decisions, catalogue refresh, registry update, change of the light's capability attributes |
+| current sun conditions (`sun_provider`) | 30 s, or a new `sun.sun` state |
+
+Measured on one Adaptive Brightness cycle with 50 lights (`tests/test_performance.py`):
+profile resolutions 34 200 → 50, entity state writes 350 → 100, CPU 1.8 s → 0.07 s.
+
+### Options (configuration 1.4)
+
+`options.py` documents and owns the layout: bridge settings, `lights` (every
+setting of a light: HomeKit / Adaptive Lighting keys and Adaptive Brightness
+keys, which do not overlap), and `adaptive_brightness` (shared profiles:
+global, rooms, functions). Only HomeKit-side changes reload the entry;
+Adaptive Brightness changes are applied live. Migrations run in sequence
+(1.1 → 1.2 → 1.3 → 1.4) and are tested from every older version.
+
+### Remaining limits
+
+* Home Assistant 2026.10 types schemas as `probatio` (its new validation
+  library) while still accepting voluptuous ones. The integration keeps
+  voluptuous to support 2026.2; mypy ignores those signature mismatches in the
+  four modules that build forms or service schemas.
+* `adaptive_lighting._parse_update` stays long (complexity D) on purpose: it
+  mirrors HAP-NodeJS for parity.
+
