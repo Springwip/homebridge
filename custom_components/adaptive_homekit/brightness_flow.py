@@ -77,14 +77,14 @@ from .brightness_profiles import (
     SUN_SOURCES,
     BrightnessTarget,
     EffectiveProfile,
-    default_config,
     function_profile,
     has_custom_settings,
     overrides,
     resolve_profile,
 )
-from .const import CONF_ADAPTIVE_BRIGHTNESS, CONF_ENTITIES, DOMAIN
+from .const import CONF_ENTITIES, DOMAIN
 from .device_library import get_library
+from .options import brightness_config, with_brightness_config
 from .solar import EXPOSURES, ORIENTATIONS
 from .status import LightsSummary, summarize
 
@@ -218,15 +218,14 @@ class BrightnessOptionsMixin:
     # ----------------------------------------------------------------- helpers
 
     def _ab_config(self) -> dict[str, Any]:
-        stored = self.config_entry.options.get(CONF_ADAPTIVE_BRIGHTNESS)  # type: ignore[attr-defined]
-        config = copy.deepcopy(stored) if stored else default_config()
+        options = self.config_entry.options  # type: ignore[attr-defined]
+        config = copy.deepcopy(brightness_config(options))
         for key in (C_GLOBAL, C_ROOMS, C_FUNCTIONS, C_LIGHTS):
             config.setdefault(key, {})
         return config
 
     def _ab_save(self, config: dict[str, Any]) -> ConfigFlowResult:
-        options = dict(self.config_entry.options)  # type: ignore[attr-defined]
-        options[CONF_ADAPTIVE_BRIGHTNESS] = config
+        options = with_brightness_config(self.config_entry.options, config)  # type: ignore[attr-defined]
         return self.async_create_entry(data=options)  # type: ignore[attr-defined]
 
     def _ab_bridge(self) -> Any:

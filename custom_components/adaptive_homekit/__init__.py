@@ -40,6 +40,7 @@ from .curve_svg import render_curve_svg
 from .device_library import DeviceLibrary
 from .entity import bridge_device_info
 from .interventions import SOURCE_SERVICE
+from .options import migrate_to_1_4, needs_reload
 from .storage import BridgeStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -82,6 +83,12 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
         _LOGGER.info("Migrated %s to configuration 1.3 (solar Adaptive Brightness)", entry.title)
+    if entry.minor_version < 4:
+        # 0.9: one section for every per-light setting.
+        hass.config_entries.async_update_entry(
+            entry, options=migrate_to_1_4(entry.options), minor_version=4
+        )
+        _LOGGER.info("Migrated %s to configuration 1.4 (per-light settings)", entry.title)
     return True
 
 
@@ -128,10 +135,9 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     briefly disconnect every Apple device), so those changes are applied live.
     """
     bridge: AdaptiveHomeKitBridge = entry.runtime_data
-    old = {k: v for k, v in bridge.options_snapshot.items() if k != CONF_ADAPTIVE_BRIGHTNESS}
-    new = {k: v for k, v in entry.options.items() if k != CONF_ADAPTIVE_BRIGHTNESS}
+    reload = needs_reload(bridge.options_snapshot, entry.options)
     bridge.options_snapshot = dict(entry.options)
-    if old == new:
+    if not reload:
         bridge.async_brightness_config_changed()
         return
     await hass.config_entries.async_reload(entry.entry_id)

@@ -554,10 +554,15 @@ async def test_migration_from_previous_version(hass, lights) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 3
-    assert entry.options["adaptive_brightness"] == default_config()
+    assert entry.minor_version == 4
+    expected = default_config()
+    del expected["lights"]  # per-light settings live in options["lights"] since 1.4
+    assert entry.options["adaptive_brightness"] == expected
+    assert entry.options["lights"] == {"light.lamp": {"min_kelvin": 2700}}  # moved, not lost
+    assert "light_settings" not in entry.options
     for key, value in old_options.items():
-        assert entry.options[key] == value  # nothing lost
+        if key != "light_settings":
+            assert entry.options[key] == value  # nothing lost
     assert not entry.runtime_data.brightness_enabled  # off until the user enables it
 
 

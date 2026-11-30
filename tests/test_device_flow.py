@@ -162,7 +162,7 @@ async def test_functions_and_calibration(hass, entry) -> None:
         },
     )
     await hass.async_block_till_done()
-    light = entry.options["adaptive_brightness"]["lights"]["light.desk"]
+    light = entry.options["lights"]["light.desk"]
     assert light == {"function": "decorative", "calibration": True, "reference_lumens": 806}
     status = entry.runtime_data.accessories["light.desk"].brightness.status()
     assert status["function"] == "decorative" and status["sources"]["factor"] == "function"

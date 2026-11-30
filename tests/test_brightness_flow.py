@@ -13,6 +13,7 @@ from homeassistant.helpers import area_registry as ar, entity_registry as er
 import pytest
 
 from custom_components.adaptive_homekit.const import DOMAIN
+from custom_components.adaptive_homekit.options import brightness_config, with_brightness_config
 
 from .common import HUE_WHITE_AMBIANCE, ON_OFF, FakeLights, entity_id_of, setup_bridge
 from .test_adaptive_brightness import ab
@@ -57,7 +58,8 @@ async def _open(hass: HomeAssistant, entry, step: str, sub: str | None = None):
 
 
 def _ab(entry) -> dict:
-    return entry.options["adaptive_brightness"]
+    """Adaptive Brightness configuration, with each light's settings."""
+    return brightness_config(entry.options)
 
 
 async def test_overview(hass: HomeAssistant, entry) -> None:
@@ -260,10 +262,10 @@ async def test_entities(hass: HomeAssistant, entry) -> None:
 async def test_levels_and_lists_in_french(hass: HomeAssistant, entry) -> None:
     """Global / Pièce / Individuel shown in the language of Home Assistant."""
     hass.config.language = "fr"
-    config = dict(entry.options["adaptive_brightness"])
+    config = brightness_config(entry.options)
     config["rooms"] = {entry.area_id: {"min_brightness": 25, "curve": [["00:00", 40]]}}
     hass.config_entries.async_update_entry(
-        entry, options={**entry.options, "adaptive_brightness": config}
+        entry, options=with_brightness_config(entry.options, config)
     )
     await hass.async_block_till_done()
     result = await _open(hass, entry, "ab_lights")
@@ -275,7 +277,7 @@ async def test_levels_and_lists_in_french(hass: HomeAssistant, entry) -> None:
     assert "![day](" in rooms  # the room profile over today is shown in the list
     config = {**config, "lights": {"light.sofa": {"factor": 0.7}}}  # new options, not in place
     hass.config_entries.async_update_entry(
-        entry, options={**entry.options, "adaptive_brightness": config}
+        entry, options=with_brightness_config(entry.options, config)
     )
     await hass.async_block_till_done()
     result = await _open(hass, entry, "ab_overview")
@@ -302,11 +304,11 @@ async def test_room_suggestion_is_only_a_hint(hass: HomeAssistant, entry) -> Non
 
 
 async def test_global_change_from_ui_keeps_customisations(hass: HomeAssistant, entry) -> None:
-    config = dict(entry.options["adaptive_brightness"])
+    config = brightness_config(entry.options)
     config["rooms"] = {entry.area_id: {"curve": [["00:00", 40]], "min_brightness": 25}}
     config["lights"] = {"light.sofa": {"factor": 0.5, "transition": 10}}
     hass.config_entries.async_update_entry(
-        entry, options={**entry.options, "adaptive_brightness": config}
+        entry, options=with_brightness_config(entry.options, config)
     )
     await hass.async_block_till_done()
     result = await _open(hass, entry, "ab_global")

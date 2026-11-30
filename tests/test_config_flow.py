@@ -12,7 +12,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.adaptive_homekit.const import (
     CONF_BRIDGE_ENABLED,
     CONF_ENTITIES,
-    CONF_LIGHT_SETTINGS,
     DOMAIN,
 )
 from custom_components.adaptive_homekit.diagnostics import (
@@ -137,7 +136,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options[CONF_LIGHT_SETTINGS]["light.strip"]["emulate_color_temp"] is True
+    assert entry.options["lights"]["light.strip"]["emulate_color_temp"] is True
     strip = entry.runtime_data.accessories["light.strip"]
     assert strip.adaptive is not None and strip.caps.min_kelvin == 2700
     assert strip.adaptive.temperature_adjustment == 5

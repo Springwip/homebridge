@@ -151,7 +151,7 @@ async def setup_bridge(
         domain=DOMAIN,
         entry_id=entry_id,
         version=1,
-        minor_version=3,
+        minor_version=3,  # 1.3 layout on purpose: every test also runs the 1.4 migration
         title="Test bridge",
         data={CONF_BRIDGE_NAME: "Test bridge", CONF_PORT: 21099},
         options={

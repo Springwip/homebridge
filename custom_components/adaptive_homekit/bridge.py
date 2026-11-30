@@ -54,20 +54,17 @@ from .brightness_profiles import (
     F_AREA,
     Conditions,
     EffectiveProfile,
-    default_config,
     engine_settings,
     resolve_profile,
 )
 from .capabilities import LightCapabilities, apply_settings, detect_capabilities
 from .compat import referenced_entities
 from .const import (
-    CONF_ADAPTIVE_BRIGHTNESS,
     CONF_ADVERTISE_IP,
     CONF_BRIDGE_ENABLED,
     CONF_BRIDGE_NAME,
     CONF_DETECT_EXTERNAL_CHANGES,
     CONF_ENTITIES,
-    CONF_LIGHT_SETTINGS,
     CONF_MIN_MIRED_DELTA,
     CONF_PORT,
     CONF_TRANSITION,
@@ -90,6 +87,7 @@ from .interventions import (
     COLOR_SERVICE_KEYS,
     from_service_call,
 )
+from .options import brightness_config, homekit_light_settings
 from .storage import BridgeStorage, PersistentIIDManager
 from .sun_provider import SunProvider
 
@@ -179,6 +177,7 @@ class AdaptiveHomeKitBridge:
         self.options_snapshot: dict[str, Any] = dict(entry.options)
         # Caches, cleared when the configuration or the registries change.
         self._cache_config: Any = None
+        self._brightness_config: dict[str, Any] = {}
         self._profiles: dict[str, EffectiveProfile] = {}
         self._areas: dict[str, tuple[str | None, str]] = {}
         self._summary_unsub: CALLBACK_TYPE | None = None
@@ -226,15 +225,16 @@ class AdaptiveHomeKitBridge:
         return bool(self.options.get(CONF_DETECT_EXTERNAL_CHANGES, DEFAULT_DETECT_EXTERNAL_CHANGES))
 
     def light_settings(self, entity_id: str) -> dict[str, Any]:
-        """Per light settings."""
-        return dict(self.options.get(CONF_LIGHT_SETTINGS, {}).get(entity_id, {}))
+        """HomeKit / Adaptive Lighting settings of a light."""
+        return homekit_light_settings(self.options, entity_id)
 
     # --------------------------------------------------- adaptive brightness
 
     @property
     def brightness_config(self) -> dict[str, Any]:
         """Adaptive Brightness configuration (profiles, master switch)."""
-        return self.options.get(CONF_ADAPTIVE_BRIGHTNESS) or default_config()
+        self._valid_cache()
+        return self._brightness_config
 
     @property
     def brightness_enabled(self) -> bool:
@@ -257,15 +257,17 @@ class AdaptiveHomeKitBridge:
 
     def _valid_cache(self) -> None:
         """Drop cached profiles when the Adaptive Brightness options changed."""
-        config = self.options.get(CONF_ADAPTIVE_BRIGHTNESS)
-        if config is not self._cache_config:
-            self._cache_config = config
+        options = self.entry.options
+        if options is not self._cache_config:
+            self._cache_config = options
+            self._brightness_config = brightness_config(options)
             self._profiles.clear()
             self._areas.clear()
 
     @callback
     def invalidate_caches(self, _event: Any = None) -> None:
-        """Registries changed (areas, devices): recompute rooms and profiles."""
+        """Options or registries changed: recompute rooms and profiles."""
+        self._cache_config = None
         self._profiles.clear()
         self._areas.clear()
 

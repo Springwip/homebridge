@@ -19,10 +19,11 @@ CONF_TRANSITION: Final = "transition"
 CONF_MIN_MIRED_DELTA: Final = "min_mired_delta"
 CONF_DETECT_EXTERNAL_CHANGES: Final = "detect_external_changes"
 CONF_ADVERTISE_IP: Final = "advertise_ip"
-CONF_LIGHT_SETTINGS: Final = "light_settings"
+CONF_LIGHTS: Final = "lights"  # every per-light setting (configuration 1.4)
+CONF_LIGHT_SETTINGS: Final = "light_settings"  # before 1.4 (migration only)
 CONF_ADAPTIVE_BRIGHTNESS: Final = "adaptive_brightness"
 
-# Per light settings (stored in options[CONF_LIGHT_SETTINGS][entity_id])
+# HomeKit / Adaptive Lighting settings of a light (options[CONF_LIGHTS][entity_id])
 CONF_MIN_KELVIN: Final = "min_kelvin"
 CONF_MAX_KELVIN: Final = "max_kelvin"
 CONF_TEMPERATURE_OFFSET: Final = "temperature_offset"

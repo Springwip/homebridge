@@ -12,9 +12,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import slugify
 
 from . import AdaptiveHomeKitConfigEntry
-from .brightness_profiles import C_ENABLED, C_LIGHTS, F_ENABLED, default_config
-from .const import CONF_ADAPTIVE_BRIGHTNESS, CONF_BRIDGE_ENABLED
+from .brightness_profiles import C_ENABLED, C_LIGHTS, F_ENABLED
+from .const import CONF_BRIDGE_ENABLED
 from .entity import AdaptiveHomeKitEntity, LightEntity
+from .options import brightness_config, with_brightness_config
 
 
 async def async_setup_entry(
@@ -35,10 +36,10 @@ async def async_setup_entry(
 def _update_brightness_config(entity: AdaptiveHomeKitEntity, change: Any) -> None:
     """Apply a change to the Adaptive Brightness options (live, no restart)."""
     entry = entity.bridge.entry
-    config = copy.deepcopy(dict(entry.options.get(CONF_ADAPTIVE_BRIGHTNESS) or default_config()))
+    config = copy.deepcopy(brightness_config(entry.options))
     change(config)
     entity.hass.config_entries.async_update_entry(
-        entry, options={**entry.options, CONF_ADAPTIVE_BRIGHTNESS: config}
+        entry, options=with_brightness_config(entry.options, config)
     )
 
 

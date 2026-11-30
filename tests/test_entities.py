@@ -225,12 +225,12 @@ async def test_per_light_adaptive_brightness_switch(hass: HomeAssistant, home) -
     await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get(switch).state == "off"
-    assert entry.options["adaptive_brightness"]["lights"]["light.sofa"] == {"enabled": False}
+    assert entry.options["lights"]["light.sofa"] == {"enabled": False}
     assert not entry.runtime_data.accessories["light.sofa"].brightness.controlling
     assert entry.runtime_data.accessories["light.lamp"].brightness.controlling
     await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
     await hass.async_block_till_done()
-    assert "light.sofa" not in entry.options["adaptive_brightness"]["lights"]  # back to inherited
+    assert "light.sofa" not in entry.options["lights"]  # back to inherited
     assert hass.states.get(switch).attributes["setting_from"] == "global"
 
 

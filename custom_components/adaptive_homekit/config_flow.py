@@ -27,7 +27,7 @@ from .const import (
     CONF_DETECT_EXTERNAL_CHANGES,
     CONF_EMULATE_COLOR_TEMP,
     CONF_ENTITIES,
-    CONF_LIGHT_SETTINGS,
+    CONF_LIGHTS,
     CONF_MAX_KELVIN,
     CONF_MIN_KELVIN,
     CONF_MIN_MIRED_DELTA,
@@ -44,6 +44,7 @@ from .const import (
 )
 from .device_flow import DeviceOptionsMixin
 from .helpers import capabilities_table, native_homekit_conflicts
+from .options import all_homekit_light_settings, with_homekit_light_settings
 
 CONF_LIGHT = "light"
 
@@ -75,7 +76,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create a bridge."""
 
     VERSION = 1
-    MINOR_VERSION = 3
+    MINOR_VERSION = 4
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
@@ -133,7 +134,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_TRANSITION: DEFAULT_TRANSITION,
                         CONF_MIN_MIRED_DELTA: DEFAULT_MIN_MIRED_DELTA,
                         CONF_DETECT_EXTERNAL_CHANGES: DEFAULT_DETECT_EXTERNAL_CHANGES,
-                        CONF_LIGHT_SETTINGS: {},
+                        CONF_LIGHTS: {},
                         CONF_ADAPTIVE_BRIGHTNESS: default_config(),
                     },
                 )
@@ -200,7 +201,9 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
                 "port": str(self.config_entry.data.get(CONF_PORT)),
                 "count": str(len(entities)),
                 "active": str(active),
-                "lights": capabilities_table(self.hass, entities, options.get(CONF_LIGHT_SETTINGS)),
+                "lights": capabilities_table(
+                    self.hass, entities, all_homekit_light_settings(options)
+                ),
             },
         )
 
@@ -222,7 +225,7 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
             errors=errors,
             description_placeholders={
                 "lights": capabilities_table(
-                    self.hass, current, self._options.get(CONF_LIGHT_SETTINGS)
+                    self.hass, current, all_homekit_light_settings(self._options)
                 ),
                 "conflicts": ", ".join(conflicts) or "none",
             },
@@ -306,7 +309,7 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
     ) -> ConfigFlowResult:
         """Per light limitations / adjustments."""
         assert self._light is not None
-        all_settings: dict[str, Any] = dict(self._options.get(CONF_LIGHT_SETTINGS, {}))
+        all_settings = all_homekit_light_settings(self._options)
         settings = dict(all_settings.get(self._light, {}))
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -322,7 +325,9 @@ class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, DeviceOptionsMixin, Opt
                     CONF_MAX_KELVIN: int(max_k) if max_k else None,
                     CONF_TEMPERATURE_OFFSET: int(user_input.get(CONF_TEMPERATURE_OFFSET) or 0),
                 }
-                return self._save(**{CONF_LIGHT_SETTINGS: all_settings})
+                return self.async_create_entry(
+                    data=with_homekit_light_settings(self._options, all_settings)
+                )
 
         kelvin = selector.NumberSelector(
             selector.NumberSelectorConfig(
