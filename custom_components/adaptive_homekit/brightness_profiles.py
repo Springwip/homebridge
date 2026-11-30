@@ -19,8 +19,8 @@ overwriting the needs of the room*:
 * **ambience** (the room's needs: evening / day / night levels, night hours,
   min / max) — light > room > global. A function never replaces them; it
   modulates them (factor, own floor / cap, solar response, night behaviour).
-* **room environment** (windows, orientation, exposure, daylight sensitivity)
-  — room > global.
+* **room environment** (windows, orientation, exposure, daylight sensitivity,
+  light sensor) — room > global.
 * **function behaviour** (factor, solar response, night behaviour) — light >
   function (user settings > built-in defaults of the function) > neutral.
 * **engine behaviour** (enabled, modes, transitions, suspension, calibration,
@@ -40,8 +40,10 @@ Computation (each factor and each limit applied exactly once)
 
 1. **base** level, in % —
    *solar mode* (default): ``awake = evening + (day − evening) × daylight``,
-   where ``daylight = room daylight estimate (sun elevation, orientation,
-   sensitivity) × function solar response``; then the night schedule blends it
+   where ``daylight = room daylight (measured by the light sensor of the room
+   or of the house when one is set and readable, otherwise estimated from the
+   sun's elevation; orientation and sensitivity applied) × function solar
+   response``; then the night schedule blends it
    towards the night level: ``base = awake × (1 − n) + night × n``, ``n`` going
    0 → 1 progressively over ``night_ramp`` minutes before ``night_start`` and
    back after ``night_end`` (wall clock, DST-proof);
@@ -71,9 +73,13 @@ from .brightness_curve import (
 )
 from .solar import (
     DEFAULT_FULL_ELEVATION,
+    LUX_INDOOR,
+    LUX_OUTDOOR,
     DaylightEstimate,
+    LuxReading,
     RoomExposure,
     SunPosition,
+    daylight_from_lux,
     estimate_daylight,
     smoothstep,
 )
@@ -118,6 +124,10 @@ F_WINDOWS: Final = "windows"
 F_ORIENTATION: Final = "orientation"
 F_EXPOSURE: Final = "exposure"
 F_DAYLIGHT_SENSITIVITY: Final = "daylight_sensitivity"  # % (0–100)
+# Light sensor (lux) measuring the daylight: global (the house) or per room.
+F_LUX_SENSOR: Final = "lux_sensor"  # sensor entity id
+F_LUX_PLACEMENT: Final = "lux_placement"  # outdoor / indoor
+F_LUX_FULL: Final = "lux_full_daylight"  # lux read as full daylight
 
 # Function behaviour: light > function > neutral.
 F_FACTOR: Final = "factor"
@@ -157,6 +167,10 @@ ENVIRONMENT_FIELDS: Final[dict[str, Any]] = {
     F_ORIENTATION: None,
     F_EXPOSURE: "normal",
     F_DAYLIGHT_SENSITIVITY: 100,
+    F_LUX_SENSOR: None,
+    # None: outdoor for a sensor set globally, indoor for a room's own sensor
+    F_LUX_PLACEMENT: None,
+    F_LUX_FULL: None,  # None: the placement's default
 }
 BEHAVIOUR_FIELDS: Final[dict[str, Any]] = {
     F_FACTOR: DEFAULT_FACTOR,
@@ -489,16 +503,46 @@ class EffectiveProfile:
         """0 → 1."""
         return min(1.0, max(0.0, float(self.values[F_SOLAR_RESPONSE]) / 100))
 
+    @property
+    def lux_sensor(self) -> str | None:
+        """Light sensor measuring this profile's daylight, if any."""
+        return self.values.get(F_LUX_SENSOR) or None
+
+    @property
+    def lux_placement(self) -> str:
+        """Where the sensor is: as set, else indoor for a room's own sensor, outdoor otherwise."""
+        placement = self.values.get(F_LUX_PLACEMENT)
+        if placement in (LUX_OUTDOOR, LUX_INDOOR) and self.sources.get(
+            F_LUX_PLACEMENT
+        ) == self.sources.get(F_LUX_SENSOR):
+            return str(placement)
+        return LUX_INDOOR if self.sources.get(F_LUX_SENSOR) == LEVEL_ROOM else LUX_OUTDOOR
+
+    @property
+    def lux_full(self) -> float | None:
+        """Full daylight level set with the sensor (None: the placement's default)."""
+        if self.sources.get(F_LUX_FULL) != self.sources.get(F_LUX_SENSOR):
+            return None
+        value = self.values.get(F_LUX_FULL)
+        return float(value) if value else None
+
     def target(
         self,
         conditions: Conditions | datetime,
         hardware: HardwareLimits | None = None,
         white_mode: bool = True,
+        lux: LuxReading | str | None = None,
     ) -> BrightnessTarget:
-        """Target brightness (steps 1 → 5 of the module doc)."""
+        """Target brightness (steps 1 → 5 of the module doc).
+
+        ``lux``: the reading of the profile's light sensor, or why it cannot be
+        used (a note; the sun estimate is used instead).
+        """
         if isinstance(conditions, datetime):
             conditions = Conditions(conditions, None)
-        result = self._base(conditions)
+        result = self._base(conditions, lux if isinstance(lux, LuxReading) else None)
+        if isinstance(lux, str):
+            result.notes.append(lux)
         result.factor = self.factor
         result.factored = result.base * self.factor
         result.minimum, result.maximum = self.min_brightness, self.max_brightness
@@ -517,17 +561,21 @@ class EffectiveProfile:
             result.lumens_confidence = hardware.lumens_confidence
         return result
 
-    def _base(self, conditions: Conditions) -> BrightnessTarget:
-        """Step 1: solar model, or the 24 h curve."""
+    def _base(self, conditions: Conditions, lux: LuxReading | None = None) -> BrightnessTarget:
+        """Step 1: solar model (daylight measured or estimated), or the 24 h curve."""
         solar = self.values[F_MODE] == MODE_SOLAR
-        if not solar or conditions.sun is None:
+        if not solar or (conditions.sun is None and lux is None):
             value = self.curve.value_at(conditions.local_time)
             result = BrightnessTarget(value, 1.0, value, value, 0)
             result.source = BASE_FALLBACK if solar else BASE_CURVE
             if solar:
                 result.notes.append(NOTE_FALLBACK)
             return result
-        daylight = estimate_daylight(conditions.sun, self.room, conditions.full_elevation)
+        if lux is not None:
+            daylight = daylight_from_lux(lux, self.room, conditions.sun)
+        else:
+            assert conditions.sun is not None
+            daylight = estimate_daylight(conditions.sun, self.room, conditions.full_elevation)
         effective = daylight.value * self.solar_response
         evening, day = float(self.values[F_EVENING]), float(self.values[F_DAY])
         awake = evening + (day - evening) * effective

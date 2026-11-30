@@ -125,7 +125,10 @@
           "night_end": "Night ends at",
           "night_ramp": "Night transition (gradual, before / after)",
           "daylight_sensitivity": "Sensitivity to daylight",
-          "full_daylight_elevation": "Sun elevation for full daylight"
+          "full_daylight_elevation": "Sun elevation for full daylight",
+          "lux_sensor": "Light sensor (lux)",
+          "lux_placement": "Light sensor placement",
+          "lux_full_daylight": "Full daylight at"
         },
         "data_description": {
           "min_brightness": "Profile preference, not a hardware limit. Adaptive Brightness never turns a light off.",
@@ -134,7 +137,10 @@
           "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
           "night_ramp": "Minutes over which the light moves to the night level before the night starts, and back after it ends.",
           "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored).",
-          "full_daylight_elevation": "Above this elevation daylight counts fully. Winter suns stay low, so winter days keep more light."
+          "full_daylight_elevation": "Above this elevation daylight counts fully. Winter suns stay low, so winter days keep more light.",
+          "lux_sensor": "Optional. A sensor measuring daylight replaces the estimate from the sun's position; the sun is used again whenever the sensor is unavailable. Rooms can have their own sensor.",
+          "lux_placement": "Outdoors: the daylight itself (windows, orientation and exposure still apply). In a room: also sees the lights, so it is only read while the lights using it are off.",
+          "lux_full_daylight": "Light level read as full daylight (empty: 10 000 lx outdoors, 300 lx in a room). Below 10 lx: no daylight."
         }
       },
       "ab_curve": {
@@ -181,13 +187,19 @@
           "night_start": "Night starts at",
           "night_end": "Night ends at",
           "night_ramp": "Night transition (gradual, before / after)",
-          "daylight_sensitivity": "Sensitivity to daylight"
+          "daylight_sensitivity": "Sensitivity to daylight",
+          "lux_sensor": "Light sensor (lux)",
+          "lux_placement": "Light sensor placement",
+          "lux_full_daylight": "Full daylight at"
         },
         "data_description": {
           "mode": "Solar: follows the real position of the sun (Home Assistant's location). Hourly curve: fixed times; also used automatically when sun data is unavailable.",
           "orientation": "Optional. Used with the sun's azimuth to estimate direct sun on the windows (an estimate, not a measurement).",
           "night_ramp": "Minutes over which the light moves to the night level before the night starts, and back after it ends.",
-          "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored)."
+          "daylight_sensitivity": "How much daylight reduces artificial light (0 %: ignored).",
+          "lux_sensor": "Optional. Empty: the house's sensor, if any. A sensor of the room is taken as indoor unless you choose otherwise.",
+          "lux_placement": "Automatic: indoor for the room's own sensor. In a room, the sensor is only read while the room's lights are off (its last reading is kept for an hour).",
+          "lux_full_daylight": "Light level read as full daylight (empty: 10 000 lx outdoors, 300 lx in a room)."
         }
       },
       "ab_lights": {
@@ -512,6 +524,13 @@
         "sw": "South-west",
         "w": "West",
         "nw": "North-west"
+      }
+    },
+    "lux_placement": {
+      "options": {
+        "auto": "Automatic",
+        "outdoor": "Outdoors",
+        "indoor": "In the room"
       }
     }
   }

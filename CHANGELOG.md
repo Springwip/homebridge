@@ -4,6 +4,26 @@ Versions are numbered `vX.y.z`. 1.0.0 is the first release validated on real App
 consolidates everything developed in the 0.x series. The detailed history of the 0.x versions
 remains in Git (commits and the `v0.10.0` and `v0.11.0` tags).
 
+## [Unreleased]
+
+### Added
+
+- **Light sensors (lux) in Adaptive Brightness.** A light sensor, for the whole house (Global
+  profile) or for a room, measures the daylight instead of estimating it from the sun's
+  position, so that clouds, storms and shade are taken into account.
+  - **Outdoor** sensors replace the sun's part of the computation; the room's windows,
+    orientation and exposure still apply.
+  - **Indoor** sensors (default for a room's own sensor) also see the lights, so they are read
+    only while every exposed light using them is off (60 s after the last one went off); the
+    last reading is kept for up to an hour while the lights are on, then the sun estimate is
+    used. No feedback loop.
+  - Logarithmic scale from 10 lx (no daylight) to the *full daylight* level (10 000 lx outdoors,
+    300 lx in a room by default, adjustable).
+  - Unavailable sensor, missing sensor or a value not in lx: the sun estimate is used and the
+    computation says why. Without a sensor nothing changes; no migration.
+  - The computation trace, the target sensors (`computation.daylight`: lux, placement, held) and
+    the room sensors (`daylight_source`, `lux`) show the measurement.
+
 ## [1.0.0] - first stable release
 
 Adaptive HomeKit Bridge exposes Home Assistant lights to Apple Home as native HomeKit

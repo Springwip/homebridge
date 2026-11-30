@@ -48,6 +48,11 @@ LABELS: dict[str, dict[str, str]] = {
         "source_computed": "computed from Home Assistant's location",
         "trace_solar": "sun {elevation}° → daylight {daylight} × response {response} → awake "
         "level {awake} % · night {night} → base **{base} %**",
+        "trace_lux": "light sensor {lux} lx ({placement}) → daylight {daylight} × response "
+        "{response} → awake level {awake} % · night {night} → base **{base} %**",
+        "lux_outdoor": "outdoors",
+        "lux_indoor": "in the room",
+        "lux_indoor_held": "in the room, read with the lights off",
         "trace_curve": "{source}: base **{base} %**",
         "trace_rest": " × factor {factor} → limits {min}–{max} % → **{final} %**",
         "chart_legend": "Blue: target over today (orange: now). Dotted: sun elevation "
@@ -179,6 +184,11 @@ LABELS: dict[str, dict[str, str]] = {
         "source_computed": "calculé depuis la position de Home Assistant",
         "trace_solar": "soleil {elevation}° → lumière du jour {daylight} × réponse {response} → "
         "niveau d'éveil {awake} % · nuit {night} → base **{base} %**",
+        "trace_lux": "capteur de luminosité {lux} lx ({placement}) → lumière du jour {daylight} "
+        "× réponse {response} → niveau d'éveil {awake} % · nuit {night} → base **{base} %**",
+        "lux_outdoor": "extérieur",
+        "lux_indoor": "dans la pièce",
+        "lux_indoor_held": "dans la pièce, mesuré lumières éteintes",
         "trace_curve": "{source} : base **{base} %**",
         "trace_rest": " × facteur {factor} → bornes {min}–{max} % → **{final} %**",
         "chart_legend": "Bleu : cible au cours de la journée (orange : maintenant). Pointillés : "

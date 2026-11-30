@@ -118,7 +118,12 @@ class RoomSteps(BrightnessFlowBase):
                     else ""
                 ),
                 "sun": self._sun_text(),
-                "target": self._trace(effective.target(self._ab_bridge().brightness_conditions()))
+                "target": self._trace(
+                    effective.target(
+                        self._ab_bridge().brightness_conditions(),
+                        lux=self._ab_bridge().lux.reading(effective),
+                    )
+                )
                 if self._ab_bridge()
                 else "—",
                 "chart": self._day_chart(effective),

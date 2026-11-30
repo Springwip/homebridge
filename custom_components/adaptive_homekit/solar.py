@@ -11,8 +11,14 @@ much daylight *could* reach a room, not how bright the room actually is
 (clouds, curtains, trees, neighbouring buildings and window sizes are
 unknown). The estimate is therefore a dimensionless 0 → 1 weight used to
 *lower artificial light progressively when daylight is likely*, never a lux
-value. A future ambient light sensor (lux) can provide the same weight through
-:class:`DaylightEstimate` with ``source="lux"``.
+value.
+
+**Light sensors.** A lux sensor gives the same weight from a measurement
+(:func:`daylight_from_lux`, ``source="lux"``): on a logarithmic scale (the eye
+and daylight both span decades), from ``LUX_DARK`` (no daylight) to the
+sensor's *full daylight* level. An **outdoor** sensor replaces the sun's
+elevation and the room's windows, orientation and exposure still apply; an
+**indoor** sensor already measures the room, so only its sensitivity applies.
 
 Elevation landmarks (degrees):
 
@@ -40,6 +46,8 @@ NIGHT_ELEVATION: Final = -12.0  # nautical twilight: night
 HORIZON_ELEVATION: Final = -0.833  # sunrise / sunset (with refraction)
 DEFAULT_FULL_ELEVATION: Final = 30.0
 
+SOURCE_SUN: Final = "sun"  # daylight estimated from the sun's elevation
+SOURCE_LUX: Final = "lux"  # daylight measured by a light sensor
 SOURCE_SUN_ENTITY: Final = "sun_entity"  # Home Assistant's Sun integration
 SOURCE_COMPUTED: Final = "computed"  # astral, Home Assistant's coordinates
 
@@ -204,15 +212,20 @@ class DaylightEstimate:
     """Daylight weight used by the engine, with how it was obtained."""
 
     value: float  # 0 → 1
-    source: str  # "sun" (later: "lux")
+    source: str  # SOURCE_SUN or SOURCE_LUX
     elevation_part: float = 0.0
     orientation_factor: float = 1.0
     sensitivity: float = 1.0
     notes: list[str] = field(default_factory=list)
+    lux: float | None = None  # measured value used (lux source only)
+    lux_part: float = 0.0
+    sensor: str | None = None
+    placement: str | None = None
+    held: bool = False  # indoor: last reading taken with the lights off
 
     def as_dict(self) -> dict[str, object]:
         """Attributes / diagnostics."""
-        return {
+        data: dict[str, object] = {
             "value": round(self.value, 3),
             "source": self.source,
             "elevation_part": round(self.elevation_part, 3),
@@ -220,6 +233,15 @@ class DaylightEstimate:
             "sensitivity": self.sensitivity,
             "notes": self.notes,
         }
+        if self.source == SOURCE_LUX:
+            data.update(
+                lux=self.lux,
+                lux_part=round(self.lux_part, 3),
+                sensor=self.sensor,
+                placement=self.placement,
+                held=self.held,
+            )
+        return data
 
 
 NOTE_NO_WINDOWS: Final = "no windows: daylight ignored"
@@ -244,20 +266,103 @@ def estimate_daylight(
     room = room or RoomExposure()
     part = elevation_daylight(sun.elevation, full_elevation)
     estimate = DaylightEstimate(
-        value=0.0, source="sun", elevation_part=part, sensitivity=room.sensitivity
+        value=0.0, source=SOURCE_SUN, elevation_part=part, sensitivity=room.sensitivity
     )
     if not room.windows:
         estimate.notes.append(NOTE_NO_WINDOWS)
         return estimate
     estimate.notes.append(NOTE_ESTIMATE)
-    factor = 1.0
-    if room.orientation is not None:
-        facing = 0.0
-        if sun.elevation > 0:
-            facing = max(0.0, math.cos(math.radians(sun.azimuth - room.orientation)))
-        gain = _EXPOSURE_GAIN[room.exposure]
-        factor = DIFFUSE_SHARE + (1 - DIFFUSE_SHARE) * min(1.0, facing * gain / 0.6)
-        estimate.notes.append(NOTE_FACING if facing > 0.5 else NOTE_AWAY)
+    factor = _orientation_factor(sun, room, estimate.notes)
+    estimate.orientation_factor = factor
+    estimate.value = min(1.0, part * room.sensitivity * factor)
+    return estimate
+
+
+def _orientation_factor(sun: SunPosition | None, room: RoomExposure, notes: list[str]) -> float:
+    """Share of daylight the windows get from where the sun is (1 if unknown)."""
+    if room.orientation is None or sun is None:
+        return 1.0
+    facing = 0.0
+    if sun.elevation > 0:
+        facing = max(0.0, math.cos(math.radians(sun.azimuth - room.orientation)))
+    gain = _EXPOSURE_GAIN[room.exposure]
+    notes.append(NOTE_FACING if facing > 0.5 else NOTE_AWAY)
+    return DIFFUSE_SHARE + (1 - DIFFUSE_SHARE) * min(1.0, facing * gain / 0.6)
+
+
+# ------------------------------------------------------------- light sensors
+
+LUX_OUTDOOR: Final = "outdoor"
+LUX_INDOOR: Final = "indoor"
+LUX_PLACEMENTS: Final = (LUX_OUTDOOR, LUX_INDOOR)
+LUX_DARK: Final = 10.0  # below: no daylight (deep dusk outdoors, dark room indoors)
+# Level read as full daylight when not set: an overcast day outdoors, a bright
+# room by day indoors.
+DEFAULT_LUX_FULL: Final = {LUX_OUTDOOR: 10_000.0, LUX_INDOOR: 300.0}
+
+NOTE_LUX_OUTDOOR: Final = "measured outdoors"
+NOTE_LUX_INDOOR: Final = "measured in the room"
+NOTE_LUX_HELD: Final = "indoor reading taken with the lights off"
+
+
+@dataclass(frozen=True, slots=True)
+class LuxReading:
+    """A light sensor value ready for the engine (validated by the integration)."""
+
+    lux: float
+    sensor: str
+    placement: str = LUX_OUTDOOR
+    full: float | None = None  # full daylight level (lux); None: placement default
+    held: bool = False
+
+    @property
+    def full_daylight(self) -> float:
+        """Level read as full daylight."""
+        full = self.full or DEFAULT_LUX_FULL.get(self.placement, DEFAULT_LUX_FULL[LUX_OUTDOOR])
+        return max(full, LUX_DARK * 2)
+
+
+def lux_daylight(lux: float, full: float) -> float:
+    """Daylight (0 → 1) from a light level, on a logarithmic scale from ``LUX_DARK``."""
+    if lux <= LUX_DARK:
+        return 0.0
+    full = max(full, LUX_DARK * 2)
+    return smoothstep(math.log10(lux / LUX_DARK) / math.log10(full / LUX_DARK))
+
+
+def daylight_from_lux(
+    reading: LuxReading, room: RoomExposure | None = None, sun: SunPosition | None = None
+) -> DaylightEstimate:
+    """Daylight weight of a room from a light sensor.
+
+    Outdoors: ``lux part × sensitivity × orientation factor`` (no windows: no
+    daylight), like the sun estimate with the measurement instead of the
+    elevation. Indoors the sensor already measures the room: ``lux part ×
+    sensitivity``.
+    """
+    room = room or RoomExposure()
+    part = lux_daylight(reading.lux, reading.full_daylight)
+    estimate = DaylightEstimate(
+        value=0.0,
+        source=SOURCE_LUX,
+        sensitivity=room.sensitivity,
+        lux=round(reading.lux, 1),
+        lux_part=part,
+        sensor=reading.sensor,
+        placement=reading.placement,
+        held=reading.held,
+    )
+    if reading.placement == LUX_INDOOR:
+        estimate.notes.append(NOTE_LUX_INDOOR)
+        if reading.held:
+            estimate.notes.append(NOTE_LUX_HELD)
+        estimate.value = min(1.0, part * room.sensitivity)
+        return estimate
+    if not room.windows:
+        estimate.notes.append(NOTE_NO_WINDOWS)
+        return estimate
+    estimate.notes.append(NOTE_LUX_OUTDOOR)
+    factor = _orientation_factor(sun, room, estimate.notes)
     estimate.orientation_factor = factor
     estimate.value = min(1.0, part * room.sensitivity * factor)
     return estimate

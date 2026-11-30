@@ -261,8 +261,8 @@ our updates that then changes the colour is a manual change.
   else does arithmetic on brightness. Each factor and limit is applied once, and the
   `BrightnessTarget` keeps every step (`as_dict()` → `computation` attribute, diagnostics, UI).
 * **Pure and testable.** `solar.py` (sun position and events through `astral`, daylight estimate,
-  room exposure) and `brightness_profiles.py` have no Home Assistant import. `sun_provider.py` is
-  the only adapter.
+  room exposure, light-sensor scale) and `brightness_profiles.py` have no Home Assistant
+  import. `sun_provider.py` and `lux_provider.py` are the only adapters.
 * **Elevation, not events.** Daylight is `smoothstep((elevation + 6) / (full + 6))`, from civil
   twilight (−6°) to the full-daylight elevation (30°, configurable). Sunrise and sunset are not
   switching points. Seasons follow from the elevation. Polar day and night only lose the
@@ -270,10 +270,21 @@ our updates that then changes the colour is a manual change.
 * **Night by the clock.** People sleep by the clock, not by the sun: the night weight uses
   wall-clock hours with a smoothstep ramp. In winter the evening level therefore starts at dusk
   (≈ 17:30) and the night level at bedtime, not at sunset.
+* **Light sensors.** `lux_provider.py` reads and validates the sensor named by a profile
+  (`lux_sensor`, an environment field: room > global) and returns a `LuxReading`, or a note
+  explaining why the sun estimate is used. `solar.daylight_from_lux` turns it into the same
+  `DaylightEstimate` (`source="lux"`): `smoothstep(log10(lux / 10) / log10(full / 10))`.
+  Outdoor readings keep the room's windows / orientation / exposure; indoor readings only the
+  sensitivity. Placement and *full daylight* level count only when set at the same level as the
+  sensor; otherwise a room's own sensor is indoor and the house's is outdoor. **Indoor feedback**:
+  the provider knows which exposed lights use each indoor sensor (cached with the profiles) and
+  only takes a value when all are off and the last one went off at least 60 s earlier (the
+  bridge reports `light_off`); readings are taken at each cycle and at each target computation;
+  a held value is used for at most an hour. Forecasts (day charts) never use a sensor.
 * **Rooms.** Orientation uses the azimuth: factor `0.6 + 0.4 × facing × exposure` when the sun is
   up, 1 when the orientation is unknown. No windows: no daylight. This is an estimate that is
-  documented as such, never a lux value. `DaylightEstimate(source="sun")` is the interface a
-  future lux sensor will implement (`source="lux"`).
+  documented as such, never a lux value; a light sensor provides the same `DaylightEstimate`
+  with `source="lux"` (above).
 * **Functions.** Eight built-in functions (`FUNCTION_DEFAULTS`) act through factor, floor / cap,
   solar response and night behaviour (`follow`, `keep`, `minimum`). They never set the room's
   levels, so the main and the ambient light of a room share the room's needs and differ only by
@@ -301,7 +312,7 @@ our updates that then changes the colour is a manual change.
 | HomeKit ⇄ Home Assistant | `bridge.py` | HAP server, pairing, accessory lifecycle, event routing, caches |
 | | `accessory.py` | one light: HomeKit characteristics, the **single command channel**, Adaptive Lighting loop |
 | | `interventions.py` | **shared by both engines**: what was sent to each light (`CommandTracker`) and the classification of every change (ours / manual, with its source) |
-| Adaptive Brightness | `adaptive_brightness.py`, `sun_provider.py` | per light controller (modes, suspension), sun data |
+| Adaptive Brightness | `adaptive_brightness.py`, `sun_provider.py`, `lux_provider.py` | per light controller (modes, suspension), sun data, light sensors |
 | Hardware | `device_library.py` | identification and documented characteristics (cached), never preferences |
 | State shown to users | `status.py`, `entity.py`, `sensor.py`, `binary_sensor.py`, `switch.py`, `button.py`, `diagnostics.py` | aggregates computed once; entities on bridge / room / light devices |
 | Configuration | `options.py`, `config_flow.py`, `brightness_flow*.py`, `device_flow.py` | layout of the options and migrations; configuration screens |

@@ -79,6 +79,9 @@ the queue.
   (targets, sun, synchronisation); a light's entities are refreshed once per change; global and
   room entities once a second at most.
 * **Start-up**: restored lights are started progressively (groups every 0.5 s, 15 s at most).
+* **Light sensors**: one state read per target; the lights using each indoor sensor are cached
+  with the profiles. With 200 lights and one indoor sensor per bridge (100 lights each, the worst
+  case), a cycle with nothing to do takes 132 ms instead of 122 ms in the test harness.
 
 ## Reproducing
 

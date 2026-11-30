@@ -15,6 +15,7 @@ from .brightness_flow_base import (
     K_POINTS,
     K_PREVIEW,
     K_RESET,
+    LUX_SENSOR,
     MINUTES,
     NUMBER_SELECTORS,
     PERCENT,
@@ -45,6 +46,9 @@ from .brightness_profiles import (
     F_DAY,
     F_DAYLIGHT_SENSITIVITY,
     F_EVENING,
+    F_LUX_FULL,
+    F_LUX_PLACEMENT,
+    F_LUX_SENSOR,
     F_MAX,
     F_MIN,
     F_MODE,
@@ -63,6 +67,7 @@ from .brightness_profiles import (
     overrides,
     resolve_profile,
 )
+from .solar import LUX_OUTDOOR
 from .status import LightsSummary, summarize
 
 
@@ -152,6 +157,10 @@ class GlobalSteps(BrightnessFlowBase):
                 config[C_ENABLED] = user_input.pop(C_ENABLED)
                 for key in (F_NIGHT_START, F_NIGHT_END):
                     user_input[key] = hhmm(user_input.get(key)) or PROFILE_DEFAULTS[key]
+                for key in (F_LUX_SENSOR, F_LUX_FULL):  # optional: cleared when left empty
+                    if user_input.get(key) in (None, ""):
+                        user_input.pop(key, None)
+                        config[C_GLOBAL].pop(key, None)
                 config[C_GLOBAL].update(user_input)
                 return self._ab_save(config)
         automations = selector.SelectSelector(
@@ -182,6 +191,15 @@ class GlobalSteps(BrightnessFlowBase):
             probatio.Required(E_FULL_ELEVATION, default=current[E_FULL_ELEVATION]): number_selector(
                 5, 70, 1, "°"
             ),
+            probatio.Optional(
+                F_LUX_SENSOR, description={"suggested_value": current[F_LUX_SENSOR]}
+            ): LUX_SENSOR,
+            probatio.Required(
+                F_LUX_PLACEMENT, default=current[F_LUX_PLACEMENT] or LUX_OUTDOOR
+            ): select_selector(F_LUX_PLACEMENT, with_unset=False),
+            probatio.Optional(
+                F_LUX_FULL, description={"suggested_value": current[F_LUX_FULL]}
+            ): NUMBER_SELECTORS[F_LUX_FULL],
             probatio.Required(F_ON_TURN_ON, default=current[F_ON_TURN_ON]): bool,
             probatio.Required(F_CONTINUOUS, default=current[F_CONTINUOUS]): bool,
             probatio.Required(F_MIN, default=current[F_MIN]): PERCENT,

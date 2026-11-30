@@ -123,10 +123,16 @@ class LightBrightnessController:
     def compute_target(
         self, now: datetime | None = None, profile: EffectiveProfile | None = None
     ) -> BrightnessTarget:
-        """Target brightness now (sun position, profile, hardware)."""
+        """Target brightness now (daylight, profile, hardware).
+
+        A light sensor only describes the present: a target at another time
+        (``now`` given) uses the sun estimate.
+        """
         hardware, white = self._hardware()
         conditions = self.bridge.brightness_conditions(now)
-        return (profile or self.profile).target(conditions, hardware, white)
+        profile = profile or self.profile
+        lux = self.bridge.lux.reading(profile) if now is None else None
+        return profile.target(conditions, hardware, white, lux)
 
     def target_pct(self, now: datetime | None = None) -> int:
         """Final target brightness (%)."""

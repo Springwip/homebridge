@@ -184,7 +184,8 @@ class LightSteps(BrightnessFlowBase):
         white = library.white_mode(entity_id) if library else True
         bridge = self._ab_bridge()
         conditions = bridge.brightness_conditions() if bridge else dt_util.now()
-        target = effective.target(conditions, hardware, white)
+        lux = bridge.lux.reading(effective) if bridge else None
+        target = effective.target(conditions, hardware, white, lux)
         points = (user_input.get(K_POINTS) if user_input else None) or effective.curve.format()
         schema: dict[Any, Any] = {
             probatio.Optional(F_AREA, description={"suggested_value": partial.get(F_AREA)}): (

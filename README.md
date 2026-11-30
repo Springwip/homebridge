@@ -191,8 +191,36 @@ level early. Night hours use the wall clock, so DST changes simply follow the cl
 and night work too, since only the elevation is used.
 
 The daylight estimate is **only an estimate** from the sun's position: it does not know about
-clouds, curtains or neighbouring buildings, and it is never presented as a lux value. The engine
-is designed so that an ambient light sensor (lux) can provide the same input later.
+clouds, curtains or neighbouring buildings, and it is never presented as a lux value. A light
+sensor can measure it instead (below).
+
+### Light sensors (lux, optional)
+
+A light sensor (any Home Assistant `sensor` with the *illuminance* device class, in lx) can
+**measure** the daylight instead of estimating it from the sun: clouds, storms and shade are then
+taken into account. Set it in **Global profile** (a sensor for the whole house) or in a **room**
+(its own sensor, which replaces the house's for that room).
+
+| Setting | Values | Default |
+|---|---|---|
+| Light sensor (lux) | an illuminance sensor, or empty | none: the sun estimate |
+| Light sensor placement | *Outdoors* / *In the room* (room form: *Automatic*) | outdoors for the house's sensor, in the room for a room's own sensor |
+| Full daylight at | lux read as full daylight | 10 000 lx outdoors, 300 lx in a room |
+
+* The level is read on a logarithmic scale, from 10 lx (no daylight) to the *full daylight*
+  level, and replaces the sun's part of the computation: the day, evening and night levels,
+  night hours, functions and limits work exactly as before. The trace says
+  *light sensor 6 lx (outdoors) → daylight 0.00 …* instead of *sun 52.3° → …*.
+* **Outdoors**: the measurement is the daylight itself; the room's windows, orientation and
+  exposure still apply, as with the sun.
+* **In the room**: the sensor also sees the lights. To avoid a loop (more light measured →
+  lower brightness → less light measured…), it is only read while **every exposed light using it
+  is off**, 60 s after the last one went off; while they are on, the last reading is kept for up
+  to an hour, then the sun estimate is used. Windows and orientation are not applied: the
+  sensor already measures the room.
+* **Fallback**: when the sensor is unavailable, missing or not in lx, the sun estimate is used
+  and the trace says why. Without a sensor, nothing changes.
+* The day chart shows the sun estimate: a sensor only knows the present.
 
 ### Rooms: orientation and exposure (optional)
 
@@ -236,8 +264,8 @@ room's levels, night hours and daylight remain the room's.
 
 | Level | Where | What it sets |
 |---|---|---|
-| Global | Configure → Adaptive Brightness → Global profile | solar or curve mode, sun source, evening / day / night levels, night hours, daylight sensitivity, modes, transitions, engine settings |
-| Room | … → Rooms | ambience (levels, night hours, limits), windows, orientation, exposure, mode, its own hourly curve |
+| Global | Configure → Adaptive Brightness → Global profile | solar or curve mode, sun source, light sensor, evening / day / night levels, night hours, daylight sensitivity, modes, transitions, engine settings |
+| Room | … → Rooms | ambience (levels, night hours, limits), windows, orientation, exposure, light sensor, mode, its own hourly curve |
 | Function | … → Functions | factor, limits (floor / cap), solar sensitivity, night behaviour, transitions |
 | Light | … → Individual lights | function, room, factor, any of the above for that light only, calibration factor |
 
@@ -488,6 +516,10 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
     brightness for about half a second before the curve value is applied. When it is turned on
     from HomeKit, the value is sent in the same command.
   * The evaluation interval, threshold and step are global (not per room or light).
+  * An indoor light sensor cannot tell daylight from lamps the bridge does not control (lights
+    not exposed, other sources): keep it away from them, or use an outdoor sensor.
+  * Light sensor readings are used at each evaluation (every 5 minutes by default), not on every
+    change of the sensor, so that passing clouds do not make the lights pump.
   * It only manages the lights exposed by the bridge.
 
 ## Troubleshooting
@@ -508,7 +540,7 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
 
 ## Verification status
 
-Verified automatically (see `tests/`; 360 tests, run in continuous integration with ruff, mypy,
+Verified automatically (see `tests/`; 371 tests, run in continuous integration with ruff, mypy,
 Hassfest and HACS validation):
 
 | Check | Result |
@@ -568,6 +600,7 @@ custom_components/adaptive_homekit/
   curve_svg.py          curve / day chart with the sun's elevation (SVG)
   solar.py              sun position, events, daylight estimate (independent of Home Assistant)
   sun_provider.py       sun data from Home Assistant (Sun integration / location)
+  lux_provider.py       light sensors (lux): validation, indoor readings with the lights off
   hardware.py           hardware values with source and confidence, merge rules
   catalog.py            model library and identification (exact / probable / ambiguous)
   device_library.py     identification from HA registries, local store, optional download

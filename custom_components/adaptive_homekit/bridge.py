@@ -21,6 +21,7 @@ from homeassistant.const import (
     EVENT_HOMEASSISTANT_STOP,
     SERVICE_TOGGLE,
     SERVICE_TURN_ON,
+    STATE_ON,
 )
 from homeassistant.core import (
     CALLBACK_TYPE,
@@ -89,6 +90,7 @@ from .interventions import (
     COLOR_SERVICE_KEYS,
     from_service_call,
 )
+from .lux_provider import LuxProvider
 from .options import brightness_config, homekit_light_settings
 from .storage import BridgeStorage, PersistentIIDManager
 from .sun_provider import SunProvider
@@ -156,6 +158,7 @@ class AdaptiveHomeKitBridge:
         self.entry_id = entry.entry_id
         self.device_id: str | None = None  # bridge device, set at setup
         self.sun = SunProvider(hass)
+        self.lux = LuxProvider(self)
         self.version = version
         self.storage = BridgeStorage(hass, entry.entry_id)
         self.driver: AdaptiveHomeDriver | None = None
@@ -267,6 +270,7 @@ class AdaptiveHomeKitBridge:
             self._brightness_config = brightness_config(options)
             self._profiles.clear()
             self._areas.clear()
+            self.lux.invalidate()
 
     @callback
     def invalidate_caches(self, _event: Any = None) -> None:
@@ -274,6 +278,7 @@ class AdaptiveHomeKitBridge:
         self._cache_config = None
         self._profiles.clear()
         self._areas.clear()
+        self.lux.invalidate()
 
     def light_area(self, entity_id: str) -> tuple[str | None, str]:
         """Room of a light: manual association > entity area > device area."""
@@ -393,6 +398,7 @@ class AdaptiveHomeKitBridge:
         place and is not queued twice, so with any number of lights and any
         interval every light is served, in order (no starvation).
         """
+        self.lux.observe()  # indoor light sensors: readings taken with the lights off
         for entity_id, accessory in self.accessories.items():
             controller = accessory.brightness
             if controller is not None and controller.needs_update():
@@ -656,6 +662,7 @@ class AdaptiveHomeKitBridge:
         accessory.restore_adaptive_lighting(self.storage.get_transition(entity_id))
         self.bridge.add_accessory(accessory)
         self.accessories[entity_id] = accessory
+        self.lux.invalidate()
         return accessory
 
     @callback
@@ -712,7 +719,14 @@ class AdaptiveHomeKitBridge:
                 self.storage.set_capabilities(entity_id, caps.as_dict())
                 self._async_rebuild_accessory(entity_id)
                 return
-        accessory.async_update_state(event.data["old_state"], new_state)
+        old_state = event.data["old_state"]
+        if (
+            old_state is not None
+            and old_state.state == STATE_ON
+            and (new_state is None or new_state.state != STATE_ON)
+        ):
+            self.lux.light_off(entity_id)
+        accessory.async_update_state(old_state, new_state)
 
     @callback
     def _service_event_filter(self, event_data: Any) -> bool:

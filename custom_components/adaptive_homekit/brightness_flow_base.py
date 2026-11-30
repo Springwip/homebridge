@@ -35,6 +35,9 @@ from .brightness_profiles import (
     F_ENABLED,
     F_EVENING,
     F_EXPOSURE,
+    F_LUX_FULL,
+    F_LUX_PLACEMENT,
+    F_LUX_SENSOR,
     F_MAX,
     F_MIN,
     F_MODE,
@@ -59,7 +62,7 @@ from .brightness_profiles import (
 from .const import CONF_ENTITIES, DOMAIN
 from .device_library import get_library
 from .options import brightness_config, with_brightness_config
-from .solar import EXPOSURES, ORIENTATIONS
+from .solar import EXPOSURES, LUX_PLACEMENTS, ORIENTATIONS, SOURCE_LUX
 
 K_POINTS = "points"
 K_PREVIEW = "preview"
@@ -69,6 +72,7 @@ K_ROOM = "room"
 K_LIGHT = "light"
 K_ACCEPT = "accept_suggestions"
 INHERIT, ON, OFF = "inherit", "on", "off"
+AUTO = "auto"
 UNKNOWN = "unknown"
 K_FUNCTION = "function_profile"
 FUNCTION_NONE = "none"
@@ -90,8 +94,10 @@ _ENGINE_NUMBERS = (F_TRANSITION, F_TURN_ON_TRANSITION, F_SUSPEND_MINUTES, F_REFE
 LEVEL_UI: dict[str, dict[str, tuple[str, ...]]] = {
     LEVEL_ROOM_UI: {
         "tristate": (*_TRISTATES, F_WINDOWS),
-        "select": (F_MODE, F_ORIENTATION, F_EXPOSURE),
+        "select": (F_MODE, F_ORIENTATION, F_EXPOSURE, F_LUX_PLACEMENT),
+        "entity": (F_LUX_SENSOR,),
         "number": (
+            F_LUX_FULL,
             F_EVENING,
             F_DAY,
             F_NIGHT,
@@ -122,7 +128,11 @@ SELECT_OPTIONS: dict[str, tuple[tuple[str, ...], str]] = {
     F_NIGHT_BEHAVIOUR: (NIGHT_BEHAVIOURS, INHERIT),
     F_EXPOSURE: (EXPOSURES, INHERIT),
     F_ORIENTATION: (tuple(ORIENTATIONS), UNKNOWN),
+    F_LUX_PLACEMENT: (LUX_PLACEMENTS, AUTO),
 }
+LUX_SENSOR = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain="sensor", device_class="illuminance")
+)
 
 
 def number_selector(
@@ -156,6 +166,7 @@ NUMBER_SELECTORS = {
     F_NIGHT_RAMP: number_selector(0, 360, 5, "min"),
     F_DAYLIGHT_SENSITIVITY: SHARE,
     F_SOLAR_RESPONSE: SHARE,
+    F_LUX_FULL: number_selector(20, 200000, 10, "lx"),
 }
 
 
@@ -286,6 +297,8 @@ class BrightnessFlowBase:
             partial[key] = None if value in (None, "") else value
         for key in fields["time"]:
             partial[key] = hhmm(user_input.get(key))
+        for key in fields.get("entity", ()):
+            partial[key] = user_input.get(key) or None
         for key in list(partial):
             if partial[key] is None:
                 del partial[key]
@@ -304,6 +317,10 @@ class BrightnessFlowBase:
             )
         for key in fields["time"]:
             schema[probatio.Optional(key, description={"suggested_value": partial.get(key)})] = TIME
+        for key in fields.get("entity", ()):
+            schema[probatio.Optional(key, description={"suggested_value": partial.get(key)})] = (
+                LUX_SENSOR
+            )
         return schema
 
     # -------------------------------------------------------------- solar texts
@@ -335,21 +352,31 @@ class BrightnessFlowBase:
 
     def _trace(self, target: BrightnessTarget) -> str:
         """How the target was computed, step by step."""
-        if target.source == BASE_SOLAR and target.sun is not None:
+        daylight = target.daylight
+        if target.source == BASE_SOLAR and daylight is not None:
             night = (
                 "—"
                 if target.night_level is None
                 else f"{target.night_weight:.0%} → {target.night_level:g} %"
             )
-            text = self._t(
-                "trace_solar",
-                elevation=f"{target.sun.elevation:.1f}",
-                daylight=f"{target.daylight.value if target.daylight else 0:.2f}",
-                response=f"{target.solar_response:.2f}",
-                awake=f"{target.awake:.0f}",
-                night=night,
-                base=f"{target.base:.0f}",
-            )
+            common = {
+                "daylight": f"{daylight.value:.2f}",
+                "response": f"{target.solar_response:.2f}",
+                "awake": f"{target.awake:.0f}",
+                "night": night,
+                "base": f"{target.base:.0f}",
+            }
+            if daylight.source == SOURCE_LUX:
+                held = "_held" if daylight.held else ""
+                text = self._t(
+                    "trace_lux",
+                    lux=f"{daylight.lux:g}",
+                    placement=self._t(f"lux_{daylight.placement}{held}"),
+                    **common,
+                )
+            else:
+                elevation = f"{target.sun.elevation:.1f}" if target.sun else "—"
+                text = self._t("trace_solar", elevation=elevation, **common)
         else:
             text = self._t(
                 "trace_curve", source=self._t(f"src_{target.source}"), base=f"{target.base:.0f}"

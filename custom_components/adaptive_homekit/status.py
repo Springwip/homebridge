@@ -75,7 +75,7 @@ def room_status(bridge: AdaptiveHomeKitBridge, area_id: str) -> dict[str, Any]:
         state = ROOM_PARTIAL
     profile = bridge.room_profile(area_id)
     custom = bool(overrides((bridge.brightness_config.get(C_ROOMS) or {}).get(area_id)))
-    target = profile.target(bridge.brightness_conditions())
+    target = profile.target(bridge.brightness_conditions(), lux=bridge.lux.reading(profile))
     return {
         "state": state,
         "lights": summary.lights,
@@ -90,5 +90,7 @@ def room_status(bridge: AdaptiveHomeKitBridge, area_id: str) -> dict[str, Any]:
         "source": target.source,
         "sun_elevation": target.sun.elevation if target.sun else None,
         "daylight": round(target.daylight.value, 3) if target.daylight else None,
+        "daylight_source": target.daylight.source if target.daylight else None,
+        "lux": target.daylight.lux if target.daylight else None,
         "night_weight": round(target.night_weight, 3),
     }

@@ -125,7 +125,10 @@
           "night_end": "Fin de la nuit",
           "night_ramp": "Transition de nuit (progressive, avant / après)",
           "daylight_sensitivity": "Sensibilité à la lumière naturelle",
-          "full_daylight_elevation": "Élévation du soleil pour le plein jour"
+          "full_daylight_elevation": "Élévation du soleil pour le plein jour",
+          "lux_sensor": "Capteur de luminosité (lux)",
+          "lux_placement": "Emplacement du capteur",
+          "lux_full_daylight": "Plein jour à partir de"
         },
         "data_description": {
           "min_brightness": "Préférence du profil, pas une limite matérielle. Adaptive Brightness n'éteint jamais une ampoule.",
@@ -134,7 +137,10 @@
           "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
           "night_ramp": "Minutes pendant lesquelles l'éclairage rejoint le niveau de nuit avant le début de la nuit, et en revient après sa fin.",
           "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée).",
-          "full_daylight_elevation": "Au-dessus de cette élévation la lumière du jour compte pleinement. Le soleil d'hiver reste bas : les journées d'hiver gardent plus de lumière."
+          "full_daylight_elevation": "Au-dessus de cette élévation la lumière du jour compte pleinement. Le soleil d'hiver reste bas : les journées d'hiver gardent plus de lumière.",
+          "lux_sensor": "Facultatif. Un capteur qui mesure la lumière du jour remplace l'estimation par la position du soleil ; le soleil est de nouveau utilisé dès que le capteur est indisponible. Les pièces peuvent avoir leur propre capteur.",
+          "lux_placement": "Extérieur : la lumière du jour elle-même (fenêtres, orientation et exposition restent appliquées). Dans une pièce : il voit aussi les lumières, il n'est donc lu que lorsque les lumières qui l'utilisent sont éteintes.",
+          "lux_full_daylight": "Niveau lu comme plein jour (vide : 10 000 lx à l'extérieur, 300 lx dans une pièce). Sous 10 lx : pas de lumière du jour."
         }
       },
       "ab_curve": {
@@ -181,13 +187,19 @@
           "night_start": "Début de la nuit",
           "night_end": "Fin de la nuit",
           "night_ramp": "Transition de nuit (progressive, avant / après)",
-          "daylight_sensitivity": "Sensibilité à la lumière naturelle"
+          "daylight_sensitivity": "Sensibilité à la lumière naturelle",
+          "lux_sensor": "Capteur de luminosité (lux)",
+          "lux_placement": "Emplacement du capteur",
+          "lux_full_daylight": "Plein jour à partir de"
         },
         "data_description": {
           "mode": "Solaire : suit la position réelle du soleil (position de Home Assistant). Courbe horaire : heures fixes ; utilisée aussi automatiquement si les données solaires sont indisponibles.",
           "orientation": "Facultatif. Combinée à l'azimut du soleil pour estimer l'ensoleillement direct des fenêtres (estimation, pas une mesure).",
           "night_ramp": "Minutes pendant lesquelles l'éclairage rejoint le niveau de nuit avant le début de la nuit, et en revient après sa fin.",
-          "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée)."
+          "daylight_sensitivity": "Dans quelle mesure la lumière du jour réduit l'éclairage artificiel (0 % : ignorée).",
+          "lux_sensor": "Facultatif. Vide : le capteur de la maison, s'il y en a un. Un capteur de la pièce est considéré comme intérieur, sauf autre choix.",
+          "lux_placement": "Automatique : intérieur pour le capteur propre à la pièce. Dans une pièce, le capteur n'est lu que lorsque les lumières de la pièce sont éteintes (sa dernière mesure est gardée une heure).",
+          "lux_full_daylight": "Niveau lu comme plein jour (vide : 10 000 lx à l'extérieur, 300 lx dans une pièce)."
         }
       },
       "ab_lights": {
@@ -512,6 +524,13 @@
         "sw": "Sud-ouest",
         "w": "Ouest",
         "nw": "Nord-ouest"
+      }
+    },
+    "lux_placement": {
+      "options": {
+        "auto": "Automatique",
+        "outdoor": "Extérieur",
+        "indoor": "Dans la pièce"
       }
     }
   }
