@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Layout of the config entry options (configuration 1.4) and its migration.
 
 ::

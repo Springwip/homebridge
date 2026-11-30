@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Home Assistant helpers shared by the bridge, the device library and the config flow."""
 
 from __future__ import annotations

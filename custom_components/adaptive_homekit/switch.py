@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Switches: HomeKit bridge, Adaptive Brightness (global and per light)."""
 
 from __future__ import annotations

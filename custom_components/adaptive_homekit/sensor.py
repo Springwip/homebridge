@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Sensors: global, room, per light and diagnostic."""
 
 from __future__ import annotations

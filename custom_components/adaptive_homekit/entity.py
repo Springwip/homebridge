@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Entities of Adaptive HomeKit Bridge and where they live.
 
 Organisation (Home Assistant devices):

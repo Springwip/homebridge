@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Sun data for Adaptive Brightness, from Home Assistant.
 
 Priority (setting ``sun_source``):

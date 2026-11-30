@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Diagnostics for Adaptive HomeKit Bridge."""
 
 from __future__ import annotations

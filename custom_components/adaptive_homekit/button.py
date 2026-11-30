@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Button to reset the HomeKit pairing."""
 
 from __future__ import annotations

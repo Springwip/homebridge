@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Labels for the dynamic texts of the Adaptive Brightness screens.
 
 Static texts go through Home Assistant's translation files; the lists built at

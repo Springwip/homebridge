@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Adaptive Brightness screens: shared helpers, selectors and texts.
 
 The screens live in the integration's existing configuration UI (Settings →

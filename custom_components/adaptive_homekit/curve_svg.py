@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """SVG rendering of a 24 h brightness curve (shown in the configuration UI).
 
 Also used for the solar engine: the target computed over today is passed as

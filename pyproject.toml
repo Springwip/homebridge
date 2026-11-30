@@ -3,6 +3,8 @@ name = "adaptive-homekit-bridge"
 version = "0.10.0"
 description = "Home Assistant custom integration: HomeKit bridge with Apple Adaptive Lighting"
 requires-python = ">=3.14.2"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
 
 [tool.ruff]
 line-length = 100

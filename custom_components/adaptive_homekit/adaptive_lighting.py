@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Derived from HAP-NodeJS (Apache-2.0, see NOTICE and LICENSES/Apache-2.0.txt).
 """HomeKit Adaptive Lighting protocol (characteristic value transitions).
 
 Apple does not publish this part of the HomeKit Accessory Protocol. This module

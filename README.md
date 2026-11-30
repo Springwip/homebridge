@@ -554,3 +554,15 @@ custom_components/adaptive_homekit/
   translations/         en.json, fr.json
 tests/                  pytest + HAP-NodeJS parity + end to end
 ```
+
+## License
+
+Adaptive HomeKit Bridge is free software, released under the
+[GNU General Public License version 3](LICENSE) (`GPL-3.0-only`). You may use, study, modify and
+redistribute it; modified versions you distribute must remain under the same license, with their
+source code.
+
+The Adaptive Lighting protocol module (`adaptive_lighting.py`) is a Python port of
+[HAP-NodeJS](https://github.com/homebridge/HAP-NodeJS), licensed under the
+[Apache License 2.0](LICENSES/Apache-2.0.txt), which is compatible with the GPL version 3. See
+[NOTICE](NOTICE) for the details and the licenses of the runtime dependencies.

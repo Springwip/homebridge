@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Hardware characteristics of a light, every value with its source and confidence.
 
 Independent from Home Assistant (unit tested in isolation).

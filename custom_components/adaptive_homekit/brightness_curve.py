@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """24 hour brightness curve with linear interpolation (Adaptive Brightness).
 
 Independent from Home Assistant so it can be unit tested in isolation.

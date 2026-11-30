@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Adaptive Brightness: time-of-day brightness for each exposed light.
 
 Two modes, independent from each other and from Adaptive Lighting:

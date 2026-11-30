@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Sun position and daylight estimate for Adaptive Brightness (pure, testable).
 
 No Home Assistant import: the integration feeds it the sun position read from

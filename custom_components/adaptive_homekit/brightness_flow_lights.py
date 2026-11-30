@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Adaptive Brightness screens: individual lights and functional profiles."""
 
 from __future__ import annotations

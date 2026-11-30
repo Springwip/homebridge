@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Detection of the HomeKit relevant capabilities of a Home Assistant light."""
 
 from __future__ import annotations

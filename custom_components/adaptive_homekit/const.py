@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Constants for the Adaptive HomeKit Bridge integration."""
 
 from __future__ import annotations

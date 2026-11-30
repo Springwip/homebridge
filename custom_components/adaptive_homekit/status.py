@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Aggregated state of a bridge and of its rooms.
 
 One place computes the counters shown by the global sensors, the room

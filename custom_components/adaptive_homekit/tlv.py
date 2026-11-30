@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """TLV8 helpers used by the HomeKit Adaptive Lighting protocol.
 
 HAP-python ships a TLV8 decoder, but it concatenates repeated tags and cannot
