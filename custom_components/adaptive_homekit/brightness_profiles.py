@@ -511,7 +511,7 @@ class EffectiveProfile:
         level = result.limited
         if self.values[F_CALIBRATION]:
             level = calibrate(self, result.limited, hardware, white_mode, result)
-        lowest = MIN_BRIGHTNESS
+        lowest: float = MIN_BRIGHTNESS
         if hardware and hardware.min_brightness_pct:
             lowest = max(lowest, hardware.min_brightness_pct)
         result.final = int(min(MAX_BRIGHTNESS, max(lowest, round(level))))
@@ -608,102 +608,122 @@ def calibrate(
 # --------------------------------------------------------------- resolution
 
 
-def _first(key: str, chain: tuple[tuple[str, dict[str, Any]], ...]) -> tuple[Any, str] | None:
-    for level, cfg in chain:
-        if cfg.get(key) is not None:
-            return cfg[key], level
-    return None
+@dataclass(slots=True, frozen=True)
+class _Layers:
+    """What each level stores for one light (partial dictionaries)."""
+
+    light_partial: dict[str, Any]
+    function: str | None
+    global_cfg: dict[str, Any]
+    room_cfg: dict[str, Any]
+    user_function: dict[str, Any]
+    builtin_function: dict[str, Any]
+    light_cfg: dict[str, Any]
+
+    def chain(self, levels: tuple[str, ...]) -> tuple[tuple[str, dict[str, Any]], ...]:
+        by_level = {
+            LEVEL_LIGHT: self.light_cfg,
+            LEVEL_FUNCTION: self.user_function,
+            LEVEL_BUILTIN: self.builtin_function,
+            LEVEL_ROOM: self.room_cfg,
+            LEVEL_GLOBAL: self.global_cfg,
+        }
+        return tuple((level, by_level[level]) for level in levels)
+
+
+def _layers(config: dict[str, Any], entity_id: str, area_id: str | None) -> _Layers:
+    light_partial = (config.get(C_LIGHTS) or {}).get(entity_id) or {}
+    function = light_partial.get(F_FUNCTION) or None
+    function = LEGACY_FUNCTIONS.get(function, function) if function else None
+    return _Layers(
+        light_partial=light_partial,
+        function=function,
+        global_cfg=overrides(config.get(C_GLOBAL)),
+        room_cfg=overrides((config.get(C_ROOMS) or {}).get(area_id)) if area_id else {},
+        user_function=overrides((config.get(C_FUNCTIONS) or {}).get(function)) if function else {},
+        builtin_function=dict(FUNCTION_DEFAULTS.get(function, {})) if function else {},
+        light_cfg=overrides(light_partial),
+    )
+
+
+# Inheritance chain of each group of settings (most specific first).
+_RULES: Final = (
+    (ENGINE_FIELDS, (LEVEL_LIGHT, LEVEL_FUNCTION, LEVEL_BUILTIN, LEVEL_ROOM, LEVEL_GLOBAL)),
+    (AMBIENCE_FIELDS, (LEVEL_LIGHT, LEVEL_ROOM, LEVEL_GLOBAL)),
+    (ENVIRONMENT_FIELDS, (LEVEL_ROOM, LEVEL_GLOBAL)),
+    (BEHAVIOUR_FIELDS, (LEVEL_LIGHT, LEVEL_FUNCTION, LEVEL_BUILTIN)),
+)
+
+
+def _inherit(layers: _Layers) -> tuple[dict[str, Any], dict[str, str]]:
+    """Every field from the most specific level that sets it (or the default)."""
+    values: dict[str, Any] = {}
+    sources: dict[str, str] = {}
+    for fields, levels in _RULES:
+        chain = layers.chain(levels)
+        for key in fields:
+            for level, cfg in chain:
+                if cfg.get(key) is not None:
+                    values[key], sources[key] = cfg[key], level
+                    break
+            else:
+                values[key], sources[key] = PROFILE_DEFAULTS[key], LEVEL_GLOBAL
+    return values, sources
+
+
+def _combine_limits(values: dict[str, Any], sources: dict[str, str], layers: _Layers) -> list[str]:
+    """Room limits ∩ function limits; the function's floor wins; light replaces."""
+    light_cfg, user = layers.light_cfg, layers.user_function
+    if F_MIN in light_cfg and F_MAX in light_cfg:
+        return []
+    function_limits = {**layers.builtin_function, **user}
+    low, high = float(values[F_MIN]), float(values[F_MAX])
+    notes = []
+    floor, cap = function_limits.get(F_MIN), function_limits.get(F_MAX)
+    if F_MIN not in light_cfg and floor is not None and float(floor) > low:
+        low = float(floor)
+        sources[F_MIN] = LEVEL_FUNCTION if F_MIN in user else LEVEL_BUILTIN
+    if F_MAX not in light_cfg and cap is not None and float(cap) < high:
+        high = float(cap)
+        sources[F_MAX] = LEVEL_FUNCTION if F_MAX in user else LEVEL_BUILTIN
+    if low > high and F_MAX not in light_cfg:
+        high = low
+        sources[F_MAX] = LEVEL_FUNCTION if user else LEVEL_BUILTIN
+        notes.append(NOTE_FUNCTION_FLOOR)
+    values[F_MIN], values[F_MAX] = low, high
+    return notes
+
+
+def _reported_level(layers: _Layers) -> str:
+    """The most specific level that customises this light."""
+    if has_custom_settings(layers.light_partial, light=True):
+        return LEVEL_LIGHT
+    if layers.function:
+        return LEVEL_FUNCTION
+    return LEVEL_ROOM if layers.room_cfg else LEVEL_GLOBAL
 
 
 def resolve_profile(
     config: dict[str, Any], entity_id: str, area_id: str | None
 ) -> EffectiveProfile:
     """Resolve the effective profile of a light (see the module doc)."""
-    light_partial = (config.get(C_LIGHTS) or {}).get(entity_id) or {}
-    function = light_partial.get(F_FUNCTION) or None
-    function = LEGACY_FUNCTIONS.get(function, function) if function else None
-    global_cfg = overrides(config.get(C_GLOBAL))
-    room_cfg = overrides((config.get(C_ROOMS) or {}).get(area_id)) if area_id else {}
-    light_cfg = overrides(light_partial)
-    user_function = overrides((config.get(C_FUNCTIONS) or {}).get(function)) if function else {}
-    builtin_function = dict(FUNCTION_DEFAULTS.get(function, {})) if function else {}
-
-    values: dict[str, Any] = {}
-    sources: dict[str, str] = {}
-
-    def pick(key: str, chain: tuple[tuple[str, dict[str, Any]], ...]) -> None:
-        found = _first(key, chain)
-        if found is None:
-            values[key], sources[key] = PROFILE_DEFAULTS[key], LEVEL_GLOBAL
-        else:
-            values[key], sources[key] = found
-
-    engine_chain = (
-        (LEVEL_LIGHT, light_cfg),
-        (LEVEL_FUNCTION, user_function),
-        (LEVEL_BUILTIN, builtin_function),
-        (LEVEL_ROOM, room_cfg),
-        (LEVEL_GLOBAL, global_cfg),
-    )
-    for key in ENGINE_FIELDS:
-        pick(key, engine_chain)
-    ambience_chain = ((LEVEL_LIGHT, light_cfg), (LEVEL_ROOM, room_cfg), (LEVEL_GLOBAL, global_cfg))
-    for key in AMBIENCE_FIELDS:
-        pick(key, ambience_chain)
-    environment_chain = ((LEVEL_ROOM, room_cfg), (LEVEL_GLOBAL, global_cfg))
-    for key in ENVIRONMENT_FIELDS:
-        pick(key, environment_chain)
-    behaviour_chain = (
-        (LEVEL_LIGHT, light_cfg),
-        (LEVEL_FUNCTION, user_function),
-        (LEVEL_BUILTIN, builtin_function),
-    )
-    for key in BEHAVIOUR_FIELDS:
-        pick(key, behaviour_chain)
-
-    # Limits: the room's envelope combined with the function's own needs.
-    notes: list[str] = []
-    if F_MIN not in light_cfg or F_MAX not in light_cfg:
-        function_limits = {**builtin_function, **user_function}
-        low, high = float(values[F_MIN]), float(values[F_MAX])
-        function_level = LEVEL_FUNCTION if user_function else LEVEL_BUILTIN
-        if F_MIN not in light_cfg and function_limits.get(F_MIN) is not None:
-            if float(function_limits[F_MIN]) > low:
-                low = float(function_limits[F_MIN])
-                sources[F_MIN] = LEVEL_FUNCTION if F_MIN in user_function else LEVEL_BUILTIN
-        if F_MAX not in light_cfg and function_limits.get(F_MAX) is not None:
-            if float(function_limits[F_MAX]) < high:
-                high = float(function_limits[F_MAX])
-                sources[F_MAX] = LEVEL_FUNCTION if F_MAX in user_function else LEVEL_BUILTIN
-        if low > high and F_MAX not in light_cfg:
-            high = low
-            sources[F_MAX] = function_level
-            notes.append(NOTE_FUNCTION_FLOOR)
-        values[F_MIN], values[F_MAX] = low, high
-
-    if has_custom_settings(light_partial, light=True):
-        level = LEVEL_LIGHT
-    elif function:
-        level = LEVEL_FUNCTION
-    elif room_cfg:
-        level = LEVEL_ROOM
-    else:
-        level = LEVEL_GLOBAL
-
+    layers = _layers(config, entity_id, area_id)
+    values, sources = _inherit(layers)
+    notes = _combine_limits(values, sources, layers)
     try:
         curve = BrightnessCurve.from_config(values[F_CURVE])
     except CurveError:
         curve = BrightnessCurve.default()
-    calibration_factor = light_partial.get(F_CALIBRATION_FACTOR)
+    calibration_factor = layers.light_partial.get(F_CALIBRATION_FACTOR)
     sensitivity = values[F_DAYLIGHT_SENSITIVITY]
     return EffectiveProfile(
         values=values,
         sources=sources,
-        level=level,
+        level=_reported_level(layers),
         area_id=area_id,
         factor=max(0.0, float(values[F_FACTOR])),
         curve=curve,
-        function=function,
+        function=layers.function,
         calibration_factor=(
             DEFAULT_FACTOR if calibration_factor is None else max(0.01, float(calibration_factor))
         ),
@@ -719,20 +739,16 @@ def resolve_profile(
 
 def profile_layers(config: dict[str, Any], entity_id: str, area_id: str | None) -> dict[str, Any]:
     """What each level contributes to a light (transparency / diagnostics)."""
-    light_partial = (config.get(C_LIGHTS) or {}).get(entity_id) or {}
-    function = light_partial.get(F_FUNCTION) or None
-    function = LEGACY_FUNCTIONS.get(function, function) if function else None
+    layers = _layers(config, entity_id, area_id)
     return {
-        LEVEL_GLOBAL: overrides(config.get(C_GLOBAL)),
-        LEVEL_ROOM: {"area_id": area_id, **overrides((config.get(C_ROOMS) or {}).get(area_id))}
-        if area_id
-        else None,
+        LEVEL_GLOBAL: layers.global_cfg,
+        LEVEL_ROOM: {"area_id": area_id, **layers.room_cfg} if area_id else None,
         LEVEL_FUNCTION: {
-            "name": function,
-            "builtin": FUNCTION_DEFAULTS.get(function, {}),
-            "custom": overrides((config.get(C_FUNCTIONS) or {}).get(function)),
+            "name": layers.function,
+            "builtin": layers.builtin_function,
+            "custom": layers.user_function,
         }
-        if function
+        if layers.function
         else None,
-        LEVEL_LIGHT: overrides(light_partial),
+        LEVEL_LIGHT: layers.light_cfg,
     }

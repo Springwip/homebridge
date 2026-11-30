@@ -118,7 +118,7 @@ class CatalogModel:
 
     def fields(self) -> dict[str, HardwareValue]:
         """Documented characteristics with their sources."""
-        out: dict[str, HardwareValue] = {}
+        out: dict[str, HardwareValue | None] = {}
         source = self.data.get("source") or "library"
         for name in ("lumens", "watts", "ct_min_k", "ct_max_k", "dimmable", "min_brightness_pct"):
             if (value := field_from_source(self.data.get(name))) is not None:

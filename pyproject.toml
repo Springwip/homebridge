@@ -19,3 +19,20 @@ ignore = ["PLR0917", "SIM102", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2
 force-sort-within-sections = true
 known-first-party = ["custom_components"]
 combine-as-imports = true
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# Home Assistant 2026.10 types form and service schemas as `probatio.Schema`
+# while still accepting voluptuous schemas at runtime (needed for 2026.2 too).
+module = [
+    "adaptive_homekit",  # service schemas
+    "adaptive_homekit.config_flow",
+    "adaptive_homekit.brightness_flow",
+    "adaptive_homekit.device_flow",
+]
+disable_error_code = ["arg-type"]

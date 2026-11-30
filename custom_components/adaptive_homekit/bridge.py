@@ -140,6 +140,18 @@ class AdaptiveHomeDriver(AccessoryDriver):
         self._ah_bridge.async_pairing_changed()
 
 
+class SilentBridge(Bridge):
+    """HAP-python bridge that does not print the setup code to the console.
+
+    HAP-python prints the setup code and QR payload on stdout when unpaired,
+    which ends up in container logs. The code is shown in a Home Assistant
+    notification instead (like Home Assistant's own HomeKit integration).
+    """
+
+    def setup_message(self) -> None:
+        """Do not print the setup code."""
+
+
 class AdaptiveHomeKitBridge:
     """Runs one HomeKit bridge exposing the selected lights."""
 
@@ -429,8 +441,10 @@ class AdaptiveHomeKitBridge:
     async def async_setup(self) -> None:
         """Load storage and start once Home Assistant is running."""
         await self.storage.async_load()
-        for event in (er.EVENT_ENTITY_REGISTRY_UPDATED, dr.EVENT_DEVICE_REGISTRY_UPDATED):
-            self.entry.async_on_unload(self.hass.bus.async_listen(event, self.invalidate_caches))
+        bus = self.hass.bus
+        listen = self.entry.async_on_unload
+        listen(bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self.invalidate_caches))
+        listen(bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self.invalidate_caches))
         if not self.enabled:
             _LOGGER.info("%s is disabled in the options", self.name)
             return
@@ -476,7 +490,7 @@ class AdaptiveHomeKitBridge:
         else:
             self.driver.state.mac = pyhap_util.generate_mac()
 
-        self.bridge = Bridge(
+        self.bridge = SilentBridge(
             self.driver,
             homekit_safe_name(self.name, "Adaptive Bridge"),
             iid_manager=PersistentIIDManager(self.storage, BRIDGE_AID),
@@ -687,12 +701,7 @@ class AdaptiveHomeKitBridge:
         if self.paired:
             persistent_notification.async_dismiss(self.hass, notification_id)
         elif self.running:
-            _LOGGER.debug(
-                "%s is not paired: setup code %s, setup URI %s",
-                self.name,
-                self.pincode,
-                self.setup_uri,
-            )
+            _LOGGER.debug("%s is not paired yet", self.name)  # never log the setup code
             qr = f"/api/{DOMAIN}/pairingqr?{self.entry_id}-{self.qr_token}"
             persistent_notification.async_create(
                 self.hass,

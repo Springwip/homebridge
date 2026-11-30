@@ -444,10 +444,10 @@ class BrightnessOptionsMixin:
                 continue
             status = controller.status()
             if status["suspended"]:
-                until = dt_util.as_local(dt_util.parse_datetime(status["suspended_until"]))
+                until = dt_util.parse_datetime(status["suspended_until"] or "")
                 state = self._t(
                     "suspended",
-                    time=f"{until:%H:%M}",
+                    time=f"{dt_util.as_local(until):%H:%M}" if until else "—",
                     source=self._t(f"source_{controller.suspend_source}"),
                 )
             elif status["controlling"]:

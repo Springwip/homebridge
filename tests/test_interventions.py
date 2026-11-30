@@ -132,3 +132,29 @@ async def test_homekit_colour_during_brightness_fade(hass: HomeAssistant, freeze
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
     await hass.async_block_till_done()
     assert acc.sync_state() in ("adjusting", "in_sync")
+
+
+async def test_failing_light_warns_once_then_recovers(hass: HomeAssistant, caplog) -> None:
+    lights = FakeLights(hass)
+    lights.register()
+    lights.add(
+        "light.x",
+        HUE_WHITE_AMBIANCE,
+        state="on",
+        brightness=50,
+        color_mode="color_temp",
+        color_temp_kelvin=3000,
+    )
+    entry = await setup_bridge(hass, ["light.x"])
+    acc = entry.runtime_data.accessories["light.x"]
+    lights.fail = True
+    for _ in range(5):
+        hap_write(acc, {"Brightness": 40})
+        await hass.async_block_till_done()
+    warnings = [r for r in caplog.records if r.levelname == "WARNING" and "failed" in r.message]
+    assert len(warnings) == 1 and acc.sync_state() == "error"
+    lights.fail = False
+    hap_write(acc, {"Brightness": 60})
+    await hass.async_block_till_done()
+    assert any("succeed again" in r.message for r in caplog.records)
+    assert acc.last_error is None

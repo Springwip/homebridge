@@ -317,7 +317,11 @@ class LightBrightnessController:
             "active": self.active,
             "controlling": self.controlling,
             "suspended": self.suspended,
-            "suspended_until": self.suspended_until.isoformat() if self.suspended else None,
+            "suspended_until": (
+                self.suspended_until.isoformat()
+                if self.suspended and self.suspended_until
+                else None
+            ),
             "suspend_reason": self.suspend_reason if self.suspended else None,
             "level": profile.level,
             "area_id": profile.area_id,

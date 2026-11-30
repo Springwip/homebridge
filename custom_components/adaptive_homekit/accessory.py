@@ -189,6 +189,11 @@ class LightAccessory(Accessory):
         """Return True when Adaptive Lighting is enabled for this light."""
         return self.adaptive is not None and self.adaptive.active
 
+    @property
+    def _active_adaptive(self) -> AdaptiveLightingController | None:
+        """The Adaptive Lighting controller, only while it is enabled."""
+        return self.adaptive if self.adaptive is not None and self.adaptive.active else None
+
     def _dispatch(self) -> None:
         """This light changed: its own entities now, the summaries coalesced."""
         self.dispatch_light()
@@ -270,10 +275,15 @@ class LightAccessory(Accessory):
                 LIGHT_DOMAIN, service, data, blocking=True, context=context
             )
         except (HomeAssistantError, ValueError) as err:
-            _LOGGER.warning("%s: light.%s failed: %s", self.entity_id, service, err)
+            # Warn once per failure streak (an unreachable light is retried by
+            # every adaptive update); the following failures go to debug.
+            log = _LOGGER.debug if self.last_error else _LOGGER.warning
+            log("%s: light.%s failed: %s", self.entity_id, service, err)
             self.last_error = f"light.{service}: {err}"
             self.last_error_at = dt_util.utcnow()
         else:
+            if self.last_error:
+                _LOGGER.info("%s: commands succeed again", self.entity_id)
             self.last_error = None
         self.dispatch_light()
 
@@ -371,37 +381,54 @@ class LightAccessory(Accessory):
         params: dict[str, Any] = {}
         # A manual brightness suspends Adaptive Brightness.
         self.apply_manual_changes(from_homekit(False, bool(brightness)))
-        if not brightness and on and self.brightness is not None and not self._light_is_on():
-            # Turned on from HomeKit: Adaptive Brightness in the same command.
-            self.brightness.light_turning_on()
-            if (target := self.brightness.turn_on_brightness()) is not None:
-                brightness = target
-                self.brightness.record_command(None, target, self.brightness.turn_on_transition)
-                if self.caps.supports_transition:
-                    params[ATTR_TRANSITION] = self.brightness.turn_on_transition
+        if not brightness and on and not self._light_is_on():
+            brightness = self._turn_on_brightness(params)
         if brightness:
             params[ATTR_BRIGHTNESS_PCT] = brightness
+        self._homekit_colour(params, mired, hue, saturation, brightness)
+        self._call_light(SERVICE_TURN_ON, params)
+
+    def _turn_on_brightness(self, params: dict[str, Any]) -> int | None:
+        """Turned on from HomeKit: Adaptive Brightness in the same command."""
+        controller = self.brightness
+        if controller is None:
+            return None
+        controller.light_turning_on()
+        target = controller.turn_on_brightness()
+        if target is not None:
+            controller.record_command(None, target, controller.turn_on_transition)
+            if self.caps.supports_transition:
+                params[ATTR_TRANSITION] = controller.turn_on_transition
+        return target
+
+    def _homekit_colour(
+        self,
+        params: dict[str, Any],
+        mired: Any,
+        hue: Any,
+        saturation: Any,
+        brightness: int | None,
+    ) -> None:
+        """Colour of a HomeKit command: written, or Adaptive Lighting's for the brightness."""
         if mired is not None:
             params.update(self._color_params_for_mired(int(mired)))
             self._record_colour(params)
         elif hue is not None or saturation is not None:
+            assert self.char_hue is not None and self.char_saturation is not None
             hs = (
                 float(hue if hue is not None else self.char_hue.value or 0),
                 float(saturation if saturation is not None else self.char_saturation.value or 0),
             )
             params[ATTR_HS_COLOR] = hs
             self.commands.record_colour(None, hs)
-        elif self.adaptive_active:
+        elif (adaptive := self._active_adaptive) is not None:
             # Turning on or dimming: send the adaptive temperature for the new
             # brightness in the same command (no flash of the old colour).
-            target = self.adaptive.compute_temperature(
-                brightness if brightness else self._current_brightness_pct()
-            )
+            target = adaptive.compute_temperature(brightness or self._current_brightness_pct())
             if target is not None:
                 params.update(self._color_params_for_mired(target))
                 self._record_colour(params)
                 self._update_color_characteristics(target, notify=False)
-        self._call_light(SERVICE_TURN_ON, params)
 
     # ----------------------------------------------------- HA -> HomeKit
 
@@ -420,7 +447,7 @@ class LightAccessory(Accessory):
         was_on = previous is not None and previous.state == STATE_ON
         is_on = new_state.state == STATE_ON
 
-        if was_on and is_on:
+        if was_on and is_on and previous is not None:
             self.apply_manual_changes(self._reported_changes(previous, new_state))
         elif was_on and self.brightness is not None:
             self.brightness.turned_off()
@@ -430,23 +457,26 @@ class LightAccessory(Accessory):
         if not is_on:
             return
         if not was_on:
-            # Turned on / reconnected outside HomeKit: apply the adaptive
-            # brightness and temperature immediately, in one command.
-            target = (
-                self.brightness.turned_on_target(new_state) if self.brightness is not None else None
-            )
-            if target is not None:
-                self.send_brightness(
-                    target,
-                    self.brightness.turn_on_transition,
-                    start_pct=state_brightness_pct(new_state),
-                )
-            elif self.adaptive_active:
-                self._apply_adaptive(reason="turned on")
-        elif self.adaptive_active and previous.attributes.get(
-            ATTR_BRIGHTNESS
-        ) != new_state.attributes.get(ATTR_BRIGHTNESS):
+            self._turned_on(new_state)
+        elif (
+            self.adaptive_active
+            and previous is not None
+            and previous.attributes.get(ATTR_BRIGHTNESS)
+            != new_state.attributes.get(ATTR_BRIGHTNESS)
+        ):
             self._schedule_brightness_reapply()
+
+    def _turned_on(self, state: State) -> None:
+        """Turned on / reconnected outside HomeKit: apply the adaptive brightness
+        and temperature immediately, in one command."""
+        controller = self.brightness
+        target = controller.turned_on_target(state) if controller is not None else None
+        if controller is not None and target is not None:
+            self.send_brightness(
+                target, controller.turn_on_transition, start_pct=state_brightness_pct(state)
+            )
+        elif self.adaptive_active:
+            self._apply_adaptive(reason="turned on")
 
     def _sync_characteristics(self, state: State) -> None:
         is_on = state.state == STATE_ON
@@ -469,7 +499,11 @@ class LightAccessory(Accessory):
                     max(self.caps.min_mired, min(self.caps.max_mired, mired)),
                     should_notify=notify,
                 )
-        if self.char_hue is not None and (hs := attrs.get(ATTR_HS_COLOR)):
+        if (
+            self.char_hue is not None
+            and self.char_saturation is not None
+            and (hs := attrs.get(ATTR_HS_COLOR))
+        ):
             self.char_hue.set_value(round(hs[0], 1), should_notify=notify)
             self.char_saturation.set_value(round(hs[1], 1), should_notify=notify)
             if self.caps.emulated and self.char_color_temp is not None and notify:
@@ -541,8 +575,8 @@ class LightAccessory(Accessory):
         if not self.adaptive_active:
             return
         self._apply_adaptive(reason="schedule", periodic=True)
-        if self.adaptive_active:
-            interval = min(3600.0, self.adaptive.update_interval_seconds)
+        if (adaptive := self._active_adaptive) is not None:
+            interval = min(3600.0, adaptive.update_interval_seconds)
             self._schedule_adaptive_update(interval)
 
     def _schedule_brightness_reapply(self) -> None:
@@ -561,7 +595,7 @@ class LightAccessory(Accessory):
         """Mirror the adaptive temperature in HomeKit (throttled events)."""
         assert self.char_color_temp is not None
         self.char_color_temp.set_value(mired, should_notify=notify)
-        if self.char_hue is not None:
+        if self.char_hue is not None and self.char_saturation is not None:
             hue, sat = color_temperature_to_hs(self._mired_to_kelvin(mired))
             self.char_hue.set_value(round(hue, 1), should_notify=notify)
             self.char_saturation.set_value(round(sat, 1), should_notify=notify)
@@ -613,7 +647,8 @@ class LightAccessory(Accessory):
         if self.caps.supports_transition:
             params[ATTR_TRANSITION] = transition
         self.brightness.record_command(start_pct, pct, duration)
-        if self.adaptive_active and (mired := self.adaptive.compute_temperature(pct)) is not None:
+        adaptive = self._active_adaptive
+        if adaptive is not None and (mired := adaptive.compute_temperature(pct)) is not None:
             # One command for both engines: the temperature Apple's curve gives
             # for the new brightness, faded over the same transition.
             params.update(self._color_params_for_mired(mired))
@@ -648,9 +683,9 @@ class LightAccessory(Accessory):
 
     def current_target_kelvin(self) -> int | None:
         """Adaptive colour temperature right now (for the UI)."""
-        if not self.adaptive_active:
+        if (adaptive := self._active_adaptive) is None:
             return None
-        target = self.adaptive.compute_temperature(self._current_brightness_pct())
+        target = adaptive.compute_temperature(self._current_brightness_pct())
         return None if target is None else self._mired_to_kelvin(target)
 
     def sync_state(self) -> str:

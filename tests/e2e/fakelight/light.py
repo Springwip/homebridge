@@ -1,5 +1,8 @@
 """Simulated Hue / Govee lights implemented as real LightEntity objects."""
 
+import asyncio
+from pathlib import Path
+
 from homeassistant.components.light import ColorMode, LightEntity, LightEntityFeature
 
 LIGHTS = [
@@ -11,6 +14,24 @@ LIGHTS = [
 
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
     async_add_entities([FakeLight(*args) for args in LIGHTS])
+    hass.async_create_background_task(_publish_setup_uri(hass), "e2e setup uri")
+
+
+async def _publish_setup_uri(hass):
+    """Test only: write the bridge's setup URI where run_e2e.sh can read it.
+
+    The integration never logs or prints the setup code; the test harness reads
+    it from inside Home Assistant like the pairing QR code view does.
+    """
+    path = Path(hass.config.path(".e2e_setup_uri"))
+    for _ in range(120):
+        for entry in hass.config_entries.async_entries("adaptive_homekit"):
+            bridge = getattr(entry, "runtime_data", None)
+            uri = getattr(bridge, "setup_uri", None) if getattr(bridge, "running", False) else None
+            if uri:
+                await hass.async_add_executor_job(path.write_text, uri)
+                return
+        await asyncio.sleep(1)
 
 
 class FakeLight(LightEntity):

@@ -5,7 +5,8 @@
 #   tests/e2e/run_e2e.sh <python-with-homeassistant> <python-with-aiohomekit>
 #
 # 1. starts Home Assistant with simulated Hue / Govee lights + this integration
-# 2. pairs like an iPhone (setup code from the X-HM:// QR payload, logged at debug level)
+# 2. pairs like an iPhone (setup code from the X-HM:// QR payload, read inside HA by the
+#    test component; the integration never logs it — checked)
 # 3. enables Adaptive Lighting exactly like Apple Home does, checks responses
 # 4. restarts Home Assistant and checks Adaptive Lighting is still active
 # 5. writes a manual colour temperature and checks Adaptive Lighting turns off
@@ -63,8 +64,11 @@ start_ha() {
 stop_ha() { kill "$HA_PID"; wait "$HA_PID" 2>/dev/null || true; }
 trap 'stop_ha 2>/dev/null || true; echo "logs: $LOG"' EXIT
 
+rm -f "$CONF/.e2e_setup_uri"
 start_ha
-URI=$(grep -o "X-HM://[0-9A-Z]*" "$LOG" | tail -1)
+for _ in $(seq 1 60); do [ -s "$CONF/.e2e_setup_uri" ] && break; sleep 1; done
+URI=$(cat "$CONF/.e2e_setup_uri")
+if grep -q "X-HM://\|setup code [0-9]" "$LOG"; then echo "FAIL: setup code in the logs"; exit 1; fi
 rm -f "$HERE/.e2e_pairing.json"
 "$CTRL_PY" "$HERE/hap_controller_e2e.py" pair --port $PORT \
   --state "$CONF/.storage/adaptive_homekit.$ENTRY.hap.json" --setup-uri "$URI"

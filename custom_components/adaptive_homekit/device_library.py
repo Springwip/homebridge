@@ -46,6 +46,7 @@ from homeassistant.util import dt as dt_util
 
 from .brightness_profiles import HardwareLimits
 from .catalog import Catalog, CatalogModel, DeviceIdentity, MatchResult, MatchStatus
+from .compat import main_device
 from .const import DOMAIN
 from .hardware import (
     EDITABLE_FIELDS,
@@ -158,8 +159,8 @@ class DeviceLibrary:
     def async_listen_registries(self) -> CALLBACK_TYPE:
         """Recompute identifications when devices or entities change."""
         unsubs = [
-            self.hass.bus.async_listen(event, self.invalidate)
-            for event in (er.EVENT_ENTITY_REGISTRY_UPDATED, dr.EVENT_DEVICE_REGISTRY_UPDATED)
+            self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self.invalidate),
+            self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self.invalidate),
         ]
 
         @callback
@@ -213,9 +214,7 @@ class DeviceLibrary:
     def identity(self, entity_id: str) -> DeviceIdentity:
         """What the registries know about a light."""
         entry = er.async_get(self.hass).async_get(entity_id)
-        device = None
-        if entry is not None and entry.device_id:
-            device = dr.async_get(self.hass).async_get(entry.device_id)
+        device = main_device(self.hass, entry.device_id if entry else None)
         return DeviceIdentity(
             manufacturer=device.manufacturer if device else None,
             model=device.model if device else None,
