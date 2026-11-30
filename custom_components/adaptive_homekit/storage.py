@@ -105,13 +105,6 @@ class BridgeStorage:
             aids[new_key] = aids.pop(old_key)
             self.schedule_save()
 
-    def remove_aid(self, key: str) -> None:
-        """Forget an accessory."""
-        aid = self.data["aids"].pop(key, None)
-        if aid is not None:
-            self.data["iids"].pop(str(aid), None)
-            self.schedule_save()
-
     # -------------------------------------------------------------- iids
 
     def get_or_allocate_iid(self, aid: int, key: str) -> int:

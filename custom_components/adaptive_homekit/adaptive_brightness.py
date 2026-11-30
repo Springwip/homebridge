@@ -349,7 +349,7 @@ class LightBrightnessController:
             "min_brightness": profile.min_brightness,
             "max_brightness": profile.max_brightness,
             "factor": profile.factor,
-            "curve_value": round(target.base, 1),  # base value (name kept from 0.6)
+            "curve_value": round(target.base, 1),  # base value; attribute name kept for automations
             "mode": profile[F_MODE],
             "base_source": target.source,
             "sun_elevation": target.sun.elevation if target.sun else None,

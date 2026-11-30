@@ -115,7 +115,7 @@ def test_limits_applied_after_factor_once() -> None:
         },
     )
     strip = resolve_profile(cfg, "light.strip", "living").target(AT_22)
-    assert (strip.curve, strip.factored, strip.limited, strip.final) == (40, 20, 25, 25)
+    assert (strip.base, strip.factored, strip.limited, strip.final) == (40, 20, 25, 25)
     reading = resolve_profile(cfg, "light.reading", "living").target(AT_22)
     assert (reading.factored, reading.final) == (50, 45)  # capped by the room max
     desk = resolve_profile(cfg, "light.desk", "living").target(AT_22)
@@ -191,7 +191,7 @@ def test_function_profile_between_room_and_light() -> None:
         rooms={"living": {"curve": FLAT_40, "transition": 60}},
         functions={"decorative": {"factor": 0.5, "min_brightness": 10, "transition": 20}},
         lights={
-            "light.strip": {"function": "led_strip"},  # legacy name still understood
+            "light.strip": {"function": "decorative"},  # former names: see the migration tests
             "light.strip2": {"function": "decorative", "factor": 0.8},
         },
     )

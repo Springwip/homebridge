@@ -386,12 +386,6 @@ class DeviceLibrary:
             overrides[name] = value
         self._update(entity_id, overrides=overrides)
 
-    def forget(self, entity_id: str) -> None:
-        """Drop every decision about a light."""
-        self._cache.clear()
-        if self.data["devices"].pop(entity_id, None) is not None:
-            self._save()
-
     # -------------------------------------------------------- online library
 
     def needs_lookup(self, entity_ids: list[str]) -> bool:

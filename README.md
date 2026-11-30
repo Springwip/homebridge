@@ -508,18 +508,21 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
 
 ## Verification status
 
-Verified automatically (see `tests/`):
+Verified automatically (see `tests/`; 360 tests, run in continuous integration with ruff, mypy,
+Hassfest and HACS validation):
 
 | Check | Result |
 |---|---|
 | Byte-for-byte parity with **HAP-NodeJS 0.14.3** (write responses, read responses, supported configuration, temperatures over 22 h × 6 brightness levels) | ✅ identical |
-| 95 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
-| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
-| mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
-| Scaling and robustness (0.9): one Adaptive Brightness cycle with 50 lights resolves each profile once and stays under 0.1 s CPU; shared classification of manual changes; concurrent Adaptive Lighting + Adaptive Brightness commands; failing light (one warning, recovery); damaged storage; migration chain 1.1 → 1.4; setup code never in the logs (end to end); mypy clean; every configuration form serialised like the Home Assistant frontend does (probatio) | ✅ |
-| Adaptive Brightness: 93 tests (solar engine: summer and winter, short and long days, sunrise, sunset, twilight, night hours, DST, polar night, elevations, room orientations and exposure, the eight functions, main and ambient lights in the same room, function floors vs room limits, Sun integration priority and fallback to the hourly curve, both modes, manual changes; hourly curve, midnight, profiles, rooms from areas and devices, factors, limits applied once, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI and charts); end to end on HA 2026.11.3 (turn on from HomeKit applies the target) | ✅ |
+| HomeKit bridge and Adaptive Lighting: protocol, TLV8, capabilities, transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, capability changes, HomeKit port in use, mDNS advertisement | ✅ |
+| Adaptive Brightness: solar engine (summer and winter, short and long days, twilight, night hours, DST, polar night, room orientation and exposure, the eight functions), hourly curves, profiles and inheritance, rooms from areas and devices, suspension and resume, both modes, coexistence with Adaptive Lighting, no command loops | ✅ |
+| Device Intelligence: identification (exact / probable / ambiguous / unknown), whole-word manufacturer matching, light groups, library integrity (unique keys and identifiers, sources, no community photometry, generated catalogue up to date), decisions, download | ✅ |
+| Configuration: every form serialised exactly like the Home Assistant frontend does (probatio), options layout, migration chain 1.1 → 1.4, damaged storage repaired | ✅ |
+| **Large installations** (50, 100, 150, 200 lights): every light served at every cycle within 8 s, no repeated command, one command at a time on slow lights, the user's command never overridden, no memory growth, no timer left after unload; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | ✅ |
+| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; Adaptive Brightness applied at turn on; setup code never in the logs; no blocking I/O | ✅ |
+| **Real large installation** (`tests/e2e/run_scale.sh`): 200 lights on two bridges on a real Home Assistant 2026.11.3 | ✅ |
 
-**Verified on real Apple hardware (v1.0.0)**: the bridge added to Apple Home on an iPhone with a
+**Verified on real Apple hardware**: the bridge added to Apple Home on an iPhone with a
 home hub, the **Adaptive Lighting** option shown in the settings of the lights, and the lights
 following it through the day, together with Adaptive Brightness and Device Intelligence.
 
@@ -552,6 +555,8 @@ Layout:
 
 ```
 custom_components/adaptive_homekit/
+  __init__.py           setup, unload, migrations, services, QR code and chart views
+  const.py              constants and option keys
   adaptive_lighting.py  Adaptive Lighting protocol (independent of Home Assistant)
   brightness_curve.py   24 h brightness curve, interpolation (independent of Home Assistant)
   brightness_profiles.py  global → room → function → light resolution, solar target computation
@@ -568,6 +573,8 @@ custom_components/adaptive_homekit/
   device_library.py     identification from HA registries, local store, optional download
   device_library.json   sourced model library (172 models)
   device_flow.py        Device Intelligence screens
+  function_hints.py     suggested function of a light (name, form, room)
+  brightness_labels.py  runtime texts of the Adaptive Brightness screens (English, French)
   tlv.py                TLV8 with list support
   accessory.py          Lightbulb accessory ⇄ light entity, single command channel, AL loop
   bridge.py             HAP server, pairing, Home Assistant events, caches
@@ -578,7 +585,9 @@ custom_components/adaptive_homekit/
   entity.py             entity levels and devices (bridge / room / light)
   sensor.py binary_sensor.py switch.py button.py diagnostics.py
   translations/         en.json, fr.json
-tests/                  pytest + HAP-NodeJS parity + end to end
+tests/                  pytest + HAP-NodeJS parity + scale + end to end (tests/e2e)
+scripts/catalog_doc.py  generates docs/CATALOG.md from the model library
+docs/                   ARCHITECTURE.md, PERFORMANCE.md, CATALOG.md, icon.svg
 ```
 
 ## License

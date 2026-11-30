@@ -6,7 +6,6 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "adaptive_homekit"
-NAME: Final = "Adaptive HomeKit Bridge"
 MANUFACTURER: Final = "Adaptive HomeKit Bridge"
 
 # Config entry data

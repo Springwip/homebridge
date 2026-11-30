@@ -9,7 +9,6 @@ dependency-free implementation that mirrors HAP-NodeJS' ``tlv.ts`` semantics.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 import struct
 
 DELIMITER = b"\x00\x00"
@@ -152,8 +151,3 @@ def write_float32(value: float) -> bytes:
 def read_float32(data: bytes) -> float:
     """Read a 32 bit little endian float."""
     return struct.unpack("<f", data[:4])[0]
-
-
-def concat(parts: Iterable[bytes]) -> bytes:
-    """Concatenate encoded TLV parts."""
-    return b"".join(parts)

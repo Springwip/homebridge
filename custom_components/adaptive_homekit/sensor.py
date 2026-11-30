@@ -274,7 +274,7 @@ class AdaptiveBrightnessSensor(LightEntity, SensorEntity):
     _attr_native_unit_of_measurement = PERCENTAGE
 
     def __init__(self, bridge: Any, entity_id: str) -> None:
-        # Unique id unchanged since 0.4 (entity id, history and automations kept).
+        # Unique id never changed (entity id, history and automations kept).
         super().__init__(bridge, f"brightness_{slugify(entity_id)}", entity_id)
 
     def _controller(self) -> Any:

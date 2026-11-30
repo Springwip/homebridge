@@ -189,7 +189,7 @@ FUNCTIONS: Final = (
     "circulation",
     "work",
 )
-# Functions of 0.6 and earlier → new names (config migration).
+# Former function names → current names (configuration migration 1.3).
 LEGACY_FUNCTIONS: Final = {"ceiling": "main", "led_strip": "decorative"}
 
 # Built-in starting points (not measurements). Each function modulates the
@@ -429,11 +429,6 @@ class BrightnessTarget:
     lumens_confidence: str | None = None
     notes: list[str] = field(default_factory=list)
 
-    @property
-    def curve(self) -> float:
-        """Base value (named after the 24 h curve in 0.6, kept for compatibility)."""
-        return self.base
-
     def as_dict(self) -> dict[str, Any]:
         """Trace of the computation."""
         sun = self.sun
@@ -635,7 +630,6 @@ class _Layers:
 def _layers(config: dict[str, Any], entity_id: str, area_id: str | None) -> _Layers:
     light_partial = (config.get(C_LIGHTS) or {}).get(entity_id) or {}
     function = light_partial.get(F_FUNCTION) or None
-    function = LEGACY_FUNCTIONS.get(function, function) if function else None
     return _Layers(
         light_partial=light_partial,
         function=function,
