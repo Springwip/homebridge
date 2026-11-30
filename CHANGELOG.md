@@ -6,11 +6,14 @@ Versions are numbered `vX.y.z`:
 - `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
-## v0.11.0
+## v0.12.0
 
 - **Suggested functions**: the light list suggests a function for each light without one, from
   its name, its form in the model library (strip, neon, pendant, lamp…) or its room, with the
   reason. Nothing is applied until you accept it; a function you chose is never questioned.
+
+## v0.11.0
+
 - **Light groups** are identified from their members: a group of identical bulbs takes their
   model ("4 × …", lumens per bulb); a group of different or unidentified lights says so.
 - Model library (version 3, 72 models): Govee H600D (GU10 bulb), H6072 (Lyra floor lamp), H61A2
