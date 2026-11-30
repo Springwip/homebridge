@@ -2,22 +2,25 @@
 
 Versions are numbered `vX.y.z`:
 
-- `v0.y.z` (v0.1.0,V0.2.0, …): minor versions, before the first validated release;
+- `v0.y.z` (v0.1.0, v0.2.0, …): minor versions, before the first validated release;
 - `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
+
+## v0.11.0
+
+- **Light groups** are identified from their members: a group of identical bulbs takes their
+  model ("4 × …", lumens per bulb); a group of different or unidentified lights says so.
+- Model library (version 3, 72 models): Govee H600D (GU10 bulb), H6072 (Lyra floor lamp), H61A2
+  (neon rope 5 m), Philips LivingColors Aura (LLC014), IKEA PILSKOTT pendant; H619A strip lumens
+  (130 lm/m × 5 m, marked as computed). Every value sourced, unpublished values left unknown.
+- **Library download fixed and visible**: the file is read completely (in pieces) instead of a
+  single network read; "Download now" stays on screen and shows the result, or the reason of a
+  failure, which is also logged as a warning (it was logged at info level, hidden by default).
 
 ## v0.10.0
 
 - **License: GNU GPL version 3 or later** (`GPL-3.0-or-later`, see `LICENSE`). The Adaptive Lighting module
   derived from HAP-NodeJS keeps its Apache-2.0 attribution (`NOTICE`, `LICENSES/Apache-2.0.txt`).
-- **Library download fixed and visible**: the file is read completely (in pieces) instead of a
-  single network read; "Download now" stays on screen and shows the result, or the reason of a
-  failure, which is also logged as a warning (it was logged at info level, hidden by default).
-- Model library (version 3, 72 models): Govee H600D (GU10 bulb), H6072 (Lyra floor lamp), H61A2
-  (neon rope 5 m), Philips LivingColors Aura (LLC014), IKEA PILSKOTT pendant; H619A strip lumens
-  (130 lm/m × 5 m, marked as computed). Every value sourced, unpublished values left unknown.
-- **Light groups** are identified from their members: a group of identical bulbs takes their
-  model ("4 × …", lumens per bulb); a group of different or unidentified lights says so.
 - **Project icon**, shown by Home Assistant from the integration itself (`brand/`, no
   submission to the brands repository needed); source in `docs/icon.svg`.
 - **Requires Home Assistant 2026.10 or newer** (and Python 3.14, like Home Assistant itself).
