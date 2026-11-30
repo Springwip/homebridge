@@ -21,7 +21,7 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 
 | | |
 |---|---|
-| Home Assistant | 2025.6 or newer (tested on **2026.2.3**, Python 3.13) |
+| Home Assistant | 2026.2 or newer (tested on **2026.2.3**, **2026.10.4** and **2026.11.3**) |
 | Apple | iOS / iPadOS 14 or newer |
 | **Home hub** | **HomePod, HomePod mini or Apple TV**, required for Adaptive Lighting (an Apple requirement that also applies to native bulbs) |
 | Network | Home Assistant and the Apple devices on the same local network, mDNS (Bonjour) allowed |
@@ -164,7 +164,7 @@ Verified automatically (see `tests/`):
 |---|---|
 | Byte-for-byte parity with **HAP-NodeJS 0.14.3** (write responses, read responses, supported configuration, temperatures over 22 h × 6 brightness levels) | ✅ identical |
 | 93 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
-| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
+| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 and 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
 | mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
 
 **Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
@@ -184,12 +184,12 @@ Please open an issue with the diagnostics if it does not.
 ## Development
 
 ```bash
-python3.13 -m venv .venv && . .venv/bin/activate
+python3.14 -m venv .venv && . .venv/bin/activate
 pip install -r requirements_test.txt
 pytest                                    # unit and integration tests
 (cd tests/hap_nodejs_harness && npm install) && pytest tests/test_hap_nodejs_parity.py
 # end to end (real Home Assistant + real HomeKit controller):
-python3.13 -m venv /tmp/ctrl && /tmp/ctrl/bin/pip install aiohomekit
+python3.14 -m venv /tmp/ctrl && /tmp/ctrl/bin/pip install aiohomekit
 tests/e2e/run_e2e.sh .venv/bin/python /tmp/ctrl/bin/python
 ```
 

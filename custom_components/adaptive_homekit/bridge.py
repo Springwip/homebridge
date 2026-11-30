@@ -25,13 +25,11 @@ from homeassistant.core import (
     Event,
     EventStateChangedData,
     HomeAssistant,
-    ServiceCall,
     callback,
 )
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.helpers.service import async_extract_referenced_entity_ids
 from pyhap import util as pyhap_util
 from pyhap.accessory import Bridge
 from pyhap.accessory_driver import AccessoryDriver
@@ -39,6 +37,7 @@ from pyhap.loader import get_loader
 
 from .accessory import LightAccessory
 from .capabilities import LightCapabilities, apply_settings, detect_capabilities
+from .compat import referenced_entities
 from .const import (
     CONF_ADVERTISE_IP,
     CONF_BRIDGE_ENABLED,
@@ -414,15 +413,11 @@ class AdaptiveHomeKitBridge:
         service_data = event.data.get("service_data") or {}
         if not COLOR_SERVICE_KEYS.intersection(service_data):
             return
-        call = ServiceCall(
-            self.hass, LIGHT_DOMAIN, event.data["service"], dict(service_data), event.context
-        )
         try:
-            selected = async_extract_referenced_entity_ids(self.hass, call)
+            targets = referenced_entities(self.hass, dict(service_data))
         except Exception:
             _LOGGER.debug("Could not resolve service targets", exc_info=True)
             return
-        targets = selected.referenced | selected.indirectly_referenced
         for entity_id in targets & self.accessories.keys():
             self.accessories[entity_id].disable_adaptive_lighting(
                 "colour changed from Home Assistant"
@@ -447,7 +442,11 @@ class AdaptiveHomeKitBridge:
         """X-HM:// setup URI (for the QR code)."""
         if self.driver is None or self.bridge is None:
             return None
-        return self.bridge.xhm_uri()
+        try:
+            return self.bridge.xhm_uri()
+        except NameError:  # HAP-python needs the optional "base36" package
+            _LOGGER.warning("Cannot build the pairing QR code: base36 is not installed")
+            return None
 
     @property
     def connected_controllers(self) -> int:
@@ -465,6 +464,12 @@ class AdaptiveHomeKitBridge:
         if self.paired:
             persistent_notification.async_dismiss(self.hass, notification_id)
         elif self.running:
+            _LOGGER.debug(
+                "%s is not paired: setup code %s, setup URI %s",
+                self.name,
+                self.pincode,
+                self.setup_uri,
+            )
             qr = f"/api/{DOMAIN}/pairingqr?{self.entry_id}-{self.qr_token}"
             persistent_notification.async_create(
                 self.hass,

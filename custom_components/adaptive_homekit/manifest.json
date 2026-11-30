@@ -19,7 +19,8 @@
   ],
   "requirements": [
     "HAP-python>=5.0.0",
-    "PyQRCode>=1.2.1"
+    "PyQRCode>=1.2.1",
+    "base36>=0.1.1"
   ],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
