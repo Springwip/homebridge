@@ -11,6 +11,8 @@ Zigbee2MQTT, ZHA, deCONZ, etc.
 * 100 % local: HAP (HomeKit Accessory Protocol) on your network, no Hue or Govee cloud.
 * No additional dependency: uses HAP-python, already used by the built-in HomeKit integration.
 * Driven by Home Assistant events (push), no polling.
+* **Adaptive Brightness**: brightness that follows a 24 h curve, with profiles per room (Home
+  Assistant areas) and per light. Independent from Adaptive Lighting, and coordinated with it.
 * User interface available in English and French.
 
 > **What has and has not been verified**: see [Verification status](#verification-status).
@@ -78,9 +80,103 @@ Assistant, then restart.
 | `binary_sensor.<bridge>_<light>_adaptive_lighting` | Adaptive Lighting active; attributes: compatibility, reason when unsupported, K range, current target temperature, schedule start/end, reason of the last deactivation |
 | `switch.<bridge>_bridge` | enable or disable the bridge |
 | `button.<bridge>_reset_homekit_pairing` | reset the pairing (disabled by default) |
+| `switch.<bridge>_adaptive_brightness` | Adaptive Brightness master switch (applied without restarting HomeKit) |
+| `sensor.<bridge>_lights_under_adaptive_brightness` | lights under automatic control; attributes: compatible, suspended |
+| `sensor.<bridge>_<light>_target_brightness` | target brightness now; attributes: profile level, room, setting sources, curve value, factor, limits, current brightness, suspension |
 
-Services: `adaptive_homekit.disable_adaptive_lighting` (`light` entities) and
+Services: `adaptive_homekit.disable_adaptive_lighting` and `adaptive_homekit.resume_adaptive_brightness`
+/ `adaptive_homekit.suspend_adaptive_brightness` (`light` entities), and
 `adaptive_homekit.reset_pairing` (bridge).
+
+## Adaptive Brightness
+
+Adaptive Lighting (Apple) manages the **colour temperature**. Adaptive Brightness (this
+integration) manages the **brightness** according to the time of day. Each can be enabled
+without the other.
+
+It is **disabled after installing or upgrading**, so your lights never change brightness by
+surprise. To enable it, turn on `switch.<bridge>_adaptive_brightness` or go to **Configure →
+Adaptive Brightness → Global profile**.
+
+### Modes
+
+* **Brightness on turn on**: when a light goes from off to on, it gets the brightness of the
+  curve for the current time. If it is turned on from HomeKit, this happens in the same command.
+* **Continuous adjustment**: while a light is on, its brightness follows the curve with long
+  native transitions (5 minutes by default). A command is sent only when the difference
+  reaches the threshold (2 % by default).
+
+The two modes can be used together or separately. Adaptive Brightness never turns a light
+off: the target is always at least 1 %.
+
+### Curve
+
+The default curve is 00:00 5 %, 02:00 5 %, 05:00 10 %, 06:00 30 %, 08:00 75 %, 12:00 100 %,
+15:00 90 %, 17:00 70 %, 20:00 40 %, 22:00 20 % and 23:00 10 %.
+
+* Between points, values are interpolated linearly, including between the last point of the day
+  and the first point of the next day.
+* Times use the local time zone of Home Assistant (wall-clock time). When the clocks go back,
+  the repeated hour gives the same values twice; when they go forward, the skipped hour is never
+  used.
+* To edit a curve, enter one `HH:MM brightness` per line. You can tick **Preview** to see the
+  chart before saving. The chart is shown in the configuration form, with an orange marker at
+  the current time.
+
+### Profiles: global → room → light
+
+| Level | Where | What it can set |
+|---|---|---|
+| Global | Configure → Adaptive Brightness → Global profile / Global curve | everything, plus the engine settings (interval, threshold, maximum step per evaluation, automation handling) |
+| Room | … → Rooms | its own curve, minimum and maximum, modes, transitions, suspension duration |
+| Light | … → Individual lights | the same as a room, plus a **brightness factor**, a manual room assignment, or disabling Adaptive Brightness for that light |
+
+* **Rooms** are Home Assistant **areas**: the area of the light, otherwise the area of its device.
+  You can assign a different room manually per light. A light with no room uses the global
+  profile.
+* Each level stores **only what it changes**. Editing a parent therefore never overwrites a
+  child's customisations. **Restore inheritance** deletes the settings of a room or a light.
+* The overview, the `sensor.<bridge>_<light>_target_brightness` sensors and their attributes show
+  which level each light uses (`global`, `room` or `light`), and the source of every setting.
+
+How the target is computed, in this order, applying each step once:
+
+1. value of the effective curve at the current local time;
+2. × the light's factor (e.g. 0.5 for an LED strip, 1.25 for a reading lamp);
+3. limited to the effective profile's minimum and maximum;
+4. limited to what the device accepts (1–100 %).
+
+A factor above 1.0 makes a light brighter than its room, but never above the effective
+maximum. For example, with a living-room curve at 40 % and a room maximum of 45 %, a reading lamp
+with factor 1.25 gets 45 %, not 50 %. If it should go higher, give that lamp its own maximum.
+
+### Manual changes
+
+Adaptive Brightness does not fight you. After a manual brightness change, it **suspends the
+automatic control of that light** for 2 hours (configurable). It resumes when the suspension
+expires, or at the next turn on (option). The `adaptive_homekit.resume_adaptive_brightness`
+service resumes it immediately.
+
+| Origin of the brightness change | Treated as |
+|---|---|
+| A command sent by this integration | its own: ignored |
+| Apple Home slider, Siri, HomeKit scene or automation | manual: suspends |
+| `light.turn_on` with brightness from a user (dashboard, app, voice assistant) | manual: suspends |
+| `light.turn_on` with brightness from an automation, script, scene or another integration | option: suspend (default) or keep control |
+| Change reported by the light with no service call (Hue/Govee app, wall dimmer) | manual: suspends (can be turned off) |
+
+A brightness given together with a turn on (`turn_on` with `brightness_pct`) is respected.
+
+### Working with Adaptive Lighting
+
+The two engines never send conflicting commands. A brightness adjustment carries, in the same
+command and with the same transition, the colour temperature Apple's curve gives for the new
+brightness. While a brightness fade is running, colour-temperature updates resend the brightness
+target with the time left instead of interrupting the fade. Colour changes do not suspend
+Adaptive Brightness, and brightness changes do not turn Adaptive Lighting off.
+
+The colour temperature depends on brightness in Apple's protocol itself (brighter means cooler).
+That link comes from Adaptive Lighting, not from this integration.
 
 ## Hardware compatibility
 
@@ -138,7 +234,22 @@ the filter of the built-in bridge. The "Status and compatibility" screen flags l
   missing.
 * **RGB emulation**: white is approximated with coloured LEDs; the result depends on the device.
 * Updating the bridge (adding or removing lights, changing options) restarts the HAP server for a
-  few seconds.
+  few seconds. Adaptive Brightness settings are the exception: they apply without a restart.
+* **Adaptive Brightness**:
+  * Curves are edited as text points, with a chart preview. Dragging points on the chart is not
+    possible in Home Assistant's built-in configuration forms.
+  * HomeKit does not say *who* wrote a brightness. Apple Home sliders, Siri, HomeKit scenes and
+    HomeKit automations are therefore all treated as manual changes.
+  * Home Assistant tells users and automations apart by `context.user_id`. A script started from
+    the UI counts as a user.
+  * Changes made outside Home Assistant are detected only if the light's integration reports them.
+    Changes reported more than 15 s after the end of one of our fades, and within 3 % of what we
+    asked for, are treated as ours.
+  * When a light is turned on from Home Assistant or a wall switch, it can show its previous
+    brightness for about half a second before the curve value is applied. When it is turned on
+    from HomeKit, the value is sent in the same command.
+  * The evaluation interval, threshold and step are global (not per room or light).
+  * It only manages the lights exposed by the bridge.
 
 ## Troubleshooting
 
@@ -163,9 +274,10 @@ Verified automatically (see `tests/`):
 | Check | Result |
 |---|---|
 | Byte-for-byte parity with **HAP-NodeJS 0.14.3** (write responses, read responses, supported configuration, temperatures over 22 h × 6 brightness levels) | ✅ identical |
-| 93 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
+| 95 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
 | **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 and 2026.11.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
 | mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
+| Adaptive Brightness: 72 tests (curve, midnight, daylight saving time, profiles, rooms from areas and devices, manual association, factors, limits, both modes, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI); end to end on HA 2026.11.3 (turn on from HomeKit applies the curve) | ✅ |
 
 **Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
 hub. That test requires Apple hardware, which was not available in the development environment.
@@ -198,6 +310,11 @@ Layout:
 ```
 custom_components/adaptive_homekit/
   adaptive_lighting.py  Adaptive Lighting protocol (independent of Home Assistant)
+  brightness_curve.py   24 h brightness curve, interpolation (independent of Home Assistant)
+  brightness_profiles.py  global → room → light resolution, target computation
+  adaptive_brightness.py  per light Adaptive Brightness controller (modes, suspension)
+  brightness_flow.py    Adaptive Brightness configuration screens
+  curve_svg.py          curve chart (SVG)
   tlv.py                TLV8 with list support
   accessory.py          Lightbulb accessory ⇄ light entity, adaptive loop, manual change detection
   bridge.py             HAP server, pairing, Home Assistant events

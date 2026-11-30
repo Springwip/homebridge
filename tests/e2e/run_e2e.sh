@@ -9,6 +9,7 @@
 # 3. enables Adaptive Lighting exactly like Apple Home does, checks responses
 # 4. restarts Home Assistant and checks Adaptive Lighting is still active
 # 5. writes a manual colour temperature and checks Adaptive Lighting turns off
+# 6. Adaptive Brightness (flat 37 % curve): off → on from HomeKit comes back at 37 %
 set -euo pipefail
 HA_PY=${1:?python interpreter with homeassistant installed}
 CTRL_PY=${2:?python interpreter with aiohomekit installed}
@@ -43,10 +44,11 @@ YAML
 NOW=$(date -u +%Y-%m-%dT%H:%M:%S.000000+00:00)
 cat > "$CONF/.storage/core.config_entries" <<JSON
 {"version":1,"minor_version":5,"key":"core.config_entries","data":{"entries":[
-{"entry_id":"$ENTRY","version":1,"minor_version":1,"domain":"adaptive_homekit","title":"E2E Bridge",
+{"entry_id":"$ENTRY","version":1,"minor_version":2,"domain":"adaptive_homekit","title":"E2E Bridge",
 "data":{"bridge_name":"E2E Bridge","port":$PORT},
 "options":{"entities":["light.hue_ambiance","light.hue_color","light.govee_rgb"],"bridge_enabled":true,
-"transition":0,"min_mired_delta":2,"detect_external_changes":true,"light_settings":{}},
+"transition":0,"min_mired_delta":2,"detect_external_changes":true,"light_settings":{},
+"adaptive_brightness":{"enabled":true,"global":{"curve":[["00:00",37]]},"rooms":{},"lights":{}}},
 "pref_disable_new_entities":false,"pref_disable_polling":false,"source":"user","unique_id":null,
 "disabled_by":null,"created_at":"$NOW","modified_at":"$NOW","discovery_keys":{},"subentries":[]}]}}
 JSON
@@ -67,6 +69,6 @@ rm -f "$HERE/.e2e_pairing.json"
 "$CTRL_PY" "$HERE/hap_controller_e2e.py" pair --port $PORT \
   --state "$CONF/.storage/adaptive_homekit.$ENTRY.hap.json" --setup-uri "$URI"
 stop_ha; start_ha
-"$CTRL_PY" "$HERE/hap_controller_e2e.py" check --manual --port $PORT
+"$CTRL_PY" "$HERE/hap_controller_e2e.py" check --manual --expect-brightness 37 --port $PORT
 if grep -q "Detected blocking call" "$LOG"; then echo "FAIL: blocking call in event loop"; exit 1; fi
 echo "E2E OK (logs: $LOG)"

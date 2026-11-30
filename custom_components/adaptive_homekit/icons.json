@@ -1,22 +1,53 @@
 {
   "entity": {
     "binary_sensor": {
-      "adaptive_lighting": { "default": "mdi:theme-light-dark" }
+      "adaptive_lighting": {
+        "default": "mdi:theme-light-dark"
+      }
     },
     "sensor": {
-      "status": { "default": "mdi:home-automation" },
-      "connected_controllers": { "default": "mdi:cellphone-link" },
-      "adaptive_count": { "default": "mdi:lightbulb-auto" }
+      "status": {
+        "default": "mdi:home-automation"
+      },
+      "connected_controllers": {
+        "default": "mdi:cellphone-link"
+      },
+      "adaptive_count": {
+        "default": "mdi:lightbulb-auto"
+      },
+      "brightness_controlled": {
+        "default": "mdi:brightness-auto"
+      },
+      "adaptive_brightness": {
+        "default": "mdi:brightness-6"
+      }
     },
     "switch": {
-      "bridge_enabled": { "default": "mdi:bridge" }
+      "bridge_enabled": {
+        "default": "mdi:bridge"
+      },
+      "adaptive_brightness": {
+        "default": "mdi:brightness-auto"
+      }
     },
     "button": {
-      "reset_pairing": { "default": "mdi:link-off" }
+      "reset_pairing": {
+        "default": "mdi:link-off"
+      }
     }
   },
   "services": {
-    "reset_pairing": { "service": "mdi:link-off" },
-    "disable_adaptive_lighting": { "service": "mdi:theme-light-dark" }
+    "reset_pairing": {
+      "service": "mdi:link-off"
+    },
+    "disable_adaptive_lighting": {
+      "service": "mdi:theme-light-dark"
+    },
+    "resume_adaptive_brightness": {
+      "service": "mdi:play-circle-outline"
+    },
+    "suspend_adaptive_brightness": {
+      "service": "mdi:pause-circle-outline"
+    }
   }
 }

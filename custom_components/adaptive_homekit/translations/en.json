@@ -12,7 +12,9 @@
       "entities": {
         "title": "Lights to expose",
         "description": "Select the lights to add to Apple Home. Adaptive Lighting is offered automatically on lights with brightness and colour temperature control. Do not also expose these lights with the built-in HomeKit Bridge, or they will appear twice.",
-        "data": { "entities": "Lights" }
+        "data": {
+          "entities": "Lights"
+        }
       }
     },
     "error": {
@@ -29,7 +31,8 @@
           "overview": "Status and compatibility",
           "entities": "Select lights",
           "light": "Settings of one light",
-          "settings": "Bridge settings"
+          "settings": "Bridge settings",
+          "adaptive_brightness": "Adaptive Brightness"
         }
       },
       "overview": {
@@ -39,7 +42,9 @@
       "entities": {
         "title": "Lights to expose",
         "description": "Currently exposed:\n\n{lights}\n\nAlso exposed by the built-in HomeKit Bridge (duplicates): {conflicts}",
-        "data": { "entities": "Lights" }
+        "data": {
+          "entities": "Lights"
+        }
       },
       "settings": {
         "title": "Bridge settings",
@@ -57,7 +62,9 @@
       },
       "light": {
         "title": "Choose a light",
-        "data": { "light": "Light" }
+        "data": {
+          "light": "Light"
+        }
       },
       "light_settings": {
         "title": "Settings for {light}",
@@ -72,18 +79,123 @@
         "data_description": {
           "temperature_offset": "Added to the temperature computed by Apple (positive = warmer)."
         }
+      },
+      "adaptive_brightness": {
+        "title": "Adaptive Brightness",
+        "description": "Automatic brightness of the lights according to the time of day, with profiles per room (Home Assistant areas) and per light.",
+        "menu_options": {
+          "ab_overview": "Overview",
+          "ab_global": "Global profile and engine",
+          "ab_curve": "Global curve",
+          "ab_rooms": "Rooms",
+          "ab_lights": "Individual lights"
+        }
+      },
+      "ab_overview": {
+        "title": "Adaptive Brightness — overview",
+        "description": "**Adaptive Brightness:** {status} — engine {engine}\n**Compatible lights:** {compatible} · **automatically controlled:** {controlled} · **suspended:** {suspended}\n\nGlobal curve (orange: now):\n\n{chart}\n\n{lights}"
+      },
+      "ab_global": {
+        "title": "Global profile",
+        "description": "Default settings for every light. Rooms and lights only store what they change, so editing these values never overwrites their customisations.",
+        "data": {
+          "enabled": "Adaptive Brightness enabled (master switch)",
+          "on_turn_on": "Brightness on turn on",
+          "continuous": "Continuous brightness adjustment",
+          "min_brightness": "Minimum brightness",
+          "max_brightness": "Maximum brightness",
+          "transition": "Transition of continuous adjustments",
+          "turn_on_transition": "Transition at turn on",
+          "interval": "Evaluation interval",
+          "threshold": "Minimum change before a command is sent",
+          "max_step": "Maximum change per evaluation (lights without native transitions)",
+          "suspend_minutes": "Suspension after a manual change",
+          "resume_on_turn_on": "Resume at the next turn on",
+          "automations": "Brightness set by automations, scripts or scenes"
+        },
+        "data_description": {
+          "min_brightness": "Profile preference, not a hardware limit. Adaptive Brightness never turns a light off.",
+          "suspend_minutes": "0 disables the suspension (not recommended)."
+        }
+      },
+      "ab_curve": {
+        "title": "Global brightness curve",
+        "description": "{chart}\n\nOne point per line: `HH:MM brightness` (1–100 %). Values are interpolated linearly, including across midnight, using the local time of Home Assistant. Tick *Preview* to see a change before saving it.\n\n{error}",
+        "data": {
+          "points": "Curve points",
+          "preview": "Preview only (do not save)",
+          "reset": "Reset to the default curve"
+        }
+      },
+      "ab_rooms": {
+        "title": "Rooms",
+        "description": "Rooms are the areas of Home Assistant (area of the light, otherwise of its device). Lights without a room use the global profile.\n\n{rooms}",
+        "data": {
+          "room": "Room to configure"
+        }
+      },
+      "ab_room": {
+        "title": "Room: {room}",
+        "description": "Curve used: {curve_source}\n\n{chart}\n\nEmpty fields and “inherit” use the value of the parent level.\n\n{error}",
+        "data": {
+          "enabled": "Adaptive Brightness for this level",
+          "on_turn_on": "Brightness on turn on",
+          "continuous": "Continuous brightness adjustment",
+          "min_brightness": "Minimum brightness",
+          "max_brightness": "Maximum brightness",
+          "transition": "Transition of continuous adjustments",
+          "turn_on_transition": "Transition at turn on",
+          "suspend_minutes": "Suspension after a manual change",
+          "custom_curve": "Use its own curve",
+          "points": "Curve points (one 'HH:MM brightness' per line)",
+          "preview": "Preview only (do not save)",
+          "reset": "Restore inheritance (delete these settings)"
+        }
+      },
+      "ab_lights": {
+        "title": "Individual lights",
+        "description": "{lights}",
+        "data": {
+          "light": "Light to customise"
+        }
+      },
+      "ab_light": {
+        "title": "{light}",
+        "description": "**Profile used:** {level} · **room:** {room} · **individual settings:** {custom}\n**Now:** {target}\nCurve used: {curve_source}\n\n{chart}\n\nThe factor multiplies the curve value (e.g. 0.5 for a LED strip, 1.25 for a reading lamp); the result is then limited to the minimum/maximum. Empty fields and “inherit” use the value of the parent level.\n\n{error}",
+        "data": {
+          "enabled": "Adaptive Brightness for this level",
+          "on_turn_on": "Brightness on turn on",
+          "continuous": "Continuous brightness adjustment",
+          "min_brightness": "Minimum brightness",
+          "max_brightness": "Maximum brightness",
+          "transition": "Transition of continuous adjustments",
+          "turn_on_transition": "Transition at turn on",
+          "suspend_minutes": "Suspension after a manual change",
+          "custom_curve": "Use its own curve",
+          "points": "Curve points (one 'HH:MM brightness' per line)",
+          "preview": "Preview only (do not save)",
+          "reset": "Restore inheritance (delete these settings)",
+          "area_id": "Room (empty: automatic from Home Assistant)",
+          "factor": "Brightness factor"
+        }
       }
     },
     "error": {
       "no_entities": "Select at least one light.",
       "too_many_entities": "A HomeKit bridge supports at most 149 accessories.",
-      "invalid_kelvin_range": "The warmest value must be lower than the coolest value."
+      "invalid_kelvin_range": "The warmest value must be lower than the coolest value.",
+      "invalid_curve": "Invalid curve (expected one 'HH:MM brightness' per line, brightness 1–100, unique times).",
+      "invalid_range": "The minimum must not be greater than the maximum."
     }
   },
   "entity": {
     "binary_sensor": {
-      "paired": { "name": "Paired with Apple Home" },
-      "adaptive_lighting": { "name": "{light} Adaptive Lighting" }
+      "paired": {
+        "name": "Paired with Apple Home"
+      },
+      "adaptive_lighting": {
+        "name": "{light} Adaptive Lighting"
+      }
     },
     "sensor": {
       "status": {
@@ -95,14 +207,31 @@
           "disabled": "Disabled"
         }
       },
-      "connected_controllers": { "name": "Connected Apple devices" },
-      "adaptive_count": { "name": "Lights with Adaptive Lighting" }
+      "connected_controllers": {
+        "name": "Connected Apple devices"
+      },
+      "adaptive_count": {
+        "name": "Lights with Adaptive Lighting"
+      },
+      "brightness_controlled": {
+        "name": "Lights under Adaptive Brightness"
+      },
+      "adaptive_brightness": {
+        "name": "{light} target brightness"
+      }
     },
     "switch": {
-      "bridge_enabled": { "name": "Bridge" }
+      "bridge_enabled": {
+        "name": "Bridge"
+      },
+      "adaptive_brightness": {
+        "name": "Adaptive Brightness"
+      }
     },
     "button": {
-      "reset_pairing": { "name": "Reset HomeKit pairing" }
+      "reset_pairing": {
+        "name": "Reset HomeKit pairing"
+      }
     }
   },
   "services": {
@@ -110,14 +239,59 @@
       "name": "Reset HomeKit pairing",
       "description": "Forgets every paired Apple device and generates a new setup code. All accessories must be added again in Apple Home.",
       "fields": {
-        "entry_id": { "name": "Bridge", "description": "The bridge to reset." }
+        "entry_id": {
+          "name": "Bridge",
+          "description": "The bridge to reset."
+        }
       }
     },
     "disable_adaptive_lighting": {
       "name": "Disable Adaptive Lighting",
       "description": "Turns Adaptive Lighting off for the given lights (it is re-enabled from Apple Home).",
       "fields": {
-        "entity_id": { "name": "Lights", "description": "Lights to update." }
+        "entity_id": {
+          "name": "Lights",
+          "description": "Lights to update."
+        }
+      }
+    },
+    "resume_adaptive_brightness": {
+      "name": "Resume Adaptive Brightness",
+      "description": "Ends the manual suspension and immediately resumes automatic brightness control.",
+      "fields": {
+        "entity_id": {
+          "name": "Lights",
+          "description": "Lights to resume."
+        }
+      }
+    },
+    "suspend_adaptive_brightness": {
+      "name": "Suspend Adaptive Brightness",
+      "description": "Suspends automatic brightness control, as after a manual change.",
+      "fields": {
+        "entity_id": {
+          "name": "Lights",
+          "description": "Lights to suspend."
+        },
+        "minutes": {
+          "name": "Duration",
+          "description": "Minutes (default: the profile's suspension duration)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "tristate": {
+      "options": {
+        "inherit": "Inherit",
+        "on": "On",
+        "off": "Off"
+      }
+    },
+    "automations": {
+      "options": {
+        "suspend": "Respect them: suspend automatic control",
+        "ignore": "Keep control (they are overridden at the next adjustment)"
       }
     }
   }

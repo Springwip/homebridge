@@ -16,7 +16,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 import voluptuous as vol
 
+from .brightness_flow import BrightnessOptionsMixin
+from .brightness_profiles import default_config
 from .const import (
+    CONF_ADAPTIVE_BRIGHTNESS,
     CONF_ADAPTIVE_LIGHTING,
     CONF_ADVERTISE_IP,
     CONF_BRIDGE_ENABLED,
@@ -71,6 +74,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create a bridge."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
@@ -129,6 +133,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_MIN_MIRED_DELTA: DEFAULT_MIN_MIRED_DELTA,
                         CONF_DETECT_EXTERNAL_CHANGES: DEFAULT_DETECT_EXTERNAL_CHANGES,
                         CONF_LIGHT_SETTINGS: {},
+                        CONF_ADAPTIVE_BRIGHTNESS: default_config(),
                     },
                 )
         return self.async_show_form(
@@ -138,7 +143,7 @@ class AdaptiveHomeKitConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class AdaptiveHomeKitOptionsFlow(OptionsFlow):
+class AdaptiveHomeKitOptionsFlow(BrightnessOptionsMixin, OptionsFlow):
     """Manage a bridge."""
 
     def __init__(self) -> None:
@@ -155,7 +160,7 @@ class AdaptiveHomeKitOptionsFlow(OptionsFlow):
         """Main menu."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["overview", "entities", "light", "settings"],
+            menu_options=["overview", "entities", "light", "adaptive_brightness", "settings"],
         )
 
     async def async_step_overview(

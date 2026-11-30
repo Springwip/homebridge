@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+from datetime import timedelta
 import logging
 import os
 import secrets
@@ -27,18 +28,34 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+    async_track_time_interval,
+)
 from pyhap import util as pyhap_util
 from pyhap.accessory import Bridge
 from pyhap.accessory_driver import AccessoryDriver
 from pyhap.loader import get_loader
 
 from .accessory import LightAccessory
+from .adaptive_brightness import BRIGHTNESS_SERVICE_KEYS
+from .brightness_profiles import (
+    C_ENABLED,
+    C_LIGHTS,
+    E_INTERVAL,
+    F_AREA,
+    EffectiveProfile,
+    default_config,
+    engine_settings,
+    resolve_profile,
+)
 from .capabilities import LightCapabilities, apply_settings, detect_capabilities
 from .compat import referenced_entities
 from .const import (
+    CONF_ADAPTIVE_BRIGHTNESS,
     CONF_ADVERTISE_IP,
     CONF_BRIDGE_ENABLED,
     CONF_BRIDGE_NAME,
@@ -65,6 +82,8 @@ _LOGGER = logging.getLogger(__name__)
 
 BRIDGE_AID = 1
 RESTORE_STAGGER_SECONDS = 0.5
+# Adaptive Brightness commands of different lights are spread over time.
+BRIGHTNESS_STAGGER_SECONDS = 0.25
 
 # Service data keys that change the colour of a light: a call carrying one of
 # them is a manual colour change and must end Adaptive Lighting.
@@ -84,6 +103,16 @@ COLOR_SERVICE_KEYS = frozenset(
         "profile",
     }
 )
+
+
+def _continuous_update_job(controller: Any) -> Any:
+    """Event loop callback (a bare lambda would run in the executor)."""
+
+    @callback
+    def _run(_now: Any) -> None:
+        controller.async_continuous_update()
+
+    return _run
 
 
 def persist_file_path(hass: HomeAssistant, entry_id: str) -> str:
@@ -135,6 +164,9 @@ class AdaptiveHomeKitBridge:
         self._unsubs: list[CALLBACK_TYPE] = []
         self._started_listener: CALLBACK_TYPE | None = None
         self._stop_listener: CALLBACK_TYPE | None = None
+        self._brightness_tick_unsub: CALLBACK_TYPE | None = None
+        self._brightness_pending: list[CALLBACK_TYPE] = []
+        self.options_snapshot: dict[str, Any] = dict(entry.options)
 
     # ----------------------------------------------------------- settings
 
@@ -181,6 +213,85 @@ class AdaptiveHomeKitBridge:
     def light_settings(self, entity_id: str) -> dict[str, Any]:
         """Per light settings."""
         return dict(self.options.get(CONF_LIGHT_SETTINGS, {}).get(entity_id, {}))
+
+    # --------------------------------------------------- adaptive brightness
+
+    @property
+    def brightness_config(self) -> dict[str, Any]:
+        """Adaptive Brightness configuration (profiles, master switch)."""
+        return self.options.get(CONF_ADAPTIVE_BRIGHTNESS) or default_config()
+
+    @property
+    def brightness_enabled(self) -> bool:
+        """Master switch of Adaptive Brightness."""
+        return bool(self.brightness_config.get(C_ENABLED, False))
+
+    @property
+    def brightness_engine(self) -> dict[str, Any]:
+        """Global engine settings (interval, threshold, ...)."""
+        return engine_settings(self.brightness_config)
+
+    def light_area(self, entity_id: str) -> tuple[str | None, str]:
+        """Room of a light: manual association > entity area > device area."""
+        manual = ((self.brightness_config.get(C_LIGHTS) or {}).get(entity_id) or {}).get(F_AREA)
+        if manual:
+            return manual, "manual"
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry is None:
+            return None, "none"
+        if entry.area_id:
+            return entry.area_id, "entity"
+        if entry.device_id and (device := dr.async_get(self.hass).async_get(entry.device_id)):
+            if device.area_id:
+                return device.area_id, "device"
+        return None, "none"
+
+    def brightness_profile(self, entity_id: str) -> EffectiveProfile:
+        """Effective Adaptive Brightness profile of a light."""
+        return resolve_profile(self.brightness_config, entity_id, self.light_area(entity_id)[0])
+
+    @callback
+    def _async_start_brightness_engine(self) -> None:
+        """(Re)start the periodic evaluation."""
+        if self._brightness_tick_unsub:
+            self._brightness_tick_unsub()
+            self._brightness_tick_unsub = None
+        if not self.running or not self.brightness_enabled:
+            return
+        interval = max(10, int(self.brightness_engine[E_INTERVAL]))
+        self._brightness_tick_unsub = async_track_time_interval(
+            self.hass, self._async_brightness_tick, timedelta(seconds=interval)
+        )
+
+    @callback
+    def _async_brightness_tick(self, _now: Any = None) -> None:
+        """Evaluate every light, spreading the commands over a few seconds."""
+        for unsub in self._brightness_pending:
+            unsub()
+        self._brightness_pending.clear()
+        controllers = [
+            acc.brightness for acc in self.accessories.values() if acc.brightness is not None
+        ]
+        for index, controller in enumerate(controllers):
+            if index == 0:
+                controller.async_continuous_update()
+                continue
+            self._brightness_pending.append(
+                async_call_later(
+                    self.hass,
+                    index * BRIGHTNESS_STAGGER_SECONDS,
+                    _continuous_update_job(controller),
+                )
+            )
+        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
+
+    @callback
+    def async_brightness_config_changed(self) -> None:
+        """Only Adaptive Brightness settings changed: apply them live."""
+        self._async_start_brightness_engine()
+        if self.running and self.brightness_enabled:
+            self._async_brightness_tick()
+        async_dispatcher_send(self.hass, SIGNAL_STATE_UPDATED.format(self.entry_id))
 
     # ------------------------------------------------- own command tracking
 
@@ -280,6 +391,7 @@ class AdaptiveHomeKitBridge:
         self._stop_listener = hass.bus.async_listen_once(
             EVENT_HOMEASSISTANT_STOP, self._async_hass_stop
         )
+        self._async_start_brightness_engine()
         _LOGGER.info(
             "%s started on port %s with %d lights (%d with Adaptive Lighting)",
             self.name,
@@ -299,7 +411,10 @@ class AdaptiveHomeKitBridge:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        for name in ("_started_listener", "_stop_listener"):
+        for unsub in self._brightness_pending:
+            unsub()
+        self._brightness_pending.clear()
+        for name in ("_started_listener", "_stop_listener", "_brightness_tick_unsub"):
             if (listener := getattr(self, name)) is not None:
                 listener()
                 setattr(self, name, None)
@@ -411,7 +526,9 @@ class AdaptiveHomeKitBridge:
         if self.is_own_context(event.context):
             return
         service_data = event.data.get("service_data") or {}
-        if not COLOR_SERVICE_KEYS.intersection(service_data):
+        color = bool(COLOR_SERVICE_KEYS.intersection(service_data))
+        brightness = bool(BRIGHTNESS_SERVICE_KEYS.intersection(service_data))
+        if not color and not brightness:
             return
         try:
             targets = referenced_entities(self.hass, dict(service_data))
@@ -419,9 +536,11 @@ class AdaptiveHomeKitBridge:
             _LOGGER.debug("Could not resolve service targets", exc_info=True)
             return
         for entity_id in targets & self.accessories.keys():
-            self.accessories[entity_id].disable_adaptive_lighting(
-                "colour changed from Home Assistant"
-            )
+            accessory = self.accessories[entity_id]
+            if color:
+                accessory.disable_adaptive_lighting("colour changed from Home Assistant")
+            if brightness and accessory.brightness is not None:
+                accessory.brightness.service_called(event.context)
 
     # --------------------------------------------------------------- pairing
 
@@ -509,4 +628,8 @@ class AdaptiveHomeKitBridge:
                 for entity_id, accessory in self.accessories.items()
             },
             "missing": [e for e in self.entity_ids if e not in self.accessories],
+            "adaptive_brightness": {
+                "enabled": self.brightness_enabled,
+                "engine": self.brightness_engine,
+            },
         }

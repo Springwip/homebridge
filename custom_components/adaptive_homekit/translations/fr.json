@@ -12,7 +12,9 @@
       "entities": {
         "title": "Éclairages à exposer",
         "description": "Sélectionnez les éclairages à ajouter à Apple Maison. L'Éclairage adaptatif est proposé automatiquement sur les éclairages qui gèrent la luminosité et la température de couleur. N'exposez pas aussi ces éclairages avec le HomeKit Bridge natif, sinon ils apparaîtront en double.",
-        "data": { "entities": "Éclairages" }
+        "data": {
+          "entities": "Éclairages"
+        }
       }
     },
     "error": {
@@ -29,7 +31,8 @@
           "overview": "État et compatibilité",
           "entities": "Choisir les éclairages",
           "light": "Réglages d'un éclairage",
-          "settings": "Réglages du pont"
+          "settings": "Réglages du pont",
+          "adaptive_brightness": "Adaptive Brightness"
         }
       },
       "overview": {
@@ -39,7 +42,9 @@
       "entities": {
         "title": "Éclairages à exposer",
         "description": "Actuellement exposés :\n\n{lights}\n\nÉgalement exposés par le HomeKit Bridge natif (doublons) : {conflicts}",
-        "data": { "entities": "Éclairages" }
+        "data": {
+          "entities": "Éclairages"
+        }
       },
       "settings": {
         "title": "Réglages du pont",
@@ -57,7 +62,9 @@
       },
       "light": {
         "title": "Choisir un éclairage",
-        "data": { "light": "Éclairage" }
+        "data": {
+          "light": "Éclairage"
+        }
       },
       "light_settings": {
         "title": "Réglages de {light}",
@@ -72,18 +79,123 @@
         "data_description": {
           "temperature_offset": "Ajouté à la température calculée par Apple (positif = plus chaud)."
         }
+      },
+      "adaptive_brightness": {
+        "title": "Adaptive Brightness",
+        "description": "Luminosité automatique des éclairages selon l'heure, avec des profils par pièce (zones de Home Assistant) et par ampoule.",
+        "menu_options": {
+          "ab_overview": "Vue générale",
+          "ab_global": "Profil global et moteur",
+          "ab_curve": "Courbe globale",
+          "ab_rooms": "Pièces",
+          "ab_lights": "Ampoules individuelles"
+        }
+      },
+      "ab_overview": {
+        "title": "Adaptive Brightness — vue générale",
+        "description": "**Adaptive Brightness :** {status} — moteur {engine}\n**Ampoules compatibles :** {compatible} · **contrôlées :** {controlled} · **suspendues :** {suspended}\n\nCourbe globale (orange : maintenant) :\n\n{chart}\n\n{lights}"
+      },
+      "ab_global": {
+        "title": "Profil global",
+        "description": "Réglages par défaut de toutes les ampoules. Les pièces et ampoules n'enregistrent que ce qu'elles modifient : changer ces valeurs n'écrase jamais leurs personnalisations.",
+        "data": {
+          "enabled": "Adaptive Brightness activé (interrupteur général)",
+          "on_turn_on": "Luminosité à l'allumage",
+          "continuous": "Ajustement continu de la luminosité",
+          "min_brightness": "Luminosité minimale",
+          "max_brightness": "Luminosité maximale",
+          "transition": "Transition des ajustements continus",
+          "turn_on_transition": "Transition à l'allumage",
+          "interval": "Fréquence d'évaluation",
+          "threshold": "Écart minimal avant d'envoyer une commande",
+          "max_step": "Variation maximale par évaluation (ampoules sans transition native)",
+          "suspend_minutes": "Suspension après une modification manuelle",
+          "resume_on_turn_on": "Reprendre au prochain allumage",
+          "automations": "Luminosité fixée par une automatisation, un script ou une scène"
+        },
+        "data_description": {
+          "min_brightness": "Préférence du profil, pas une limite matérielle. Adaptive Brightness n'éteint jamais une ampoule.",
+          "suspend_minutes": "0 désactive la suspension (déconseillé)."
+        }
+      },
+      "ab_curve": {
+        "title": "Courbe de luminosité globale",
+        "description": "{chart}\n\nUn point par ligne : `HH:MM luminosité` (1–100 %). Interpolation linéaire, y compris au passage de minuit, selon l'heure locale de Home Assistant. Cochez *Aperçu* pour voir une modification avant de l'enregistrer.\n\n{error}",
+        "data": {
+          "points": "Points de la courbe",
+          "preview": "Aperçu seulement (ne pas enregistrer)",
+          "reset": "Rétablir la courbe par défaut"
+        }
+      },
+      "ab_rooms": {
+        "title": "Pièces",
+        "description": "Les pièces sont les zones de Home Assistant (zone de l'ampoule, sinon de son appareil). Une ampoule sans pièce utilise le profil global.\n\n{rooms}",
+        "data": {
+          "room": "Pièce à configurer"
+        }
+      },
+      "ab_room": {
+        "title": "Pièce : {room}",
+        "description": "Courbe utilisée : {curve_source}\n\n{chart}\n\nLes champs vides et « hériter » utilisent la valeur du niveau parent.\n\n{error}",
+        "data": {
+          "enabled": "Adaptive Brightness pour ce niveau",
+          "on_turn_on": "Luminosité à l'allumage",
+          "continuous": "Ajustement continu de la luminosité",
+          "min_brightness": "Luminosité minimale",
+          "max_brightness": "Luminosité maximale",
+          "transition": "Transition des ajustements continus",
+          "turn_on_transition": "Transition à l'allumage",
+          "suspend_minutes": "Suspension après une modification manuelle",
+          "custom_curve": "Utiliser sa propre courbe",
+          "points": "Points de la courbe (un « HH:MM luminosité » par ligne)",
+          "preview": "Aperçu seulement (ne pas enregistrer)",
+          "reset": "Rétablir l'héritage (supprimer ces réglages)"
+        }
+      },
+      "ab_lights": {
+        "title": "Ampoules individuelles",
+        "description": "{lights}",
+        "data": {
+          "light": "Ampoule à personnaliser"
+        }
+      },
+      "ab_light": {
+        "title": "{light}",
+        "description": "**Profil utilisé :** {level} · **pièce :** {room} · **réglages individuels :** {custom}\n**Maintenant :** {target}\nCourbe utilisée : {curve_source}\n\n{chart}\n\nLe facteur multiplie la valeur de la courbe (ex. 0,5 pour un ruban LED, 1,25 pour une lampe de lecture) ; le résultat est ensuite limité au minimum/maximum. Les champs vides et « hériter » utilisent la valeur du niveau parent.\n\n{error}",
+        "data": {
+          "enabled": "Adaptive Brightness pour ce niveau",
+          "on_turn_on": "Luminosité à l'allumage",
+          "continuous": "Ajustement continu de la luminosité",
+          "min_brightness": "Luminosité minimale",
+          "max_brightness": "Luminosité maximale",
+          "transition": "Transition des ajustements continus",
+          "turn_on_transition": "Transition à l'allumage",
+          "suspend_minutes": "Suspension après une modification manuelle",
+          "custom_curve": "Utiliser sa propre courbe",
+          "points": "Points de la courbe (un « HH:MM luminosité » par ligne)",
+          "preview": "Aperçu seulement (ne pas enregistrer)",
+          "reset": "Rétablir l'héritage (supprimer ces réglages)",
+          "area_id": "Pièce (vide : automatique depuis Home Assistant)",
+          "factor": "Facteur de luminosité"
+        }
       }
     },
     "error": {
       "no_entities": "Sélectionnez au moins un éclairage.",
       "too_many_entities": "Un pont HomeKit accepte au maximum 149 accessoires.",
-      "invalid_kelvin_range": "La valeur la plus chaude doit être inférieure à la plus froide."
+      "invalid_kelvin_range": "La valeur la plus chaude doit être inférieure à la plus froide.",
+      "invalid_curve": "Courbe invalide (un « HH:MM luminosité » par ligne, luminosité 1–100, heures uniques).",
+      "invalid_range": "Le minimum ne doit pas dépasser le maximum."
     }
   },
   "entity": {
     "binary_sensor": {
-      "paired": { "name": "Appairé avec Apple Maison" },
-      "adaptive_lighting": { "name": "{light} Éclairage adaptatif" }
+      "paired": {
+        "name": "Appairé avec Apple Maison"
+      },
+      "adaptive_lighting": {
+        "name": "{light} Éclairage adaptatif"
+      }
     },
     "sensor": {
       "status": {
@@ -95,14 +207,31 @@
           "disabled": "Désactivé"
         }
       },
-      "connected_controllers": { "name": "Appareils Apple connectés" },
-      "adaptive_count": { "name": "Éclairages en mode adaptatif" }
+      "connected_controllers": {
+        "name": "Appareils Apple connectés"
+      },
+      "adaptive_count": {
+        "name": "Éclairages en mode adaptatif"
+      },
+      "brightness_controlled": {
+        "name": "Ampoules sous Adaptive Brightness"
+      },
+      "adaptive_brightness": {
+        "name": "{light} luminosité cible"
+      }
     },
     "switch": {
-      "bridge_enabled": { "name": "Pont" }
+      "bridge_enabled": {
+        "name": "Pont"
+      },
+      "adaptive_brightness": {
+        "name": "Adaptive Brightness"
+      }
     },
     "button": {
-      "reset_pairing": { "name": "Réinitialiser l'appairage HomeKit" }
+      "reset_pairing": {
+        "name": "Réinitialiser l'appairage HomeKit"
+      }
     }
   },
   "services": {
@@ -110,14 +239,59 @@
       "name": "Réinitialiser l'appairage HomeKit",
       "description": "Oublie tous les appareils Apple appairés et génère un nouveau code. Tous les accessoires devront être ajoutés à nouveau dans Apple Maison.",
       "fields": {
-        "entry_id": { "name": "Pont", "description": "Le pont à réinitialiser." }
+        "entry_id": {
+          "name": "Pont",
+          "description": "Le pont à réinitialiser."
+        }
       }
     },
     "disable_adaptive_lighting": {
       "name": "Désactiver l'Éclairage adaptatif",
       "description": "Désactive l'Éclairage adaptatif pour les éclairages indiqués (il se réactive depuis Apple Maison).",
       "fields": {
-        "entity_id": { "name": "Éclairages", "description": "Éclairages concernés." }
+        "entity_id": {
+          "name": "Éclairages",
+          "description": "Éclairages concernés."
+        }
+      }
+    },
+    "resume_adaptive_brightness": {
+      "name": "Reprendre Adaptive Brightness",
+      "description": "Met fin à la suspension manuelle et reprend immédiatement le contrôle automatique de la luminosité.",
+      "fields": {
+        "entity_id": {
+          "name": "Éclairages",
+          "description": "Éclairages concernés."
+        }
+      }
+    },
+    "suspend_adaptive_brightness": {
+      "name": "Suspendre Adaptive Brightness",
+      "description": "Suspend le contrôle automatique de la luminosité, comme après une modification manuelle.",
+      "fields": {
+        "entity_id": {
+          "name": "Éclairages",
+          "description": "Éclairages concernés."
+        },
+        "minutes": {
+          "name": "Durée",
+          "description": "Minutes (par défaut : la durée de suspension du profil)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "tristate": {
+      "options": {
+        "inherit": "Hériter",
+        "on": "Activé",
+        "off": "Désactivé"
+      }
+    },
+    "automations": {
+      "options": {
+        "suspend": "Les respecter : suspendre le contrôle automatique",
+        "ignore": "Garder le contrôle (elles sont corrigées au prochain ajustement)"
       }
     }
   }

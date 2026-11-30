@@ -6,9 +6,10 @@ from datetime import timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.const import EntityCategory
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import slugify
 
 from . import AdaptiveHomeKitConfigEntry
 from .entity import AdaptiveHomeKitEntity
@@ -30,6 +31,8 @@ async def async_setup_entry(
             BridgeStatusSensor(bridge),
             ConnectedControllersSensor(bridge),
             AdaptiveCountSensor(bridge),
+            BrightnessControlledSensor(bridge),
+            *(AdaptiveBrightnessSensor(bridge, entity_id) for entity_id in bridge.entity_ids),
         ]
     )
 
@@ -102,3 +105,68 @@ class AdaptiveCountSensor(AdaptiveHomeKitEntity, SensorEntity):
                 e for e, acc in self.bridge.accessories.items() if acc.adaptive is not None
             )
         }
+
+
+class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
+    """Number of lights whose brightness is currently managed automatically."""
+
+    _attr_translation_key = "brightness_controlled"
+
+    def __init__(self, bridge: Any) -> None:
+        super().__init__(bridge, "brightness_controlled")
+
+    def _controllers(self) -> list[Any]:
+        return [a.brightness for a in self.bridge.accessories.values() if a.brightness]
+
+    @property
+    def native_value(self) -> int:
+        """Lights under automatic control (enabled and not suspended)."""
+        return sum(1 for c in self._controllers() if c.controlling)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Compatible / suspended lights."""
+        controllers = self._controllers()
+        return {
+            "enabled": self.bridge.brightness_enabled,
+            "compatible": len(controllers),
+            "suspended": sorted(c.entity_id for c in controllers if c.active and c.suspended),
+        }
+
+
+class AdaptiveBrightnessSensor(AdaptiveHomeKitEntity, SensorEntity):
+    """Target brightness of one light, with its profile and suspension state."""
+
+    _attr_translation_key = "adaptive_brightness"
+    _attr_native_unit_of_measurement = PERCENTAGE
+
+    def __init__(self, bridge: Any, entity_id: str) -> None:
+        super().__init__(bridge, f"brightness_{slugify(entity_id)}")
+        self.light_entity_id = entity_id
+        state = bridge.hass.states.get(entity_id)
+        self._attr_translation_placeholders = {"light": state.name if state else entity_id}
+
+    def _controller(self) -> Any:
+        accessory = self.bridge.accessories.get(self.light_entity_id)
+        return accessory.brightness if accessory else None
+
+    @property
+    def available(self) -> bool:
+        """Only for lights with brightness control."""
+        return self._controller() is not None
+
+    @property
+    def native_value(self) -> int | None:
+        """Target brightness right now."""
+        controller = self._controller()
+        return None if controller is None else controller.target_pct()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Profile level, room, sources, suspension."""
+        controller = self._controller()
+        if controller is None:
+            return {"light": self.light_entity_id}
+        status = controller.status()
+        status.pop("curve", None)
+        return {"light": self.light_entity_id, **status}

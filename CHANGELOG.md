@@ -6,6 +6,25 @@ Versions are numbered `x.y`:
 - `1.y` (1.0, 1.1, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
+## 0.4
+
+- **Adaptive Brightness**: brightness following a 24 h curve (linear interpolation, midnight,
+  local time and daylight saving time), with two independent modes: brightness on turn on and
+  continuous adjustment with native transitions.
+- Profiles global → room (Home Assistant areas, from the entity or its device, or assigned
+  manually) → light, with per-field inheritance, a brightness factor per light, and
+  minimum/maximum limits.
+- Manual changes (HomeKit, Home Assistant users, optionally automations, manufacturer apps)
+  suspend the automatic control of that light (2 h by default). It resumes at expiry, at the
+  next turn on, or through the `resume_adaptive_brightness` service.
+- Coordination with Adaptive Lighting: one command per adjustment (brightness + colour
+  temperature), fades are not interrupted, and the two features stay independent.
+- Configuration screens with curve charts and preview, a master switch, target-brightness
+  sensors, and `resume_` / `suspend_adaptive_brightness` services.
+- Adaptive Brightness settings apply live, without restarting HomeKit.
+- Configuration migration 1.1 → 1.2: Adaptive Brightness is added disabled, and existing
+  settings are kept.
+
 ## 0.3
 
 - Fix lights that could not be turned off from Apple Home: iOS writes `On` as `0` / `1`

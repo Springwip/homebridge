@@ -32,6 +32,7 @@ class BridgeStorage:
         data.setdefault("iids", {})
         data.setdefault("adaptive_lighting", {})
         data.setdefault("capabilities", {})
+        data.setdefault("brightness_suspensions", {})
         self.data = data
 
     def schedule_save(self) -> None:
@@ -114,6 +115,22 @@ class BridgeStorage:
         if self.data["capabilities"].get(entity_id) != caps:
             self.data["capabilities"][entity_id] = caps
             self.schedule_save()
+
+    # --------------------------------------------- adaptive brightness
+
+    def get_brightness_suspension(self, entity_id: str) -> dict[str, Any] | None:
+        """Persisted manual-override suspension of a light."""
+        return self.data["brightness_suspensions"].get(entity_id)
+
+    def set_brightness_suspension(self, entity_id: str, data: dict[str, Any] | None) -> None:
+        """Persist (or clear) the suspension of a light."""
+        table = self.data["brightness_suspensions"]
+        if data is None:
+            if table.pop(entity_id, None) is None:
+                return
+        else:
+            table[entity_id] = data
+        self.schedule_save()
 
 
 class PersistentIIDManager(IIDManager):

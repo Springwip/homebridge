@@ -278,6 +278,13 @@ async def run(args) -> int:
                 bool(await get(pairing, aid, chars[ON]["iid"])),
                 "turning on (On = 1) switches the light on",
             )
+            if args.expect_brightness is not None:
+                level = await get(pairing, aid, chars[BRIGHTNESS]["iid"])
+                check(
+                    level == args.expect_brightness,
+                    f"Adaptive Brightness applied at turn on ({level} %, "
+                    f"expected {args.expect_brightness} %)",
+                )
 
             await put(pairing, aid, ct_iid, 300)
             await asyncio.sleep(0.5)
@@ -296,6 +303,9 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=21180)
     parser.add_argument("--setup-uri", help="X-HM://... printed by the bridge / in the QR code")
     parser.add_argument("--manual", action="store_true", help="also test the manual override")
+    parser.add_argument(
+        "--expect-brightness", type=int, help="Adaptive Brightness level at turn on"
+    )
     sys.exit(asyncio.run(run(parser.parse_args())))
 
 

@@ -95,3 +95,52 @@ our updates that then changes the colour is a manual change.
   that is off; a single command (brightness + temperature) for an adjustment made from HomeKit.
 * **I/O**: no file read/write in the event loop (verified on a real instance: no
   "Detected blocking call" warning).
+
+## 6. Adaptive Brightness
+
+```
+ options (config entry)                     Home Assistant registries
+ adaptive_brightness: {enabled, global,     area of entity / of its device
+                       rooms{area_id},              │
+                       lights{entity_id}}           ▼
+            │                          bridge.light_area()  (manual > entity > device)
+            ▼                                       │
+ brightness_profiles.resolve_profile() ◄────────────┘
+   light > room > global > defaults  ──►  EffectiveProfile.target(local time)
+            │                              curve → × factor → [min,max] → [1,100]
+            ▼
+ adaptive_brightness.LightBrightnessController   (one per light, owned by its accessory)
+   turn on / continuous / suspension / classification of changes
+            │ send_brightness()
+            ▼
+ accessory.LightAccessory  ── one light.turn_on: brightness + AL colour temperature + transition
+```
+
+* **Pure engine.** `brightness_curve.py` and `brightness_profiles.py` do not depend on Home
+  Assistant and are fully unit tested. The curve uses local wall-clock minutes, so it is
+  deterministic across daylight saving time changes.
+* **Partial profiles.** Every level stores only its overrides. Resolution walks light → room →
+  global → defaults field by field and records where each value comes from, so editing a parent
+  never touches a child. The level reported for a light is the most specific level that has
+  any override.
+* **One command channel.** Both engines send through the accessory. A brightness command
+  includes the Adaptive Lighting colour temperature for the new brightness, with the same
+  transition. While a brightness fade runs, Adaptive Lighting resends the brightness target with
+  the time left instead of interrupting it, and its "external change" detection tolerates the
+  intermediate colour values for the duration of the fade.
+* **Classifying commands.** Own commands are recognised by their `Context` and by the expected
+  value or fade range (intermediate values are reported during transitions). `light.turn_on`
+  calls are seen on the event bus before they run: those carrying brightness are classified by
+  `context.user_id` (user vs automation). Brightness changes with no service call come from
+  outside Home Assistant.
+* **Scheduling.** One periodic timer per bridge (`interval`), with commands spread 0.25 s apart
+  per light to avoid flooding a Hue bridge. A light that is off or unavailable gets no command.
+  Lights without native transitions move by at most `max_step` per evaluation.
+* **Persistence.** Profiles live in the config entry options. Suspensions are stored in
+  `.storage` and restored after a restart. A suspension ends at its expiry or at the next turn
+  on. Turn on is detected as the turn on itself (OFF → ON), so it also works if the light was
+  switched off while Home Assistant was not running.
+* **Live configuration.** When only Adaptive Brightness options change, they are applied without
+  reloading the entry, so the HomeKit server is not restarted.
+* **Migration.** Config entry 1.1 → 1.2 adds the Adaptive Brightness section (disabled) and keeps
+  every existing option.

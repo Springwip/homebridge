@@ -13,3 +13,25 @@ disable_adaptive_lighting:
         entity:
           domain: light
           multiple: true
+resume_adaptive_brightness:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+suspend_adaptive_brightness:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    minutes:
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min

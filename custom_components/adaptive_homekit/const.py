@@ -20,6 +20,7 @@ CONF_MIN_MIRED_DELTA: Final = "min_mired_delta"
 CONF_DETECT_EXTERNAL_CHANGES: Final = "detect_external_changes"
 CONF_ADVERTISE_IP: Final = "advertise_ip"
 CONF_LIGHT_SETTINGS: Final = "light_settings"
+CONF_ADAPTIVE_BRIGHTNESS: Final = "adaptive_brightness"
 
 # Per light settings (stored in options[CONF_LIGHT_SETTINGS][entity_id])
 CONF_MIN_KELVIN: Final = "min_kelvin"
@@ -55,5 +56,8 @@ SIGNAL_STATE_UPDATED: Final = f"{DOMAIN}_state_updated_{{}}"
 
 SERVICE_RESET_PAIRING: Final = "reset_pairing"
 SERVICE_DISABLE_ADAPTIVE_LIGHTING: Final = "disable_adaptive_lighting"
+SERVICE_RESUME_ADAPTIVE_BRIGHTNESS: Final = "resume_adaptive_brightness"
+SERVICE_SUSPEND_ADAPTIVE_BRIGHTNESS: Final = "suspend_adaptive_brightness"
+ATTR_MINUTES: Final = "minutes"
 
 ATTR_ENTRY_ID: Final = "entry_id"

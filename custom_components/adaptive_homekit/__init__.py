@@ -24,12 +24,19 @@ from homeassistant.loader import async_get_integration
 import voluptuous as vol
 
 from .bridge import AdaptiveHomeKitBridge, persist_file_path
+from .brightness_curve import BrightnessCurve, CurveError
+from .brightness_profiles import default_config
 from .const import (
     ATTR_ENTRY_ID,
+    ATTR_MINUTES,
+    CONF_ADAPTIVE_BRIGHTNESS,
     DOMAIN,
     SERVICE_DISABLE_ADAPTIVE_LIGHTING,
     SERVICE_RESET_PAIRING,
+    SERVICE_RESUME_ADAPTIVE_BRIGHTNESS,
+    SERVICE_SUSPEND_ADAPTIVE_BRIGHTNESS,
 )
+from .curve_svg import render_curve_svg
 from .storage import BridgeStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,7 +51,22 @@ type AdaptiveHomeKitConfigEntry = ConfigEntry[AdaptiveHomeKitBridge]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the integration (services and QR code view)."""
     hass.http.register_view(PairingQRView())
+    hass.http.register_view(CurveView())
     _async_register_services(hass)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migrate older configurations (nothing is lost, new settings get defaults)."""
+    if entry.version > 1:
+        return False  # downgrade from a future version
+    if entry.minor_version < 2:
+        # 0.4: Adaptive Brightness. Disabled by default so that upgrading never
+        # changes the brightness of anyone's lights by surprise.
+        options = dict(entry.options)
+        options.setdefault(CONF_ADAPTIVE_BRIGHTNESS, default_config())
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+        _LOGGER.info("Migrated %s to configuration 1.2 (Adaptive Brightness)", entry.title)
     return True
 
 
@@ -52,6 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AdaptiveHomeKitConfigEnt
     """Set up a bridge from a config entry."""
     integration = await async_get_integration(hass, DOMAIN)
     bridge = AdaptiveHomeKitBridge(hass, entry, str(integration.version or "0"))
+    bridge.options_snapshot = dict(entry.options)
     await bridge.async_setup()
     entry.runtime_data = bridge
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
@@ -78,7 +101,18 @@ def _remove_file(path: str) -> None:
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Options changed: restart the bridge with the new configuration."""
+    """Options changed: apply Adaptive Brightness live, reload for the rest.
+
+    Editing brightness curves must not restart the HomeKit server (which would
+    briefly disconnect every Apple device), so those changes are applied live.
+    """
+    bridge: AdaptiveHomeKitBridge = entry.runtime_data
+    old = {k: v for k, v in bridge.options_snapshot.items() if k != CONF_ADAPTIVE_BRIGHTNESS}
+    new = {k: v for k, v in entry.options.items() if k != CONF_ADAPTIVE_BRIGHTNESS}
+    bridge.options_snapshot = dict(entry.options)
+    if old == new:
+        bridge.async_brightness_config_changed()
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 
@@ -105,6 +139,40 @@ def _async_register_services(hass: HomeAssistant) -> None:
             for entity_id in entity_ids & bridge.accessories.keys():
                 bridge.accessories[entity_id].disable_adaptive_lighting("service call")
 
+    def _brightness_controllers(call: ServiceCall) -> list:
+        entity_ids = set(call.data[ATTR_ENTITY_ID])
+        return [
+            bridge.accessories[entity_id].brightness
+            for bridge in _loaded_bridges(hass)
+            for entity_id in entity_ids & bridge.accessories.keys()
+            if bridge.accessories[entity_id].brightness is not None
+        ]
+
+    async def _resume_brightness(call: ServiceCall) -> None:
+        for controller in _brightness_controllers(call):
+            controller.resume("service call")
+
+    async def _suspend_brightness(call: ServiceCall) -> None:
+        for controller in _brightness_controllers(call):
+            controller.suspend("service call", "service", call.data.get(ATTR_MINUTES))
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_RESUME_ADAPTIVE_BRIGHTNESS,
+        _resume_brightness,
+        schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_ids}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SUSPEND_ADAPTIVE_BRIGHTNESS,
+        _suspend_brightness,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_ENTITY_ID): cv.entity_ids,
+                vol.Optional(ATTR_MINUTES): vol.All(vol.Coerce(float), vol.Range(min=1, max=1440)),
+            }
+        ),
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_RESET_PAIRING,
@@ -153,3 +221,45 @@ def _make_qr_svg(data: str) -> bytes | None:
     buffer = io.BytesIO()
     pyqrcode.create(data).svg(buffer, scale=6)
     return buffer.getvalue()
+
+
+class CurveView(HomeAssistantView):
+    """Render a brightness curve as SVG (shown inside the configuration forms).
+
+    The curve is passed in the query (``points=07:00 50;12:00 100``) so that a
+    curve being edited can be previewed before it is saved. Protected by the
+    per-start token of a loaded bridge (images in forms are fetched without
+    the Home Assistant auth header).
+    """
+
+    url = f"/api/{DOMAIN}/curve"
+    name = f"api:{DOMAIN}:curve"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        """Return the SVG chart."""
+        hass: HomeAssistant = request.app["hass"]
+        token = request.query.get("token", "")
+        if not token or not any(bridge.qr_token == token for bridge in _loaded_bridges(hass)):
+            return web.Response(status=HTTPStatus.FORBIDDEN)
+        try:
+            curve = BrightnessCurve.parse(request.query.get("points", ""))
+        except CurveError:
+            return web.Response(status=HTTPStatus.BAD_REQUEST)
+        marker = request.query.get("now")
+        svg = render_curve_svg(
+            curve,
+            now_minute=int(marker) if marker and marker.isdigit() else None,
+            minimum=_float(request.query.get("min")),
+            maximum=_float(request.query.get("max")),
+        )
+        return web.Response(
+            body=svg.encode(), content_type="image/svg+xml", headers={"Cache-Control": "no-store"}
+        )
+
+
+def _float(value: str | None) -> float | None:
+    try:
+        return None if value is None else float(value)
+    except ValueError:
+        return None
