@@ -7,6 +7,7 @@ Adaptive Lighting toggle. They are therefore allocated once and persisted.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -16,6 +17,40 @@ from pyhap.iid_manager import IIDManager
 from .const import DOMAIN, SAVE_DELAY, STORAGE_VERSION
 
 FIRST_AID = 2  # aid 1 is the bridge itself
+SECTIONS = ("aids", "iids", "adaptive_lighting", "capabilities", "brightness_suspensions")
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def sanitize(raw: Any) -> tuple[dict[str, Any], list[str]]:
+    """Valid stored data and the names of the sections that had invalid entries.
+
+    Accessory and characteristic ids are kept whenever they are valid: losing
+    them would make the Home app see new devices.
+    """
+    data: dict[str, Any] = dict(raw) if isinstance(raw, dict) else {}
+    repaired = [] if raw is None or isinstance(raw, dict) else ["file"]
+    for section in SECTIONS:
+        value = data.get(section)
+        table = value if isinstance(value, dict) else {}
+        if section == "aids":
+            clean = {k: v for k, v in table.items() if _is_int(v) and v >= FIRST_AID}
+        elif section == "iids":
+            clean = {
+                aid: {k: v for k, v in ids.items() if _is_int(v)}
+                for aid, ids in table.items()
+                if isinstance(ids, dict)
+            }
+        else:
+            clean = {k: v for k, v in table.items() if isinstance(v, dict)}
+        if (section in data and not isinstance(value, dict)) or clean != table:
+            repaired.append(section)
+        data[section] = clean
+    return data, repaired
 
 
 class BridgeStorage:
@@ -26,14 +61,14 @@ class BridgeStorage:
         self.data: dict[str, Any] = {}
 
     async def async_load(self) -> None:
-        """Load data from disk."""
-        data = await self._store.async_load() or {}
-        data.setdefault("aids", {})
-        data.setdefault("iids", {})
-        data.setdefault("adaptive_lighting", {})
-        data.setdefault("capabilities", {})
-        data.setdefault("brightness_suspensions", {})
-        self.data = data
+        """Load data from disk, keeping every valid entry of a damaged file."""
+        raw = await self._store.async_load()
+        self.data, repaired = sanitize(raw)
+        if repaired:
+            _LOGGER.warning(
+                "Ignored invalid stored data (%s); valid entries were kept",
+                ", ".join(repaired),
+            )
 
     def schedule_save(self) -> None:
         """Save soon (coalesces bursts of changes)."""

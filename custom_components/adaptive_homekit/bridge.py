@@ -308,9 +308,13 @@ class AdaptiveHomeKitBridge:
         state = self.hass.states.get(entity_id)
         if state is None or not state.attributes.get("supported_color_modes"):
             if (cached := self.storage.get_capabilities(entity_id)) is not None:
-                caps = LightCapabilities.from_dict(cached)
-                apply_settings(caps, settings)
-                return caps
+                try:
+                    caps = LightCapabilities.from_dict(cached)
+                except (KeyError, TypeError, ValueError):
+                    _LOGGER.warning("%s: ignoring invalid stored capabilities", entity_id)
+                else:
+                    apply_settings(caps, settings)
+                    return caps
             if state is None:
                 return None
         caps = detect_capabilities(state, settings)
