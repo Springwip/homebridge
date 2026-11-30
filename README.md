@@ -520,14 +520,14 @@ Verified automatically (see `tests/`):
 | Scaling and robustness (0.9): one Adaptive Brightness cycle with 50 lights resolves each profile once and stays under 0.1 s CPU; shared classification of manual changes; concurrent Adaptive Lighting + Adaptive Brightness commands; failing light (one warning, recovery); damaged storage; migration chain 1.1 → 1.4; setup code never in the logs (end to end); mypy clean; every configuration form serialised like the Home Assistant frontend does (probatio) | ✅ |
 | Adaptive Brightness: 93 tests (solar engine: summer and winter, short and long days, sunrise, sunset, twilight, night hours, DST, polar night, elevations, room orientations and exposure, the eight functions, main and ambient lights in the same room, function floors vs room limits, Sun integration priority and fallback to the hourly curve, both modes, manual changes; hourly curve, midnight, profiles, rooms from areas and devices, factors, limits applied once, suspension, expiry, resume at turn on, restart, unavailable light, 40 lights, coexistence with Adaptive Lighting, no command loops, migration, configuration UI and charts); end to end on HA 2026.11.3 (turn on from HomeKit applies the target) | ✅ |
 
-**Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
-hub. That test requires Apple hardware, which was not available in the development environment.
-The bridge exposes the same characteristics and produces the same responses as HAP-NodeJS, which is
-known to make the option appear on Homebridge accessories, but the final check has to be done on
-your installation:
+**Verified on real Apple hardware (v1.0.0)**: the bridge added to Apple Home on an iPhone with a
+home hub, the **Adaptive Lighting** option shown in the settings of the lights, and the lights
+following it through the day, together with Adaptive Brightness and Device Intelligence.
+
+To check it on your installation:
 
 1. add the bridge in Apple Home;
-2. open the settings of a Hue White Ambiance light: the **Adaptive Lighting** option must be
+2. open the settings of a colour-temperature light: the **Adaptive Lighting** option must be
    there;
 3. turn it on: the light's **Adaptive Lighting** binary sensor becomes `on` and the light
    changes temperature through the day.

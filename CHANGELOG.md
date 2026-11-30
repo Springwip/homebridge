@@ -6,7 +6,10 @@ Versions are numbered `vX.y.z`:
 - `v1.y.z` (v1.0.0, v1.1.0, …): major versions, starting with 1.0, the first release confirmed to show
   Adaptive Lighting in the Apple Home app on real Apple hardware.
 
-## v0.12.0
+## v1.0.0
+
+First release validated on real Apple hardware: Adaptive Lighting shown and followed in the Apple
+Home app (iPhone with a home hub), with Adaptive Brightness and Device Intelligence. Includes:
 
 - **Model library version 4: 172 models (100 added), 13 manufacturers.** New: Aqara (21),
   Müller-Licht tint (13), Paulmann (12), Shelly (4); more Philips Hue (23), Nanoleaf (11), LIFX (6)
