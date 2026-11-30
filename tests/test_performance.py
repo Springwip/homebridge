@@ -52,8 +52,8 @@ async def measure_cycle(hass: HomeAssistant, freezer, count: int, monkeypatch) -
     start = time.process_time()
     freezer.tick(timedelta(seconds=61))
     async_fire_time_changed(hass)
-    for _ in range(count // 4 + 5):  # commands are spread 0.25 s apart
-        freezer.tick(timedelta(seconds=1))
+    for _ in range(4 * 10):  # the queue is served in 0.25 s slots, within 8 s
+        freezer.tick(timedelta(seconds=0.25))
         async_fire_time_changed(hass)
         await hass.async_block_till_done()
     counters["cpu_ms"] = (time.process_time() - start) * 1000

@@ -282,31 +282,47 @@ class LightBrightnessController:
 
     # ----------------------------------------------------------- continuous
 
-    @callback
-    def async_continuous_update(self, force: bool = False) -> None:
-        """Follow the curve while the light is on (called by the bridge tick)."""
+    def _next_step(self, force: bool = False) -> tuple[int, float, int] | None:
+        """Brightness, transition and current level of the update due, if any."""
         if not self.controlling:
-            return
+            return None
         profile = self.profile
         if not profile[F_CONTINUOUS]:
-            return
-        state = self.hass.states.get(self.entity_id)
-        current = state_brightness_pct(state)
+            return None
+        current = state_brightness_pct(self.hass.states.get(self.entity_id))
         if current is None:
-            return  # off or unavailable: nothing to do
+            return None  # off or unavailable: nothing to do
         target = self.compute_target(profile=profile).final
         if self.in_transition() and self.transition_target() == target and not force:
-            return  # already fading there
+            return None  # already fading there
         if abs(target - current) < self._threshold():
-            return
-        new = target
-        transition = float(profile[F_TRANSITION])
+            return None
         if not self.accessory.caps.supports_transition:
             # No native fade: move by small steps to avoid visible jumps.
             step = int(self.bridge.brightness_engine[E_MAX_STEP])
-            new = current + max(-step, min(step, target - current))
-            transition = 0
+            return current + max(-step, min(step, target - current)), 0.0, current
+        return target, float(profile[F_TRANSITION]), current
+
+    def needs_update(self) -> bool:
+        """The light is away from its target (the bridge queues it)."""
+        return self._next_step() is not None
+
+    @callback
+    def async_continuous_update(self, force: bool = False) -> bool:
+        """Follow the curve while the light is on; True when a command was sent.
+
+        While an automatic command of this light is still running (slow light),
+        the update is deferred and recomputed once it ends: never stacked.
+        """
+        step = self._next_step(force)
+        if step is None:
+            return False
+        if self.accessory.automatic_busy():
+            self.accessory.defer_automatic("brightness")
+            return False
+        new, transition, current = step
         self.accessory.send_brightness(new, transition, start_pct=current)
+        return True
 
     # ------------------------------------------------------------ reporting
 

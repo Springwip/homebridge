@@ -484,7 +484,8 @@ async def test_dozens_of_lights_are_staggered(hass, lights, paris) -> None:
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     first_wave = len(lights.calls)
-    await advance(hass, paris, 15)
+    for _ in range(4 * 15):  # the queue is served slot by slot (0.25 s)
+        await advance(hass, paris, 0.25)
     assert first_wave < 40
     assert len({c.data["entity_id"] for c in lights.calls}) == 40
 

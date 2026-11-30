@@ -37,6 +37,7 @@ from .const import (
     SIGNAL_LIGHT_UPDATED,
     SIGNAL_STATE_UPDATED,
     SIGNAL_SUMMARY_UPDATED,
+    SIGNAL_TICK,
 )
 
 
@@ -108,6 +109,8 @@ class AdaptiveHomeKitEntity(Entity):
     _attr_has_entity_name = True
     _attr_should_poll = False
     _summary = True
+    # The value moves with time alone (target, sun): refreshed by each cycle.
+    _time_dependent = False
 
     def __init__(
         self, bridge: AdaptiveHomeKitBridge, key: str, device_info: DeviceInfo | None = None
@@ -125,6 +128,12 @@ class AdaptiveHomeKitEntity(Entity):
                 self.async_write_ha_state,
             )
         )
+        if self._time_dependent:
+            self.async_on_remove(
+                async_dispatcher_connect(
+                    self.hass, SIGNAL_TICK.format(self.bridge.entry_id), self.async_write_ha_state
+                )
+            )
         if self._summary:
             self.async_on_remove(
                 async_dispatcher_connect(

@@ -105,6 +105,11 @@ class LightAccessory(Accessory):
         self._last_state: State | None = None
         self._stopped = False
         self._started = False
+        # Automatic commands not completed yet, and updates waiting for them.
+        self._automatic_inflight = 0
+        self._deferred: set[str] = set()
+        self._dispatch_pending = False
+        self._replay: tuple[str, dict[str, Any]] | None = None
         self.last_disable_reason: str | None = None
         # Diagnostics: last command sent and last error (never the entity id).
         self.last_command: dict[str, Any] | None = None
@@ -205,7 +210,19 @@ class LightAccessory(Accessory):
         self._dispatch()
 
     def dispatch_light(self) -> None:
-        """Tell this light's own entities that something changed."""
+        """Tell this light's own entities that something changed.
+
+        Coalesced within one event loop iteration: a state change, the command
+        it triggers and that command's result refresh the entities once.
+        """
+        if self._dispatch_pending:
+            return
+        self._dispatch_pending = True
+        self.hass.loop.call_soon(self._async_dispatch_light)
+
+    @callback
+    def _async_dispatch_light(self) -> None:
+        self._dispatch_pending = False
         async_dispatcher_send(
             self.hass, SIGNAL_LIGHT_UPDATED.format(self.bridge.entry_id, self.entity_id)
         )
@@ -247,8 +264,34 @@ class LightAccessory(Accessory):
             elif change.kind == KIND_BRIGHTNESS and self.brightness is not None:
                 self.brightness.manual_change(change)
 
-    def _call_light(self, service: str, data: dict[str, Any]) -> None:
-        """Call a light service with a context identifying us."""
+    # ------------------------------------------------ automatic commands
+
+    def automatic_busy(self) -> bool:
+        """An automatic command of this light has not completed yet."""
+        return self._automatic_inflight > 0
+
+    def defer_automatic(self, kind: str) -> None:
+        """Run an automatic update again once the running command ends."""
+        self._deferred.add(kind)
+
+    @callback
+    def _async_run_deferred(self) -> None:
+        kinds, self._deferred = self._deferred, set()
+        if self._stopped or not kinds:
+            return
+        if "brightness" in kinds and self.brightness is not None:
+            self.brightness.async_continuous_update()
+        if "adaptive" in kinds and self.adaptive_active and self._light_is_on():
+            self._apply_adaptive(reason="deferred")
+
+    def _call_light(self, service: str, data: dict[str, Any], automatic: bool = False) -> None:
+        """Call a light service with a context identifying us.
+
+        ``automatic`` (Adaptive Lighting / Brightness) commands are counted so
+        that a slow light never receives a new one before the last completes;
+        user commands (HomeKit) are always sent at once and cancel what an
+        automatic update was waiting to send.
+        """
         context = Context()
         self.bridge.register_own_context(context)
         data = {ATTR_ENTITY_ID: self.entity_id, **data}
@@ -264,13 +307,23 @@ class LightAccessory(Accessory):
             k: v for k, v in data.items() if k != ATTR_ENTITY_ID
         }
         self.last_command_at = dt_util.utcnow()
+        if automatic:
+            self._automatic_inflight += 1
+        else:
+            self._deferred.clear()
+            # An automatic command still running may reach the light after
+            # this one (cloud lights, retries): the user's command is sent
+            # again once it completes, so that the user always has the last word.
+            self._replay = (service, data) if self._automatic_inflight else None
         self.hass.async_create_task(
-            self._async_call_light(service, data, context),
+            self._async_call_light(service, data, context, automatic),
             f"{self.entity_id} {service}",
             eager_start=True,
         )
 
-    async def _async_call_light(self, service: str, data: dict[str, Any], context: Context) -> None:
+    async def _async_call_light(
+        self, service: str, data: dict[str, Any], context: Context, automatic: bool = False
+    ) -> None:
         try:
             await self.hass.services.async_call(
                 LIGHT_DOMAIN, service, data, blocking=True, context=context
@@ -286,6 +339,15 @@ class LightAccessory(Accessory):
             if self.last_error:
                 _LOGGER.info("%s: commands succeed again", self.entity_id)
             self.last_error = None
+        finally:
+            if automatic:
+                self._automatic_inflight -= 1
+                if not self._automatic_inflight and self._replay and not self._stopped:
+                    replay, self._replay = self._replay, None
+                    _LOGGER.debug("%s: user command sent again after a slow one", self.entity_id)
+                    self._call_light(*replay)
+                elif not self._automatic_inflight and self._deferred:
+                    self.hass.loop.call_soon(self._async_run_deferred)
         self.dispatch_light()
 
     # ------------------------------------------------------- lifecycle (HAP)
@@ -634,9 +696,12 @@ class LightAccessory(Accessory):
                 params[ATTR_TRANSITION] = round(duration, 1)
         elif self._already_at(state, params):
             return
+        if periodic and self.automatic_busy():
+            self.defer_automatic("adaptive")  # slow light: recomputed when it answers
+            return
         self._record_colour(params, duration)
         _LOGGER.debug("%s: adaptive update (%s) -> %s", self.entity_id, reason, params)
-        self._call_light(SERVICE_TURN_ON, params)
+        self._call_light(SERVICE_TURN_ON, params, automatic=True)
         self._dispatch()
 
     def send_brightness(self, pct: int, transition: float, start_pct: int | None = None) -> None:
@@ -656,7 +721,7 @@ class LightAccessory(Accessory):
             self._record_colour(params, duration)
             self._update_color_characteristics(mired, notify=False)
         _LOGGER.debug("%s: adaptive brightness -> %s", self.entity_id, params)
-        self._call_light(SERVICE_TURN_ON, params)
+        self._call_light(SERVICE_TURN_ON, params, automatic=True)
         self._dispatch()
 
     def _already_at(self, state: State, params: dict[str, Any]) -> bool:

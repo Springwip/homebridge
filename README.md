@@ -544,6 +544,9 @@ pytest                                    # unit and integration tests
 # end to end (real Home Assistant + real HomeKit controller):
 python3.14 -m venv /tmp/ctrl && /tmp/ctrl/bin/pip install aiohomekit
 tests/e2e/run_e2e.sh .venv/bin/python /tmp/ctrl/bin/python
+# large installation on a real Home Assistant (200 lights, two bridges):
+tests/e2e/run_scale.sh .venv/bin/python
+pytest tests/test_scale.py -s            # 50 / 100 / 150 / 200 lights, simulated time
 ```
 
 Layout:

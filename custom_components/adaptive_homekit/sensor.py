@@ -132,6 +132,8 @@ class AdaptiveCountSensor(AdaptiveHomeKitEntity, SensorEntity):
 class BrightnessControlledSensor(AdaptiveHomeKitEntity, SensorEntity):
     """Lights whose brightness is currently managed automatically."""
 
+    _time_dependent = True
+
     _attr_translation_key = "brightness_controlled"
 
     def __init__(self, bridge: Any) -> None:
@@ -199,6 +201,8 @@ class _RoomEntity(AdaptiveHomeKitEntity):
 class RoomStateSensor(_RoomEntity, SensorEntity):
     """Adaptive state of a room: active / partial / suspended / inactive."""
 
+    _time_dependent = True
+
     _attr_translation_key = "room_state"
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ROOM_OPTIONS
@@ -228,6 +232,8 @@ class RoomStateSensor(_RoomEntity, SensorEntity):
 
 class RoomTargetSensor(_RoomEntity, SensorEntity):
     """Target brightness of the room's profile (before per-light factors)."""
+
+    _time_dependent = True
 
     _attr_translation_key = "room_target"
     _attr_native_unit_of_measurement = PERCENTAGE
@@ -261,6 +267,8 @@ class RoomTargetSensor(_RoomEntity, SensorEntity):
 
 class AdaptiveBrightnessSensor(LightEntity, SensorEntity):
     """Target brightness of one light, with its profile and suspension state."""
+
+    _time_dependent = True
 
     _attr_translation_key = "light_target_brightness"
     _attr_native_unit_of_measurement = PERCENTAGE
@@ -351,6 +359,8 @@ class ModelSensor(LightEntity, SensorEntity):
 
 class SyncSensor(LightEntity, SensorEntity):
     """Synchronisation with the adaptive targets, last command, errors."""
+
+    _time_dependent = True
 
     _attr_translation_key = "light_sync"
     _attr_device_class = SensorDeviceClass.ENUM

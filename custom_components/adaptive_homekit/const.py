@@ -58,6 +58,9 @@ SIGNAL_STATE_UPDATED: Final = f"{DOMAIN}_state_updated_{{}}"
 SIGNAL_LIGHT_UPDATED: Final = f"{DOMAIN}_light_updated_{{}}_{{}}"
 # Global and room entities only (coalesced after per-light changes).
 SIGNAL_SUMMARY_UPDATED: Final = f"{DOMAIN}_summary_updated_{{}}"
+# Entities whose value moves with time alone (targets, sun): refreshed by each
+# Adaptive Brightness cycle, the others only when something happens.
+SIGNAL_TICK: Final = f"{DOMAIN}_tick_{{}}"
 # Coalescing delay of the summary refresh (seconds).
 SUMMARY_REFRESH_DELAY: Final = 1.0
 

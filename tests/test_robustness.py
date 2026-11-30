@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock, patch
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -137,3 +139,60 @@ def test_repair_keeps_every_valid_accessory_id() -> None:
     assert data["capabilities"] == {} and data["brightness_suspensions"] == {}
     assert repaired == ["aids", "iids", "adaptive_lighting"]
     assert sanitize(None) == ({s: {} for s in data}, [])  # first start: nothing to repair
+
+
+async def test_port_in_use_leaves_nothing_behind_and_retries(hass: HomeAssistant, freezer) -> None:
+    """The HomeKit port is taken: setup is retried later, no listener stays behind."""
+    from datetime import timedelta
+
+    from homeassistant.config_entries import ConfigEntryState
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    from custom_components.adaptive_homekit.const import (
+        CONF_BRIDGE_ENABLED,
+        CONF_BRIDGE_NAME,
+        CONF_ENTITIES,
+        CONF_PORT,
+    )
+
+    lights = FakeLights(hass)
+    lights.register()
+    lights.add("light.lamp", HUE_WHITE_AMBIANCE, state="on", brightness=128)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        version=1,
+        minor_version=4,
+        title="Busy",
+        data={CONF_BRIDGE_NAME: "Busy", CONF_PORT: 21099},
+        options={CONF_ENTITIES: ["light.lamp"], CONF_BRIDGE_ENABLED: True},
+    )
+    entry.add_to_hass(hass)
+    busy = patch(
+        "pyhap.accessory_driver.AccessoryDriver.async_start",
+        AsyncMock(side_effect=OSError(98, "Address already in use")),
+    )
+
+    async def settle() -> None:
+        # pending storage writes are flushed (2 s), before Home Assistant's own
+        # retry (10 s or more)
+        freezer.tick(timedelta(seconds=3))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    with busy:
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+        await settle()
+        listeners = hass.bus.async_listeners()  # the integration itself is loaded now
+        for _ in range(3):  # retries while the port stays busy
+            await hass.config_entries.async_reload(entry.entry_id)
+            await hass.async_block_till_done()
+            assert entry.state is ConfigEntryState.SETUP_RETRY
+            await settle()
+        assert hass.bus.async_listeners() == listeners
+    # the port is free again: the retry starts the bridge
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.running and "light.lamp" in entry.runtime_data.accessories

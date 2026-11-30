@@ -7,6 +7,7 @@ from collections import deque
 from collections.abc import Mapping
 from datetime import datetime, timedelta
 import logging
+import math
 import os
 import secrets
 from typing import Any
@@ -30,7 +31,7 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
@@ -78,6 +79,7 @@ from .const import (
     MAX_BRIDGED_ACCESSORIES,
     SIGNAL_STATE_UPDATED,
     SIGNAL_SUMMARY_UPDATED,
+    SIGNAL_TICK,
     SUMMARY_REFRESH_DELAY,
 )
 from .device_library import get_library
@@ -95,18 +97,13 @@ _LOGGER = logging.getLogger(__name__)
 
 BRIDGE_AID = 1
 RESTORE_STAGGER_SECONDS = 0.5
-# Adaptive Brightness commands of different lights are spread over time.
-BRIGHTNESS_STAGGER_SECONDS = 0.25
-
-
-def _continuous_update_job(controller: Any) -> Any:
-    """Event loop callback (a bare lambda would run in the executor)."""
-
-    @callback
-    def _run(_now: Any) -> None:
-        controller.async_continuous_update()
-
-    return _run
+# Adaptive Brightness commands of different lights are spread over time: one
+# every 0.25 s for a few lights; for many, small batches every 0.25 s so that a
+# whole queue is served within 8 s (at most 5 a slot: 20 commands a second per
+# bridge, a pace Hue, Zigbee and cloud integrations absorb).
+BRIGHTNESS_SLOT = 0.25
+BRIGHTNESS_DISPATCH_WINDOW = 8.0
+BRIGHTNESS_MAX_BATCH = 5
 
 
 def persist_file_path(hass: HomeAssistant, entry_id: str) -> str:
@@ -173,7 +170,11 @@ class AdaptiveHomeKitBridge:
         self._started_listener: CALLBACK_TYPE | None = None
         self._stop_listener: CALLBACK_TYPE | None = None
         self._brightness_tick_unsub: CALLBACK_TYPE | None = None
-        self._brightness_pending: list[CALLBACK_TYPE] = []
+        # Lights waiting for their Adaptive Brightness update (FIFO, each once)
+        # and the single timer that serves them.
+        self._brightness_queue: dict[str, None] = {}
+        self._brightness_drain_unsub: CALLBACK_TYPE | None = None
+        self._brightness_batch = 1
         self.options_snapshot: dict[str, Any] = dict(entry.options)
         # Caches, cleared when the configuration or the registries change.
         self._cache_config: Any = None
@@ -181,6 +182,9 @@ class AdaptiveHomeKitBridge:
         self._profiles: dict[str, EffectiveProfile] = {}
         self._areas: dict[str, tuple[str | None, str]] = {}
         self._summary_unsub: CALLBACK_TYPE | None = None
+        self._config_changed_unsub: CALLBACK_TYPE | None = None
+        # Why the HomeKit server could not start (port in use…), for the UI.
+        self.start_error: str | None = None
 
     # ----------------------------------------------------------- settings
 
@@ -383,25 +387,49 @@ class AdaptiveHomeKitBridge:
 
     @callback
     def _async_brightness_tick(self, _now: Any = None) -> None:
-        """Evaluate every light, spreading the commands over a few seconds."""
-        for unsub in self._brightness_pending:
-            unsub()
-        self._brightness_pending.clear()
-        controllers = [
-            acc.brightness for acc in self.accessories.values() if acc.brightness is not None
-        ]
-        for index, controller in enumerate(controllers):
-            if index == 0:
-                controller.async_continuous_update()
-                continue
-            self._brightness_pending.append(
-                async_call_later(
-                    self.hass,
-                    index * BRIGHTNESS_STAGGER_SECONDS,
-                    _continuous_update_job(controller),
-                )
+        """Queue the lights whose brightness must follow the curve.
+
+        A cycle never cancels the previous one: a light still waiting keeps its
+        place and is not queued twice, so with any number of lights and any
+        interval every light is served, in order (no starvation).
+        """
+        for entity_id, accessory in self.accessories.items():
+            controller = accessory.brightness
+            if controller is not None and controller.needs_update():
+                self._brightness_queue.setdefault(entity_id, None)
+        if self._brightness_queue and self._brightness_drain_unsub is None:
+            slots = BRIGHTNESS_DISPATCH_WINDOW / BRIGHTNESS_SLOT
+            self._brightness_batch = min(
+                BRIGHTNESS_MAX_BATCH, max(1, math.ceil(len(self._brightness_queue) / slots))
             )
-        self.async_refresh_all()
+            self._async_drain_brightness()
+        async_dispatcher_send(self.hass, SIGNAL_TICK.format(self.entry_id))
+
+    @callback
+    def _async_drain_brightness(self, _now: Any = None) -> None:
+        """Serve the next lights of the queue (one batch), then wait a slot."""
+        self._brightness_drain_unsub = None
+        sent = 0
+        while self._brightness_queue and sent < self._brightness_batch:
+            entity_id = next(iter(self._brightness_queue))
+            del self._brightness_queue[entity_id]
+            accessory = self.accessories.get(entity_id)
+            if accessory is None or accessory.brightness is None:
+                continue
+            # The target is computed now, not when the light was queued.
+            if accessory.brightness.async_continuous_update():
+                sent += 1
+        if self._brightness_queue:
+            self._brightness_drain_unsub = async_call_later(
+                self.hass, BRIGHTNESS_SLOT, self._async_drain_brightness
+            )
+
+    @callback
+    def _async_cancel_brightness_queue(self) -> None:
+        self._brightness_queue.clear()
+        if self._brightness_drain_unsub is not None:
+            self._brightness_drain_unsub()
+            self._brightness_drain_unsub = None
 
     @callback
     def _async_schedule_library_refresh(self) -> None:
@@ -455,21 +483,54 @@ class AdaptiveHomeKitBridge:
             _LOGGER.info("%s is disabled in the options", self.name)
             return
         if self.hass.state is CoreState.running:
-            await self.async_start()
+            try:
+                await self.async_start()
+            except OSError as err:
+                # Home Assistant retries the setup with a growing delay.
+                raise ConfigEntryNotReady(
+                    f"HomeKit server cannot start on port {self.port}: {err}"
+                ) from err
         else:
 
             async def _start(_event: Event) -> None:
                 self._started_listener = None
-                await self.async_start()
+                try:
+                    await self.async_start()
+                except OSError:
+                    # Reloaded: the setup then retries as above.
+                    self.hass.config_entries.async_schedule_reload(self.entry_id)
 
             self._started_listener = self.hass.bus.async_listen_once(
                 EVENT_HOMEASSISTANT_STARTED, _start
             )
 
     async def async_start(self) -> None:
-        """Create the HAP driver and accessories, then start serving."""
+        """Create the HAP driver and accessories, then start serving.
+
+        If the server cannot start (port in use…), nothing is left behind:
+        no listener, no accessory, no timer.
+        """
         if self.running:
             return
+        try:
+            await self._async_start()
+        except OSError as err:
+            self.start_error = str(err)
+            # Not an error log: Home Assistant reports the retry itself.
+            _LOGGER.debug("%s cannot start on port %s: %s", self.name, self.port, err)
+            for unsub in self._unsubs:
+                unsub()
+            self._unsubs.clear()
+            for accessory in self.accessories.values():
+                accessory.async_shutdown()
+            self.accessories.clear()
+            self.driver = self.bridge = None
+            self.async_refresh_all()
+            raise
+        self.start_error = None
+        self.async_pairing_changed()
+
+    async def _async_start(self) -> None:
         hass = self.hass
         persist_file = persist_file_path(hass, self.entry_id)
         advertise = self.options.get(CONF_ADVERTISE_IP) or None
@@ -535,7 +596,6 @@ class AdaptiveHomeKitBridge:
             len(self.accessories),
             sum(1 for acc in self.accessories.values() if acc.adaptive is not None),
         )
-        self.async_pairing_changed()
 
     async def _async_hass_stop(self, _event: Event) -> None:
         """Home Assistant shuts down: unregister from mDNS cleanly."""
@@ -547,14 +607,13 @@ class AdaptiveHomeKitBridge:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        for unsub in self._brightness_pending:
-            unsub()
-        self._brightness_pending.clear()
+        self._async_cancel_brightness_queue()
         for name in (
             "_started_listener",
             "_stop_listener",
             "_brightness_tick_unsub",
             "_summary_unsub",
+            "_config_changed_unsub",
         ):
             if (listener := getattr(self, name)) is not None:
                 listener()
@@ -608,10 +667,32 @@ class AdaptiveHomeKitBridge:
             old.async_shutdown()
             self.bridge.accessories.pop(old.aid, None)
         accessory = self._async_create_accessory(entity_id)
-        self.driver.config_changed()
+        self._async_config_changed()
         if accessory is not None:
             accessory.async_start()
         self.async_refresh_all()
+
+    @callback
+    def _async_config_changed(self) -> None:
+        """Tell HomeKit that the accessories changed, once for a burst of changes.
+
+        ``driver.config_changed()`` would write the pairing file in the event
+        loop, once per accessory: here the version is bumped once a second at
+        most and the file is written in the executor.
+        """
+        if self._config_changed_unsub is not None:
+            return
+
+        @callback
+        def _apply(_now: Any) -> None:
+            self._config_changed_unsub = None
+            if self.driver is None or not self.running:
+                return
+            self.driver.state.increment_config_version()
+            self.driver.async_persist()
+            self.driver.async_update_advertisement()
+
+        self._config_changed_unsub = async_call_later(self.hass, 1.0, _apply)
 
     # ---------------------------------------------------------------- events
 

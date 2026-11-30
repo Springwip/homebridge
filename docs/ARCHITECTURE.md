@@ -134,9 +134,17 @@ our updates that then changes the colour is a manual change.
   calls are seen on the event bus before they run: those carrying brightness are classified by
   `context.user_id` (user vs automation). Brightness changes with no service call come from
   outside Home Assistant.
-* **Scheduling.** One periodic timer per bridge (`interval`), with commands spread 0.25 s apart
-  per light to avoid flooding a Hue bridge. A light that is off or unavailable gets no command.
+* **Scheduling.** One periodic timer per bridge (`interval`). Each cycle queues the lights that
+  are away from their target (FIFO, each light once); one timer serves the queue in batches
+  every 0.25 s, sized so that the whole queue is served within 8 s (at most 5 a batch: 20
+  commands a second per bridge). A new cycle never cancels the queue, so every light is served
+  whatever the number of lights and the interval. The target is computed when the command is
+  sent, not when the light was queued. A light that is off or unavailable gets no command.
   Lights without native transitions move by at most `max_step` per evaluation.
+* **One automatic command at a time per light.** While an automatic command (Adaptive Lighting
+  or Brightness) of a light has not completed, the next update of that light is deferred and
+  recomputed when it completes. Commands from HomeKit are sent at once; if a slow automatic
+  command completes after one of them, the HomeKit command is sent again.
 * **Persistence.** Profiles live in the config entry options. Suspensions are stored in
   `.storage` and restored after a restart. A suspension ends at its expiry or at the next turn
   on. Turn on is detected as the turn on itself (OFF → ON), so it also works if the light was
@@ -334,7 +342,7 @@ Assistant, and `bridge` → `accessory` → controllers → `interventions` go o
  light.turn_on call ──► bridge ──► interventions.from_service_call (user / automation / kept control)
  HomeKit write ───────► accessory ─► interventions.from_homekit ─► one light.turn_on
  AL timer (per light, Apple's cadence) ─► accessory._apply_adaptive ─┐
- AB tick (bridge, staggered 0.25 s)    ─► controller.continuous ──────┴► accessory command channel
+ AB tick (bridge) ─► queue ─► batches every 0.25 s ─► controller.continuous ─┴► accessory command channel
 ```
 
 Both engines send through the accessory, record what they sent in the same
@@ -354,7 +362,10 @@ brightness fade resends the fade target with the time left.
 | current sun conditions (`sun_provider`) | 30 s, or a new `sun.sun` state |
 
 Measured on one Adaptive Brightness cycle with 50 lights (`tests/test_performance.py`):
-profile resolutions 34 200 → 50, entity state writes 350 → 100, CPU 1.8 s → 0.07 s.
+profile resolutions 34 200 → 50, entity state writes 350 → 100, CPU 1.8 s → 0.07 s. Each cycle
+refreshes only the entities whose value depends on the time (signal `tick`); a light's entities
+are refreshed once per event loop iteration. Measurements for 50 to 200 lights:
+[`PERFORMANCE.md`](PERFORMANCE.md).
 
 ### Options (configuration 1.4)
 

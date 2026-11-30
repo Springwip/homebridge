@@ -63,6 +63,8 @@ class PairedBinarySensor(AdaptiveHomeKitEntity, BinarySensorEntity):
 class AdaptiveLightingBinarySensor(LightEntity, BinarySensorEntity):
     """Adaptive Lighting of the light (switched on/off in Apple Home)."""
 
+    _time_dependent = True
+
     _attr_translation_key = "light_adaptive_lighting"
 
     def __init__(self, bridge: Any, entity_id: str) -> None:

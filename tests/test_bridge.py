@@ -617,19 +617,33 @@ async def test_light_created_after_start(hass: HomeAssistant, lights: FakeLights
 
 
 async def test_capability_change_rebuilds_with_same_aid(
-    hass: HomeAssistant, lights: FakeLights
+    hass: HomeAssistant, lights: FakeLights, freezer: FrozenDateTimeFactory
 ) -> None:
     lights.add("light.bed", DIMMER)
-    entry = await setup_bridge(hass, ["light.bed"])
+    lights.add("light.desk", DIMMER)
+    entry = await setup_bridge(hass, ["light.bed", "light.desk"])
     acc = entry.runtime_data.accessories["light.bed"]
     driver = acc.driver
-    with patch.object(driver, "config_changed") as config_changed:
+    version = driver.state.config_version
+    with (
+        patch.object(driver, "persist") as persist,
+        patch.object(driver, "async_persist") as async_persist,
+        patch.object(driver, "async_update_advertisement") as advertise,
+    ):
         lights.add("light.bed", HUE_WHITE_AMBIANCE)
+        lights.add("light.desk", HUE_WHITE_AMBIANCE)
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(seconds=1))
+        async_fire_time_changed(hass)
         await hass.async_block_till_done()
     new = entry.runtime_data.accessories["light.bed"]
     assert new is not acc and new.aid == acc.aid
     assert new.adaptive is not None
-    config_changed.assert_called_once()
+    # one configuration change for the burst, the file written off the loop
+    assert driver.state.config_version == version + 1
+    persist.assert_not_called()
+    async_persist.assert_called_once()
+    advertise.assert_called_once()
     # untouched characteristics keep their iid
     assert iid(new, "On") == iid(acc, "On")
     assert iid(new, "Brightness") == iid(acc, "Brightness")

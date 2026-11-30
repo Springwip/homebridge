@@ -11,6 +11,29 @@ Versions are numbered `vX.y.z`:
 First release validated on real Apple hardware: Adaptive Lighting shown and followed in the Apple
 Home app (iPhone with a home hub), with Adaptive Brightness and Device Intelligence. Includes:
 
+- **Large installations (final audit).** Measured on 50, 100, 150 and 200 lights (two bridges
+  above 149, HomeKit's limit per bridge), in tests and on a real Home Assistant 2026.11.3; see
+  `docs/PERFORMANCE.md`.
+  - *Fixed: lights at the end of the list were never adjusted.* Each Adaptive Brightness cycle
+    cancelled the commands the previous one had not sent yet (one every 0.25 s): with a short
+    interval, only the first lights were ever served (40 per bridge with 10 s). Lights are now
+    queued once, served in order, and a new cycle never cancels the queue. A queue is served
+    within 8 s (small batches every 0.25 s, at most 20 commands a second per bridge), and only
+    lights away from their target are queued (no timer per light).
+  - *Fixed: commands piled up on slow lights.* A light that answers slowly (cloud, retries) no
+    longer receives a new automatic command before the last one completed; the update is
+    recomputed once it has. Commands from the Home app are never held back, and if a slow
+    automatic command finishes after one of them, the user's command is sent again: the user
+    always has the last word.
+  - *Fixed: blocking file write in the event loop.* When a light's capabilities changed, the
+    HomeKit configuration file was written in the event loop, once per light; it is now written
+    in the background, once for a burst of changes.
+  - *Fixed: HomeKit port already in use.* The listeners created before the failure stayed behind
+    and the bridge did not start until the next restart; nothing is left behind now and Home
+    Assistant retries the setup on its own.
+  - Each cycle refreshes only the entities whose value depends on the time (targets, sun,
+    synchronisation), and a light's entities are refreshed once per change: half the entity
+    writes of a cycle where nothing moves.
 - **Model library version 4: 172 models (100 added), 13 manufacturers.** New: Aqara (21),
   Müller-Licht tint (13), Paulmann (12), Shelly (4); more Philips Hue (23), Nanoleaf (11), LIFX (6)
   and TP-Link Tapo (10) models. Every value sourced with a quote; 9 requested references rejected
