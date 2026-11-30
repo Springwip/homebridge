@@ -1,93 +1,97 @@
-# Architecture et choix techniques
+# Architecture and technical choices
 
-## 1. Analyse des solutions existantes
+## 1. Existing solutions
 
-| Option | Adaptive Lighting ? | Verdict |
+| Option | Adaptive Lighting? | Verdict |
 |---|---|---|
-| **HomeKit Bridge natif de Home Assistant** (`homekit`) | **Non.** Vérifié dans le code source de HA 2026.2.3 : `type_lights.py` n'expose ni `CharacteristicValueTransitionControl` (0x143), ni `SupportedCharacteristicValueTransitionConfiguration` (0x144), ni `CharacteristicValueActiveTransitionCount` (0x24B). Aucune occurrence de « transition » ou « adaptive » dans l'intégration. | Ne peut pas être étendu sans modifier le cœur de HA (exclu par le cahier des charges). |
-| **HAP-NodeJS / Homebridge** (`AdaptiveLightingController`) | **Oui.** Implémentation de référence obtenue par rétro-ingénierie, utilisée par des milliers de plugins Homebridge ; l'option apparaît dans Apple Maison. | Excellente référence, mais implique un 2ᵉ runtime (Node.js), un add-on ou un conteneur séparé, une connexion WebSocket/REST vers HA avec un jeton, et deux configurations à maintenir. |
-| **Add-on Home Assistant** (Homebridge + plugin HA) | Oui (via HAP-NodeJS). | Ne fonctionne pas sur les installations « Container » / « Core » ; installation non HACS ; dépendance réseau supplémentaire. |
-| **HAP-python (pyhap)** | Pas de contrôleur Adaptive Lighting fourni. Mais : la bibliothèque connaît déjà les 3 caractéristiques (`TransitionControl`, `SupportedTransitionConfiguration`, `ActiveTransitionCount`), gère le format `tlv8` et les **réponses d'écriture** (`"r": true`, permission `wr`), indispensables au protocole. C'est la bibliothèque déjà utilisée par l'intégration HomeKit native (HA épingle `HAP-python==5.0.0`). | **Retenue** : aucune dépendance nouvelle, tout tourne dans le processus de HA. Le contrôleur manquant est implémenté ici. |
-| **Proxy-alt/hap-bridge** | Oui, portage maison de la logique HAP-NodeJS (`transition.py`). | Même architecture que celle retenue (intégration HA + HAP-python), ce qui la conforte. Projet très jeune (≈ 3 semaines, 0 étoile au 29/11/2026), très large (caméras, HKSV, TV…), écrit en grande partie par une IA. Pas de vérification de parité avec HAP-NodeJS. Non utilisé comme dépendance. |
+| **Home Assistant's built-in HomeKit Bridge** (`homekit`) | **No.** Checked in the Home Assistant 2026.2.3 source: `type_lights.py` exposes neither `CharacteristicValueTransitionControl` (0x143), nor `SupportedCharacteristicValueTransitionConfiguration` (0x144), nor `CharacteristicValueActiveTransitionCount` (0x24B). The integration contains no occurrence of "transition" or "adaptive". | Cannot be extended without modifying Home Assistant core (excluded by the requirements). |
+| **HAP-NodeJS / Homebridge** (`AdaptiveLightingController`) | **Yes.** Reference implementation obtained by reverse engineering, used by thousands of Homebridge plugins; the option appears in Apple Home. | Excellent reference, but requires a second runtime (Node.js), an add-on or a separate container, a WebSocket/REST connection to Home Assistant with a token, and two configurations to maintain. |
+| **Home Assistant add-on** (Homebridge + HA plugin) | Yes (through HAP-NodeJS). | Does not work on "Container" / "Core" installations; not installable through HACS; extra network hop. |
+| **HAP-python (pyhap)** | No Adaptive Lighting controller provided. However the library already knows the 3 characteristics (`TransitionControl`, `SupportedTransitionConfiguration`, `ActiveTransitionCount`), supports the `tlv8` format and **write responses** (`"r": true`, `wr` permission), which the protocol requires. It is the library already used by the built-in HomeKit integration (Home Assistant pins `HAP-python==5.0.0`). | **Chosen**: no new dependency, everything runs inside the Home Assistant process. The missing controller is implemented here. |
+| **Proxy-alt/hap-bridge** | Yes, its own port of the HAP-NodeJS logic (`transition.py`). | Same architecture as the one chosen here (HA integration + HAP-python), which supports the choice. Very young project (≈ 3 weeks, 0 stars on 2026-11-29), very broad scope (cameras, HKSV, TVs…), largely AI-written. No parity check against HAP-NodeJS. Not used as a dependency. |
 
-Limitation de HAP-python à connaître : son décodeur TLV8 concatène les étiquettes répétées et ne sait pas décoder les **listes** (séparateur `0x00 0x00`) utilisées par la courbe de transition. Un décodeur dédié est fourni (`tlv.py`). Autre limite : toute exception dans un `setter` est renvoyée au contrôleur avec le statut `-70402` ; HAP-NodeJS renvoie `-70410` pour certaines requêtes refusées. C'est sans conséquence pratique : dans les deux cas la requête est refusée et l'état en cours conservé.
+HAP-python limitation to be aware of: its TLV8 decoder concatenates repeated tags and cannot decode
+the **lists** (`0x00 0x00` separator) used by the transition curve. A dedicated decoder is provided
+(`tlv.py`). Another one: any exception raised in a `setter` is returned to the controller with
+status `-70402`, whereas HAP-NodeJS returns `-70410` for some refused requests. This has no
+practical consequence: in both cases the request is refused and the current state is kept.
 
-## 2. Architecture retenue
+## 2. Chosen architecture
 
 ```
-                Apple Maison (iPhone, iPad, Mac)            concentrateur (HomePod / Apple TV)
-                         │  HAP sur TCP + mDNS (_hap._tcp), réseau local uniquement
+              Apple Home (iPhone, iPad, Mac)              home hub (HomePod / Apple TV)
+                         │  HAP over TCP + mDNS (_hap._tcp), local network only
                          ▼
-┌──────────────────────── Home Assistant (un seul processus) ─────────────────────────┐
+┌──────────────────────── Home Assistant (single process) ────────────────────────────┐
 │  custom_components/adaptive_homekit                                                  │
 │                                                                                      │
-│  bridge.py ── AccessoryDriver HAP-python (port dédié, zeroconf partagé de HA)        │
-│     │         Bridge (aid 1) ── LightAccessory × N (aid stables)                     │
+│  bridge.py ── HAP-python AccessoryDriver (dedicated port, Home Assistant's zeroconf) │
+│     │         Bridge (aid 1) ── LightAccessory × N (stable aids)                     │
 │     │                                                                                │
-│     ├─ écoute state_changed des lumières exposées  (push, pas de polling)            │
-│     ├─ écoute call_service light.turn_on/toggle    (détection des changements manuels)│
-│     └─ storage.py : aid / iid / courbes AL / capacités (.storage/)                    │
+│     ├─ listens to state_changed of the exposed lights    (push, no polling)          │
+│     ├─ listens to call_service light.turn_on/toggle      (manual change detection)   │
+│     └─ storage.py: aid / iid / AL schedules / capabilities (.storage/)               │
 │                                                                                      │
-│  accessory.py ── service Lightbulb : On, Brightness, ColorTemperature, Hue, Sat      │
-│     │            + 0x143 / 0x144 / 0x24B si la lampe le permet                        │
-│     └─ adaptive_lighting.py : protocole (TLV8), courbe, calcul de température         │
+│  accessory.py ── Lightbulb service: On, Brightness, ColorTemperature, Hue, Sat       │
+│     │            + 0x143 / 0x144 / 0x24B when the light supports it                  │
+│     └─ adaptive_lighting.py: protocol (TLV8), curve, temperature computation         │
 │                                                                                      │
-│  light.turn_on / light.turn_off ──► intégrations Hue, Govee, Zigbee, …               │
+│  light.turn_on / light.turn_off ──► Hue, Govee, Zigbee, … integrations               │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-* `adaptive_lighting.py` est **indépendant** de Home Assistant et de HAP-python. C'est un portage
-  fidèle du `AdaptiveLightingController` de HAP-NodeJS, aligné sur les correctifs récents de sa
-  branche principale (horloge en arrière, premier point dans le futur, segments de durée nulle,
-  largeur réelle des entiers, courbe d'un seul point refusée, requête malformée ⇒ désactivation).
-* `tests/test_hap_nodejs_parity.py` exécute **HAP-NodeJS lui-même** (via Node.js) sur les mêmes
-  requêtes et exige des réponses **octet pour octet identiques** et les mêmes températures sur une
-  journée simulée complète, pour 6 niveaux de luminosité.
+* `adaptive_lighting.py` is **independent** of Home Assistant and HAP-python. It is a faithful port
+  of HAP-NodeJS' `AdaptiveLightingController`, aligned with the recent fixes of its main branch
+  (clock set back, first point in the future, zero-length segments, real width of integers,
+  single-point curve refused, malformed request ⇒ deactivation).
+* `tests/test_hap_nodejs_parity.py` runs **HAP-NodeJS itself** (through Node.js) on the same
+  requests and requires **byte-for-byte identical** responses and the same temperatures over a full
+  simulated day, for 6 brightness levels.
 
-## 3. Le protocole Adaptive Lighting (résumé)
+## 3. The Adaptive Lighting protocol (summary)
 
-1. Le service `Lightbulb` expose `Brightness` + `ColorTemperature` + les trois caractéristiques de
-   transition. C'est ce qui fait apparaître l'option dans les réglages de l'ampoule.
-2. `SupportedCharacteristicValueTransitionConfiguration` (lecture) indique les iid de la luminosité
-   (type 1) et de la température (type 2).
-3. À l'activation, Apple Maison écrit dans `CharacteristicValueTransitionControl` (écriture **avec
-   réponse**) une courbe sur ~24 h : points (température en mired, facteur d'ajustement selon la
-   luminosité, décalage, durée), plage du multiplicateur de luminosité, intervalle de mise à jour
-   (≈ 60 s) et seuil de notification (≈ 10 min). Le concentrateur renouvelle la courbe chaque jour.
-4. L'accessoire répond avec l'identifiant de transition et passe `ActiveTransitionCount` à 1.
-5. Chaque intervalle : `température = valeur(t) + facteur(t) × clamp(luminosité, min, max)`,
-   bornée à la plage de l'ampoule, puis envoyée à la lampe. Les notifications d'événements vers les
-   appareils Apple sont limitées au seuil demandé.
-6. Une écriture manuelle de `ColorTemperature`, `Hue` ou `Saturation` (ou une requête de
-   désactivation, ou la fin de la courbe) désactive la transition (`ActiveTransitionCount` = 0).
+1. The `Lightbulb` service exposes `Brightness` + `ColorTemperature` + the three transition
+   characteristics. This is what makes the option appear in the light's settings.
+2. `SupportedCharacteristicValueTransitionConfiguration` (read) gives the iids of brightness
+   (type 1) and colour temperature (type 2).
+3. When enabled, Apple Home writes to `CharacteristicValueTransitionControl` (write **with
+   response**) a ~24 h curve: points (temperature in mired, brightness adjustment factor, offset,
+   duration), brightness multiplier range, update interval (≈ 60 s) and notification threshold
+   (≈ 10 min). The home hub renews the curve every day.
+4. The accessory answers with the transition identifier and sets `ActiveTransitionCount` to 1.
+5. Every interval: `temperature = value(t) + factor(t) × clamp(brightness, min, max)`, bounded to
+   the light's range, then sent to the light. Event notifications to Apple devices are limited to
+   the requested threshold.
+6. A manual write to `ColorTemperature`, `Hue` or `Saturation` (or a disable request, or the end of
+   the curve) ends the transition (`ActiveTransitionCount` = 0).
 
-## 4. Éviter les boucles et reconnaître les changements manuels
+## 4. Avoiding loops and recognising manual changes
 
-| Source du changement | Détection | Effet |
+| Source of the change | Detection | Effect |
 |---|---|---|
-| Apple Maison / Siri / scènes HomeKit | écriture de `ColorTemperature`, `Hue`, `Saturation` | AL désactivé (comme une ampoule native) |
-| Home Assistant (UI, automatisations, scripts, scènes, assistants vocaux) | événement `call_service` `light.turn_on`/`toggle` contenant une donnée de couleur (`color_temp_kelvin`, `hs_color`, `rgb_color`, `xy_color`, `effect`, …), cibles résolues (entités, appareils, pièces, étages, libellés, groupes) | AL désactivé |
-| Application Hue / Govee, télécommande (état remonté par l'intégration) | `state_changed` : changement de mode couleur, ou température différente de la consigne envoyée (tolérance 3 % / 6 mired), hors fenêtre de grâce de 15 s après nos propres commandes | AL désactivé (option désactivable) |
-| Commandes du pont lui-même | `Context` propre à chaque commande + comparaison à la valeur attendue (arrondis mired des ampoules tolérés) | ignoré |
-| Luminosité seule (HA ou HomeKit) | — | AL conservé, température recalculée immédiatement |
-| Allumage hors HomeKit | transition `off → on` | température adaptative appliquée immédiatement |
+| Apple Home / Siri / HomeKit scenes | write to `ColorTemperature`, `Hue`, `Saturation` | AL turned off (like a native bulb) |
+| Home Assistant (UI, automations, scripts, scenes, voice assistants) | `call_service` event `light.turn_on`/`toggle` carrying colour data (`color_temp_kelvin`, `hs_color`, `rgb_color`, `xy_color`, `effect`, …), targets resolved (entities, devices, areas, floors, labels, groups) | AL turned off |
+| Hue / Govee app, remote (state reported by the integration) | `state_changed`: colour mode change, or temperature different from the value sent (3 % / 6 mired tolerance), outside a 15 s grace window after our own commands | AL turned off (can be disabled) |
+| Commands sent by the bridge itself | dedicated `Context` per command + comparison with the expected value (mired rounding of bulbs tolerated) | ignored |
+| Brightness only (Home Assistant or HomeKit) | — | AL kept, temperature recomputed immediately |
+| Turned on outside HomeKit | `off → on` transition | adaptive temperature applied immediately |
 
-Le contexte *parent* n'est volontairement pas considéré comme « interne » : une automatisation
-déclenchée par l'une de nos mises à jour et qui change la couleur est bien un changement manuel.
+The *parent* context is deliberately not treated as "internal": an automation triggered by one of
+our updates that then changes the colour is a manual change.
 
-## 5. Fiabilité
+## 5. Reliability
 
-* **Identité stable** : aid alloués une fois par entité (clé = identifiant du registre, qui survit
-  aux renommages) et iid persistés par (service, caractéristique). Les ajouts de capacités ne
-  renumérotent pas le reste ; Apple Maison conserve pièces, noms et automatisations.
-* **Redémarrages** : la courbe active est persistée et restaurée (si encore valide) ; les clés
-  d'appairage HAP sont dans `.storage/adaptive_homekit.<entry>.hap.json`. Les minuteries des lampes
-  restaurées sont décalées (0,5 s par lampe) pour ne pas saturer un pont Hue.
-* **Lampe non chargée au démarrage** : l'accessoire est construit à partir des capacités mises en
-  cache, donc il ne disparaît pas d'Apple Maison ; il est mis à jour dès que l'entité apparaît.
-* **Lampe indisponible** : aucune commande envoyée, AL continue de suivre l'horloge ; à la
-  reconnexion, la température courante est appliquée immédiatement.
-* **Trafic minimal** : pas de commande si l'écart est < `min_mired_delta` ; pas de commande vers une
-  lampe éteinte ; une seule commande (luminosité + température) lors d'un réglage depuis HomeKit.
-* **E/S** : aucune lecture/écriture de fichier dans la boucle d'événements (vérifié sur une
-  instance réelle : aucun avertissement « Detected blocking call »).
+* **Stable identity**: aids are allocated once per entity (key = entity registry id, which
+  survives renames) and iids are persisted per (service, characteristic). Adding capabilities
+  never renumbers the rest; Apple Home keeps rooms, names and automations.
+* **Restarts**: the active curve is persisted and restored (when still valid); the HAP pairing
+  keys are in `.storage/adaptive_homekit.<entry>.hap.json`. Timers of restored lights are staggered
+  (0.5 s per light) so as not to flood a Hue bridge.
+* **Light not loaded at startup**: the accessory is built from cached capabilities, so it does not
+  disappear from Apple Home; it is updated as soon as the entity shows up.
+* **Light unavailable**: no command is sent, AL keeps following the clock; on reconnection the
+  current temperature is applied immediately.
+* **Minimal traffic**: no command when the change is below `min_mired_delta`; no command to a light
+  that is off; a single command (brightness + temperature) for an adjustment made from HomeKit.
+* **I/O**: no file read/write in the event loop (verified on a real instance: no
+  "Detected blocking call" warning).

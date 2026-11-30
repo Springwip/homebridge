@@ -1,159 +1,154 @@
-# Adaptive HomeKit Bridge pour Home Assistant
+# Adaptive HomeKit Bridge for Home Assistant
 
-Intégration personnalisée Home Assistant (installable via HACS) qui expose vos éclairages Home
-Assistant dans **Apple Maison** comme de vrais accessoires HomeKit, avec prise en charge complète
-de l'**Éclairage adaptatif** (*Adaptive Lighting*). L'intégration HomeKit Bridge native de Home
-Assistant ne l'implémente pas.
+A Home Assistant custom integration (installable through HACS) that exposes your Home Assistant
+lights to **Apple Home** as real HomeKit accessories, with full support for **Adaptive Lighting**.
+The built-in HomeKit Bridge integration of Home Assistant does not implement it.
 
-Elle fonctionne avec toute entité `light` disposant de la luminosité et de la température de
-couleur, quel que soit le fabricant : Philips Hue (White Ambiance, White and Color Ambiance,
-rubans), Govee, Zigbee2MQTT, ZHA, deCONZ, etc.
+It works with any `light` entity that supports brightness and colour temperature, whatever the
+manufacturer: Philips Hue (White Ambiance, White and Color Ambiance, light strips), Govee,
+Zigbee2MQTT, ZHA, deCONZ, etc.
 
-* 100 % local : HAP (HomeKit Accessory Protocol) sur votre réseau, aucun cloud Hue ou Govee.
-* Aucune dépendance supplémentaire : utilise HAP-python, déjà utilisé par HomeKit natif.
-* Événements Home Assistant (push), pas de polling.
+* 100 % local: HAP (HomeKit Accessory Protocol) on your network, no Hue or Govee cloud.
+* No additional dependency: uses HAP-python, already used by the built-in HomeKit integration.
+* Driven by Home Assistant events (push), no polling.
+* User interface available in English and French.
 
-> **Ce qui a été vérifié et ce qui ne l'a pas été** : voir [Statut de vérification](#statut-de-vérification).
+> **What has and has not been verified**: see [Verification status](#verification-status).
 
 ---
 
-## Prérequis
+## Requirements
 
 | | |
 |---|---|
-| Home Assistant | 2025.6 ou plus récent (testé sur **2026.2.3**, Python 3.13) |
-| Apple | iOS / iPadOS 14 ou plus récent |
-| **Concentrateur domestique** | **HomePod, HomePod mini ou Apple TV**, obligatoire pour l'Éclairage adaptatif (exigence d'Apple, valable aussi pour les ampoules natives) |
-| Réseau | HA et les appareils Apple sur le même réseau local, mDNS (Bonjour) autorisé |
+| Home Assistant | 2025.6 or newer (tested on **2026.2.3**, Python 3.13) |
+| Apple | iOS / iPadOS 14 or newer |
+| **Home hub** | **HomePod, HomePod mini or Apple TV**, required for Adaptive Lighting (an Apple requirement that also applies to native bulbs) |
+| Network | Home Assistant and the Apple devices on the same local network, mDNS (Bonjour) allowed |
 
 ## Installation
 
-### Via HACS (recommandé)
+### With HACS (recommended)
 
-1. HACS → menu ⋮ → **Dépôts personnalisés** → ajouter `https://github.com/Springwip/homebridge`,
-   catégorie **Intégration**.
-2. Rechercher **Adaptive HomeKit Bridge** → **Télécharger**.
-3. Redémarrer Home Assistant.
+1. HACS → ⋮ menu → **Custom repositories** → add `https://github.com/Springwip/homebridge`,
+   category **Integration**.
+2. Search for **Adaptive HomeKit Bridge** → **Download**.
+3. Restart Home Assistant.
 
-### Manuellement
+### Manually
 
-Copier `custom_components/adaptive_homekit` dans le dossier `config/custom_components/` de Home
-Assistant, puis redémarrer.
+Copy `custom_components/adaptive_homekit` into the `config/custom_components/` folder of Home
+Assistant, then restart.
 
 ## Configuration
 
-1. **Paramètres → Appareils et services → Ajouter une intégration → Adaptive HomeKit Bridge**.
-2. Choisir un nom de pont et un port TCP (par défaut `21080`, distinct de la plage du pont natif
-   qui commence à `21063`).
-3. Sélectionner les éclairages à exposer (149 au maximum par pont ; vous pouvez créer plusieurs
-   ponts).
-4. Une notification affiche le **QR code** et le **code de configuration**. Dans Apple Maison :
-   **+ → Ajouter un accessoire** → scanner le code.
-5. Dans Apple Maison, ouvrir les réglages d'une ampoule : l'option **Éclairage adaptatif**
-   apparaît pour les lampes compatibles. L'activer.
+1. **Settings → Devices & services → Add integration → Adaptive HomeKit Bridge**.
+2. Choose a bridge name and a TCP port (default `21080`, outside the range of the built-in bridge,
+   which starts at `21063`).
+3. Select the lights to expose (at most 149 per bridge; you can create several bridges).
+4. A notification shows the **QR code** and the **setup code**. In Apple Home:
+   **+ → Add Accessory** → scan the code.
+5. In Apple Home, open the settings of a light: the **Adaptive Lighting** option is shown for
+   compatible lights. Turn it on.
 
-### Options (Paramètres → Appareils et services → Adaptive HomeKit Bridge → Configurer)
+### Options (Settings → Devices & services → Adaptive HomeKit Bridge → Configure)
 
-* **État et compatibilité** : état du pont, appairage, code de configuration, et pour chaque lampe
-  ses capacités et sa compatibilité avec l'Éclairage adaptatif. Les lampes exposées en double par
-  le HomeKit Bridge natif y sont signalées.
-* **Choisir les éclairages**.
-* **Réglages d'un éclairage** :
-  * activer ou désactiver l'Éclairage adaptatif pour cette lampe ;
-  * **émulation RVB** pour les lampes sans canal blanc (ex. Govee RGB) : la température est
-    convertie en teinte/saturation ;
-  * températures **la plus chaude / la plus froide** autorisées (par ex. limiter une lampe à
-    2700–5000 K) ;
-  * **décalage** de la température adaptative (en mired, positif = plus chaud).
-* **Réglages du pont** : activer ou désactiver le pont, durée de transition des mises à jour (pour
-  les lampes qui gèrent les transitions), écart minimal avant d'envoyer une commande, détection des
-  changements faits hors HomeKit, adresse IP annoncée (Docker, plusieurs réseaux).
+* **Status and compatibility**: bridge state, pairing, setup code, and for every light its
+  capabilities and Adaptive Lighting compatibility. Lights also exposed by the built-in HomeKit
+  Bridge are flagged.
+* **Select lights**.
+* **Settings of one light**:
+  * enable or disable Adaptive Lighting for this light;
+  * **RGB emulation** for lights without a white channel (e.g. Govee RGB): the colour temperature
+    is converted to hue/saturation;
+  * **warmest / coolest** colour temperature allowed (e.g. limit a light to 2700–5000 K);
+  * **offset** applied to the adaptive temperature (in mired, positive = warmer).
+* **Bridge settings**: enable or disable the bridge, transition used for adaptive updates (for
+  lights that support transitions), minimum change before a command is sent, detection of changes
+  made outside HomeKit, advertised IP address (Docker, multiple networks).
 
-### Entités créées (appareil « pont »)
+### Entities (on the bridge device)
 
-| Entité | Rôle |
+| Entity | Purpose |
 |---|---|
-| `sensor.<pont>_status` | `running`, `waiting_for_pairing`, `stopped`, `disabled` ; liste des lampes exposées ou manquantes |
-| `binary_sensor.<pont>_paired_with_apple_home` | appairé ou non (code de configuration en attribut tant que non appairé) |
-| `sensor.<pont>_connected_apple_devices` | connexions HomeKit ouvertes |
-| `sensor.<pont>_lights_with_adaptive_lighting` | nombre de lampes en mode adaptatif |
-| `binary_sensor.<pont>_<lampe>_adaptive_lighting` | Éclairage adaptatif actif ; attributs : compatibilité, raison si incompatible, plage K, température cible actuelle, début/fin de la courbe, raison de la dernière désactivation |
-| `switch.<pont>_bridge` | activer ou désactiver le pont |
-| `button.<pont>_reset_homekit_pairing` | réinitialiser l'appairage (désactivé par défaut) |
+| `sensor.<bridge>_status` | `running`, `waiting_for_pairing`, `stopped`, `disabled`; lists exposed and missing lights |
+| `binary_sensor.<bridge>_paired_with_apple_home` | paired or not (setup code as an attribute while unpaired) |
+| `sensor.<bridge>_connected_apple_devices` | open HomeKit connections |
+| `sensor.<bridge>_lights_with_adaptive_lighting` | number of lights currently in adaptive mode |
+| `binary_sensor.<bridge>_<light>_adaptive_lighting` | Adaptive Lighting active; attributes: compatibility, reason when unsupported, K range, current target temperature, schedule start/end, reason of the last deactivation |
+| `switch.<bridge>_bridge` | enable or disable the bridge |
+| `button.<bridge>_reset_homekit_pairing` | reset the pairing (disabled by default) |
 
-Services : `adaptive_homekit.disable_adaptive_lighting` (entités `light`) et
-`adaptive_homekit.reset_pairing` (pont).
+Services: `adaptive_homekit.disable_adaptive_lighting` (`light` entities) and
+`adaptive_homekit.reset_pairing` (bridge).
 
-## Compatibilité matérielle
+## Hardware compatibility
 
-| Éclairage | Capacités HA | Éclairage adaptatif |
+| Light | Home Assistant capabilities | Adaptive Lighting |
 |---|---|---|
-| Hue White Ambiance | luminosité + `color_temp` | ✅ natif |
-| Hue White and Color Ambiance, rubans Hue | `color_temp` + `xy` | ✅ natif (teinte/saturation synchronisées) |
-| Govee avec blanc réglable | `color_temp` + `rgb` | ✅ natif (plage de l'appareil, ex. 2000–9000 K) |
-| Govee RGB / RGBIC sans blanc | `rgb` / `hs` | ⚙️ uniquement avec l'**émulation RVB** activée (rendu approximatif) |
-| Variateur seul | `brightness` | ❌ (pas de température de couleur) |
-| Prise / on-off | `onoff` | ❌ |
+| Hue White Ambiance | brightness + `color_temp` | ✅ native |
+| Hue White and Color Ambiance, Hue light strips | `color_temp` + `xy` | ✅ native (hue/saturation kept in sync) |
+| Govee with tunable white | `color_temp` + `rgb` | ✅ native (device range, e.g. 2000–9000 K) |
+| Govee RGB / RGBIC without white | `rgb` / `hs` | ⚙️ only with **RGB emulation** enabled (approximate rendering) |
+| Dimmer only | `brightness` | ❌ (no colour temperature) |
+| Plug / on-off | `onoff` | ❌ |
 
-La détection est automatique (`supported_color_modes`, plage `min/max_color_temp_kelvin`, prise en
-charge des transitions). L'option n'est **jamais** proposée à Apple Maison pour une lampe qui n'en a
-pas les capacités.
+Detection is automatic (`supported_color_modes`, `min/max_color_temp_kelvin` range, transition
+support). The option is **never** offered to Apple Home for a light that lacks the capabilities.
 
-## Fonctionnement
+## How it works
 
-* Apple Maison envoie une courbe de 24 h, que le concentrateur renouvelle chaque jour. Toutes les
-  ~60 s, le pont calcule la température pour l'heure et la luminosité courantes et l'applique via
-  `light.turn_on` (`color_temp_kelvin`). La luminosité est prise en compte comme sur une ampoule
-  native : plus la lampe est lumineuse, plus la lumière est froide.
-* Pas de commande si la lampe est éteinte ou si la valeur ne change pas assez. La température est
-  appliquée dès l'allumage, dans la même commande si l'allumage vient de HomeKit.
-* **Désactivation automatique** si la couleur ou la température est modifiée manuellement :
-  * depuis Apple Maison ou Siri ;
-  * depuis Home Assistant (interface, automatisation, script, scène, assistant vocal) : tout
-    `light.turn_on` portant une couleur, quelle que soit la cible (entité, pièce, appareil…) ;
-  * depuis l'application Hue ou Govee ou une télécommande, si l'intégration remonte le changement
-    (option désactivable).
+* Apple Home sends a 24 h curve, renewed every day by the home hub. Every ~60 s the bridge computes
+  the temperature for the current time and brightness and applies it with `light.turn_on`
+  (`color_temp_kelvin`). Brightness is taken into account like on a native bulb: the brighter the
+  light, the cooler it gets.
+* No command is sent while a light is off or when the value barely changes. The temperature is
+  applied as soon as the light turns on, in the same command when it is turned on from HomeKit.
+* **Automatic deactivation** when the colour or temperature is changed manually:
+  * from Apple Home or Siri;
+  * from Home Assistant (UI, automation, script, scene, voice assistant): any `light.turn_on`
+    carrying a colour, whatever the target (entity, area, device…);
+  * from the Hue or Govee app or a remote, when the light's integration reports the change
+    (can be turned off).
 
-  Un changement de **luminosité seule** ne désactive pas l'Éclairage adaptatif : la température est
-  recalculée. Les mises à jour faites par le pont ne sont jamais prises pour des changements
-  manuels.
-* L'état est conservé après un redémarrage de Home Assistant (courbe, identifiants, appairage).
+  A **brightness-only** change does not turn Adaptive Lighting off: the temperature is recomputed.
+  Updates sent by the bridge itself are never mistaken for manual changes.
+* State is kept across Home Assistant restarts (schedule, accessory ids, pairing).
 
-Détails techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Technical details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Cohabitation avec le HomeKit Bridge natif
+## Running alongside the built-in HomeKit Bridge
 
-Les deux intégrations peuvent fonctionner en même temps (ports et noms mDNS distincts). En
-revanche, **n'exposez pas la même lampe dans les deux**, sinon elle apparaîtra en double dans Apple
-Maison. Excluez les lampes concernées du filtre du pont natif. L'écran « État et compatibilité »
-signale les doublons probables.
+Both integrations can run at the same time (different ports and mDNS names). However, **do not
+expose the same light in both**, or it will appear twice in Apple Home. Exclude those lights from
+the filter of the built-in bridge. The "Status and compatibility" screen flags likely duplicates.
 
-## Limitations connues
+## Known limitations
 
-* **Concentrateur obligatoire** : sans HomePod ni Apple TV, Apple Maison n'affiche pas l'option.
-  C'est une règle d'Apple, pas une limite du pont.
-* **Protocole non publié** : Apple ne documente pas cette partie de HAP. L'implémentation reproduit
-  à l'identique celle de HAP-NodeJS (Homebridge), obtenue par rétro-ingénierie. Une future version
-  d'iOS pourrait la changer. Ce risque est le même pour Homebridge.
-* **Allumage hors HomeKit** : quand une lampe est allumée depuis HA ou l'application du fabricant,
-  elle peut afficher sa dernière température pendant environ 1 s avant la correction. Allumée
-  depuis HomeKit, la bonne température est envoyée dans la même commande.
-* **Changements faits hors HA** (application Hue/Govee) : détectables seulement si l'intégration de
-  la lampe remonte l'état. Pour certaines intégrations Govee sur le cloud, la remontée peut être
-  lente ou absente.
-* **Émulation RVB** : approximation du blanc par des LED de couleur, le rendu dépend de l'appareil.
-* La mise à jour du pont (ajout ou retrait de lampes, options) redémarre le serveur HAP pendant
-  quelques secondes.
+* **Home hub required**: without a HomePod or Apple TV, Apple Home does not show the option. This
+  is an Apple rule, not a limitation of the bridge.
+* **Unpublished protocol**: Apple does not document this part of HAP. The implementation
+  reproduces exactly the one in HAP-NodeJS (Homebridge), obtained by reverse engineering. A future
+  iOS version could change it; Homebridge carries the same risk.
+* **Turning on outside HomeKit**: when a light is turned on from Home Assistant or the
+  manufacturer's app, it can show its previous temperature for about 1 s before being corrected.
+  When turned on from HomeKit, the right temperature is sent in the same command.
+* **Changes made outside Home Assistant** (Hue/Govee app): only detected if the light's
+  integration reports the state. With some cloud-based Govee integrations, updates can be slow or
+  missing.
+* **RGB emulation**: white is approximated with coloured LEDs; the result depends on the device.
+* Updating the bridge (adding or removing lights, changing options) restarts the HAP server for a
+  few seconds.
 
-## Dépannage
+## Troubleshooting
 
-* **L'option Éclairage adaptatif n'apparaît pas** : vérifier le concentrateur (Maison → Réglages de
-  la maison → Concentrateurs) ; vérifier que l'attribut `compatibility` du capteur
-  `…_adaptive_lighting` vaut `native` ou `emulated` ; fermer puis rouvrir Apple Maison.
-* **Le pont n'est pas trouvé** : mDNS bloqué (VLAN, pare-feu) ou Docker sans `network_mode: host` ;
-  renseigner « adresse IP annoncée ».
-* **Diagnostics** : Paramètres → Appareils et services → Adaptive HomeKit Bridge → ⋮ →
-  *Télécharger les diagnostics* (sans clés ni code de configuration). Journal détaillé :
+* **The Adaptive Lighting option does not appear**: check the home hub (Home → Home Settings →
+  Home Hubs); check that the `compatibility` attribute of the `…_adaptive_lighting` sensor is
+  `native` or `emulated`; close and reopen Apple Home.
+* **The bridge cannot be found**: mDNS blocked (VLAN, firewall) or Docker without
+  `network_mode: host`; set the "advertised IP address" option.
+* **Diagnostics**: Settings → Devices & services → Adaptive HomeKit Bridge → ⋮ →
+  *Download diagnostics* (no keys, no setup code). Detailed logs:
 
   ```yaml
   logger:
@@ -161,54 +156,55 @@ signale les doublons probables.
       custom_components.adaptive_homekit: debug
   ```
 
-## Statut de vérification
+## Verification status
 
-Vérifié automatiquement (voir `tests/`) :
+Verified automatically (see `tests/`):
 
-| Vérification | Résultat |
+| Check | Result |
 |---|---|
-| Parité octet pour octet avec **HAP-NodeJS 0.14.3** (réponses d'écriture, de lecture, configuration supportée, températures sur 22 h × 6 luminosités) | ✅ identique |
-| 93 tests (protocole, TLV8, capacités, intégration HA : transitions, luminosité, changements manuels par chaque source, redémarrages, courbe expirée, lampe absente ou indisponible, échec de service, notifications limitées, 60 lampes, interface de configuration) | ✅ |
-| **Bout en bout réel** (`tests/e2e/run_e2e.sh`) : vrai Home Assistant 2026.2.3 + vrais `LightEntity` simulant Hue/Govee, appairage par un **vrai contrôleur HomeKit** (`aiohomekit`, celui de l'intégration HomeKit Controller de HA) en TCP avec le code du QR ; base d'accessoires conforme ; activation de l'Éclairage adaptatif exactement comme Apple Maison (écriture avec réponse) ; commandes de température envoyées aux lampes ; état restauré après redémarrage de HA ; désactivation par écriture manuelle ; aucune E/S bloquante | ✅ |
-| Annonce mDNS `_hap._tcp` (catégorie pont, statut appairé) | ✅ |
+| Byte-for-byte parity with **HAP-NodeJS 0.14.3** (write responses, read responses, supported configuration, temperatures over 22 h × 6 brightness levels) | ✅ identical |
+| 93 tests (protocol, TLV8, capabilities, Home Assistant integration: transitions, brightness, manual changes from every source, restarts, expired schedule, missing or unavailable light, failing service, throttled notifications, 60 lights, configuration UI) | ✅ |
+| **Real end-to-end test** (`tests/e2e/run_e2e.sh`): a real Home Assistant 2026.2.3 with real `LightEntity` objects simulating Hue/Govee, paired by a **real HomeKit controller** (`aiohomekit`, the library behind Home Assistant's HomeKit Controller integration) over TCP using the QR setup code; correct accessory database; Adaptive Lighting enabled exactly like Apple Home does (write with response); temperature commands sent to the lights; state restored after a Home Assistant restart; deactivation by a manual write; no blocking I/O | ✅ |
+| mDNS `_hap._tcp` advertisement (bridge category, paired status) | ✅ |
 
-**Non vérifié** : l'affichage de l'option dans l'application Apple Maison sur un iPhone réel avec
-un concentrateur. Ce test demande du matériel Apple, indisponible dans l'environnement de
-développement. Le pont expose les mêmes caractéristiques et produit les mêmes réponses que
-HAP-NodeJS, dont on sait qu'il fait apparaître l'option sur les accessoires Homebridge, mais le
-critère final reste à confirmer sur votre installation :
+**Not verified**: the option being displayed in the Apple Home app on a real iPhone with a home
+hub. That test requires Apple hardware, which was not available in the development environment.
+The bridge exposes the same characteristics and produces the same responses as HAP-NodeJS, which is
+known to make the option appear on Homebridge accessories, but the final check has to be done on
+your installation:
 
-1. ajouter le pont dans Apple Maison ;
-2. ouvrir les réglages d'une lampe Hue White Ambiance : l'option **Éclairage adaptatif** doit être
-   présente ;
-3. l'activer : `binary_sensor.<pont>_<lampe>_adaptive_lighting` passe à `on` et la lampe change de
-   température au fil de la journée.
+1. add the bridge in Apple Home;
+2. open the settings of a Hue White Ambiance light: the **Adaptive Lighting** option must be
+   there;
+3. turn it on: `binary_sensor.<bridge>_<light>_adaptive_lighting` becomes `on` and the light
+   changes temperature through the day.
 
-Merci d'ouvrir un ticket avec les diagnostics si ce n'est pas le cas.
+Please open an issue with the diagnostics if it does not.
 
-## Développement
+## Development
 
 ```bash
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r requirements_test.txt
-pytest                                    # tests unitaires et d'intégration
+pytest                                    # unit and integration tests
 (cd tests/hap_nodejs_harness && npm install) && pytest tests/test_hap_nodejs_parity.py
-# bout en bout (HA réel + contrôleur HomeKit réel) :
+# end to end (real Home Assistant + real HomeKit controller):
 python3.13 -m venv /tmp/ctrl && /tmp/ctrl/bin/pip install aiohomekit
 tests/e2e/run_e2e.sh .venv/bin/python /tmp/ctrl/bin/python
 ```
 
-Structure :
+Layout:
 
 ```
 custom_components/adaptive_homekit/
-  adaptive_lighting.py  protocole Adaptive Lighting (indépendant de HA)
-  tlv.py                TLV8 avec listes
-  accessory.py          accessoire Lightbulb ⇄ entité light, boucle adaptative, détection manuelle
-  bridge.py             serveur HAP, appairage, événements HA
-  capabilities.py       détection des capacités
-  storage.py            aid/iid stables, courbes, cache
-  config_flow.py        interface de configuration
+  adaptive_lighting.py  Adaptive Lighting protocol (independent of Home Assistant)
+  tlv.py                TLV8 with list support
+  accessory.py          Lightbulb accessory ⇄ light entity, adaptive loop, manual change detection
+  bridge.py             HAP server, pairing, Home Assistant events
+  capabilities.py       capability detection
+  storage.py            stable aid/iid, schedules, cache
+  config_flow.py        configuration UI
   sensor.py binary_sensor.py switch.py button.py diagnostics.py
-tests/                  pytest + parité HAP-NodeJS + bout en bout
+  translations/         en.json, fr.json
+tests/                  pytest + HAP-NodeJS parity + end to end
 ```
